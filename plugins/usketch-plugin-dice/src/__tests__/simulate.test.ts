@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orientationShowing, readFace } from "../hull.js";
+import { diceHull, orientationShowing, readFace } from "../hull.js";
 import { poseAt, simulateRoll } from "../simulate.js";
 import { STANDARD_DICE } from "../spec.js";
 import { isOnTrayFloor } from "../tray-shape.js";
@@ -37,6 +37,8 @@ describe("simulateRoll", () => {
 				if (!end) throw new Error("no final pose");
 				expect(isOnTrayFloor(tray, { x: end.cx, y: end.cy })).toBe(true);
 				expect(readFace(d.spec, end.orientation).flat).toBeGreaterThan(0.9);
+				// Resting on the felt: the height is above the floor, not the board.
+				expect(end.h).toBeCloseTo(diceHull(d.spec).inradius, 0);
 				const last = poseAt(result.track, d.id, result.track.frames - 1);
 				expect(last?.cx).toBeCloseTo(end.cx, 0);
 				expect(last?.cy).toBeCloseTo(end.cy, 0);
@@ -85,5 +87,29 @@ describe("simulateRoll", () => {
 		const end = result.final.a;
 		if (!end) throw new Error("no final pose");
 		expect(Math.hypot(end.cx - 70, end.cy)).toBeGreaterThan(40);
+	});
+
+	it("lays a die flat when time runs out before it stops", () => {
+		const result = simulateRoll({
+			dice: [
+				{
+					id: "a",
+					spec: STANDARD_DICE.d20,
+					cx: 0,
+					cy: 0,
+					lift: 400,
+					orientation: [0.3, 0.2, 0.1, 0.9],
+					spin: [20, 5, 20],
+				},
+			],
+			random: seeded(1),
+			maxSeconds: 0.1,
+		});
+		const end = result.final.a;
+		if (!end) throw new Error("no final pose");
+		expect(readFace(STANDARD_DICE.d20, end.orientation).flat).toBeCloseTo(1, 5);
+		expect(end.h).toBeCloseTo(diceHull(STANDARD_DICE.d20).inradius, 1);
+		const last = poseAt(result.track, "a", result.track.frames - 1);
+		expect(last?.h).toBeCloseTo(end.h, 0);
 	});
 });

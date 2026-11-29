@@ -224,6 +224,54 @@ describe("createDicePlugin", () => {
 		expect(readDiceMeta(store.getShape("d") as ShapeData).rollId).toBeDefined();
 	});
 
+	it("doesn't play a roll that arrives long after it was made (a late sync)", async () => {
+		const rolls = createMemoryRollStore();
+		const { api, ctx } = harness({ rolls });
+		const settled: unknown[] = [];
+		ctx.events.on(DICE_SETTLED_EVENT, (e) => settled.push(e));
+		rolls.put({
+			id: "old",
+			at: Date.now() - 60_000,
+			by: null,
+			trayId: null,
+			dice: [{ id: "x", kind: "d6", label: "4", value: 4 }],
+			total: 4,
+			duration: 1500,
+			track: { fps: 30, frames: 2, poses: { x: [0, 0, 24, 0, 0, 0, 1, 0, 0, 24, 0, 0, 0, 1] } },
+		});
+		expect(api.isRolling("x")).toBe(false);
+		vi.advanceTimersByTime(5000);
+		expect(settled).toEqual([]);
+	});
+
+	it("fails the roll when the decider asks for a face the die can't show", async () => {
+		const { store, api } = harness({ decide: (list) => list.map(() => 99) });
+		const [tray] = api.addTray({ x: 0, y: 0 });
+		if (!tray) throw new Error("no tray");
+		const before = trayDice(store, tray.id).map((d) => ({ ...d }));
+		await expect(api.rollTray(tray.id)).rejects.toThrow(/face 99/);
+		expect(trayDice(store, tray.id)).toEqual(before);
+		expect(api.history()).toEqual([]);
+		// The dice aren't stuck as rolling.
+		expect(before.some((d) => api.isRolling(d.id))).toBe(false);
+	});
+
+	it("leaves a die that was moved while the decider ran where it was put", async () => {
+		let release: (faces: number[]) => void = () => {};
+		const { store, api } = harness({
+			decide: () => new Promise<number[]>((resolve) => (release = resolve)),
+		});
+		const [tray, a, b] = api.addTray({ x: 0, y: 0 });
+		if (!tray || !a || !b) throw new Error("no tray");
+		const rolling = api.rollTray(tray.id);
+		store.updateShape(a.id, { x: 2000, y: 2000 });
+		release([0, 0]);
+		const roll = await rolling;
+		expect(roll?.dice.map((d) => d.id)).toEqual([b.id]);
+		expect(store.getShape(a.id)).toMatchObject({ x: 2000, y: 2000 });
+		expect(readDiceMeta(store.getShape(a.id) as ShapeData).rollId).toBeUndefined();
+	});
+
 	it("rolls nothing on a read-only board", async () => {
 		const { store, api } = harness();
 		const [tray] = api.addTray({ x: 0, y: 0 });

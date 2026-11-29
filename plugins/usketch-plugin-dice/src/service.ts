@@ -17,7 +17,7 @@ import {
 } from "./roll.js";
 import type { DiceRoll } from "./roll-store.js";
 import type { DiceSpec, DiceSpecs } from "./spec.js";
-import { type CreateTrayShapeParams, createTrayShape, trayFloor } from "./tray-shape.js";
+import { type CreateTrayShapeParams, createTrayShape, isTray, trayFloor } from "./tray-shape.js";
 
 /**
  * A new tray and the dice in it (`[tray, ...dice]`), laid out in a row across
@@ -66,7 +66,7 @@ export interface DiceApi {
 	addTray(params: CreateTrayShapeParams & { kinds?: readonly string[] }): ShapeData[];
 	/**
 	 * Add a die and drop it in (not undoable). Into `trayId`'s tray, or at a point.
-	 * Resolves once it has been dropped; `undefined` for an unknown kind.
+	 * Resolves once it has been dropped; `undefined` for an unknown kind or a shape that isn't a tray.
 	 */
 	addDie(
 		kind: string,
@@ -110,6 +110,7 @@ export function createDiceApi(
 			const spec = specs.get(kind);
 			if (!spec) return undefined;
 			const tray = "trayId" in at ? store.getShape(at.trayId) : undefined;
+			if ("trayId" in at && !isTray(tray)) return undefined;
 			const c = tray
 				? spotOnTray(tray, spec, env()?.random)
 				: "cx" in at

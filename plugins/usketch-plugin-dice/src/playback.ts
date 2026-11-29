@@ -11,12 +11,15 @@ export interface ActivePlay {
 
 /**
  * Plays rolls back in this browser. A roll starts playing when this browser
- * first sees it (so everyone sees the whole tumble, whatever their clock
- * says); rolls already there when the board opened are not played.
+ * first sees it (so everyone sees the whole tumble, even a little late); rolls
+ * already there when the board opened, or that arrive long after they were
+ * made, are not played.
  */
 export interface DicePlayback {
 	/** The roll `dieId` is playing at `now`, or `null` when it lies still. */
 	active(dieId: string, now?: number): ActivePlay | null;
+	/** Whether this browser has `rollId` (a die can name a roll that hasn't arrived yet). */
+	has(rollId: string): boolean;
 	/** Whether any die of `roll` is still playing. */
 	isPlaying(rollId: string, now?: number): boolean;
 	/** The newest roll that moved `dieId`, played or not. */
@@ -29,6 +32,13 @@ export interface DicePlayback {
 }
 
 export interface PlaybackOptions {
+	/**
+	 * The clock rolls are stamped with (`DiceRoll.at`). A roll that should have
+	 * ended a while ago by it (one that arrives late, e.g. with the first sync
+	 * after opening the board) shows its result without playing. Default `Date.now`.
+	 */
+	clock?: () => number;
+	/** The local clock playback runs on. Default `performance.now`. */
 	now?: () => number;
 	setTimer?: (fn: () => void, ms: number) => unknown;
 	clearTimer?: (handle: unknown) => void;
@@ -36,8 +46,12 @@ export interface PlaybackOptions {
 
 const defaultNow = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
+/** How late a roll may arrive and still be played, beyond its own length (clocks differ a little). */
+const LATE_GRACE = 5000;
+
 export function createPlayback(rolls: DiceRollStore, opts: PlaybackOptions = {}): DicePlayback {
 	const now = opts.now ?? defaultNow;
+	const clock = opts.clock ?? Date.now;
 	const setTimer = opts.setTimer ?? ((fn, ms) => setTimeout(fn, ms));
 	const clearTimer = opts.clearTimer ?? ((h) => clearTimeout(h as ReturnType<typeof setTimeout>));
 	const startedAt = new Map<string, number>();
@@ -70,7 +84,7 @@ export function createPlayback(rolls: DiceRollStore, opts: PlaybackOptions = {})
 		for (const roll of list) {
 			if (seen.has(roll.id)) continue;
 			seen.add(roll.id);
-			if (!roll.track) continue;
+			if (!roll.track || clock() - roll.at > roll.duration + LATE_GRACE) continue;
 			startedAt.set(roll.id, t);
 			const handle = setTimer(() => {
 				timers.delete(handle);
@@ -98,6 +112,7 @@ export function createPlayback(rolls: DiceRollStore, opts: PlaybackOptions = {})
 			const frame = playing(roll, t);
 			return frame === null ? null : { roll, frame };
 		},
+		has: (rollId) => rolls.get(rollId) !== undefined,
 		isPlaying(rollId, t = now()) {
 			const roll = rolls.get(rollId);
 			return !!roll && playing(roll, t) !== null;

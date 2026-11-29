@@ -352,60 +352,81 @@ async function simulateAndWrite(
 	planned.forEach((p, i) => {
 		const want = chosen?.[i];
 		const from = landed[i];
-		if (want == null || from === undefined || want === from) return;
-		if (want < 0 || want >= p.spec.faces.length) return;
-		// Turn the model onto itself so `want` sits where `from` landed.
-		const turn = symmetryTurn(p.spec, want, from);
 		const end = result.final[p.shape.id];
-		if (!turn || !end) return;
+		if (want == null || from === undefined || want === from || !end) return;
+		// Turn the model onto itself so `want` sits where `from` landed. A face
+		// that can't be shown fails the roll: the board must never disagree with
+		// the draw.
+		const turn =
+			Number.isInteger(want) && want >= 0 && want < p.spec.faces.length
+				? symmetryTurn(p.spec, want, from)
+				: null;
+		if (!turn) {
+			throw new Error(`dice: a ${p.spec.kind} can't be made to show face ${want}`);
+		}
 		turnTrack(result.track, p.shape.id, turn);
 		end.orientation = quatNormalize(quatMultiply(end.orientation, turn));
 	});
 
-	// Dice can have moved or gone while the decider ran.
+	// While the physics or the decider ran, a die may have gone, been moved or
+	// been rolled by someone else: leave those as they are now.
 	if (isReadOnly(store)) return null;
-	const live = planned.filter((p) => store.getShape(p.shape.id));
+	const live = planned.filter((p) => {
+		const now = store.getShape(p.shape.id);
+		return (
+			!!now &&
+			now.x === p.shape.x &&
+			now.y === p.shape.y &&
+			readDiceMeta(now).rollId === readDiceMeta(p.shape).rollId
+		);
+	});
 	if (live.length === 0) return null;
 
-	const dice = live.map((p) => {
+	const landing = live.flatMap((p) => {
 		const end = result.final[p.shape.id];
-		const label = end ? readFace(p.spec, end.orientation).label : "";
-		return { id: p.shape.id, kind: p.spec.kind, label, value: faceValue(p.spec, label) };
+		const shape = store.getShape(p.shape.id);
+		if (!end || !shape) return [];
+		const label = readFace(p.spec, end.orientation).label;
+		return [{ p, end, shape, label, tray: trayAt(store, { x: end.cx, y: end.cy }) }];
 	});
-	const trayIds = new Set<string | null>();
+	const trayIds = new Set(landing.map((l) => l.tray?.id ?? null));
+	const [onlyTray] = [...trayIds];
+	const dice = landing.map(({ p, label }) => ({
+		id: p.shape.id,
+		kind: p.spec.kind,
+		label,
+		value: faceValue(p.spec, label),
+	}));
 	const roll: DiceRoll = {
 		id: generateId(),
 		at: env.now(),
 		by: env.roller(),
-		trayId: null,
+		// The roll belongs to a tray when every die ended up in it.
+		trayId: trayIds.size === 1 && onlyTray ? onlyTray : null,
 		dice,
 		total: dice.reduce((s, d) => s + d.value, 0),
 		duration: Math.round(result.seconds * 1000),
 		track: result.track,
 	};
 
-	// Where they stop goes on the shapes first: if this browser closes now,
-	// the board is still right (the track only adds the tumble).
-	const top = store.getShapesSorted().at(-1)?.zIndex ?? null;
-	let lastZ = top;
-	for (const p of live) {
-		const end = result.final[p.shape.id];
-		const shape = store.getShape(p.shape.id);
-		if (!end || !shape) continue;
-		const tray = trayAt(store, { x: end.cx, y: end.cy });
-		trayIds.add(tray?.id ?? null);
+	// The roll goes first so others have the track by the time the dice move
+	// (a die whose roll hasn't arrived yet keeps showing where it was). Then
+	// where they stop goes on the shapes: if this browser closes now, the board
+	// is still right.
+	env.rolls.put(roll);
+	let lastZ = store.getShapesSorted().at(-1)?.zIndex ?? null;
+	for (const { p, end, shape, label, tray } of landing) {
 		const wasInTray = isTray(shape.parentId ? store.getShape(shape.parentId) : undefined);
 		const parentId = tray ? tray.id : wasInTray ? undefined : shape.parentId;
-		const meta = readDiceMeta(shape, p.spec);
 		const updates: Partial<ShapeData> = {
 			x: round(end.cx - shape.width / 2, 2),
 			y: round(end.cy - shape.height / 2, 2),
 			parentId,
 			meta: {
 				...(shape.meta ?? {}),
-				kind: meta.kind,
+				kind: p.spec.kind,
 				orientation: end.orientation.map((n) => round(n, 5)),
-				value: readFace(p.spec, end.orientation).label,
+				value: label,
 				rollId: roll.id,
 			} as ShapeData["meta"],
 		};
@@ -416,10 +437,6 @@ async function simulateAndWrite(
 		}
 		store.updateShape(p.shape.id, updates);
 	}
-	// The roll belongs to a tray when every die ended up in it.
-	const [onlyTray] = [...trayIds];
-	roll.trayId = trayIds.size === 1 && onlyTray ? onlyTray : null;
-	env.rolls.put(roll);
 	return roll;
 }
 

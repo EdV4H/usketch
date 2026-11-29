@@ -91,6 +91,11 @@ export interface CreateDicePluginOptions {
 	onSettled?: (event: DiceSettledEvent) => void;
 }
 
+/** A roll that failed (the decider threw, say) is dropped; nothing on the board changed. */
+const reportRollError = (error: unknown) => {
+	console.error("[usketch-plugin-dice] The roll failed:", error);
+};
+
 const DEFAULT_DESCRIBE = ({
 	kind,
 	value,
@@ -125,7 +130,8 @@ export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlu
 		setup(ctx: PluginContext) {
 			const specs = createDiceSpecs(opts.specs);
 			const rolls = opts.rolls ?? createMemoryRollStore();
-			const playback = createPlayback(rolls);
+			const clock = opts.clock ?? Date.now;
+			const playback = createPlayback(rolls, { clock });
 			const random = opts.random ?? secureRandom;
 			const roller = opts.roller ?? (() => null);
 			const unbind = bindDice(ctx.store, {
@@ -133,7 +139,7 @@ export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlu
 				rolls,
 				playback,
 				random,
-				now: opts.clock ?? Date.now,
+				now: clock,
 				roller,
 				decide: opts.decide,
 			});
@@ -168,7 +174,7 @@ export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlu
 							opts.rollOnDoubleClick === false
 								? undefined
 								: () => {
-										if (canEdit()) void rollDice(ctx.store, [shape.id]);
+										if (canEdit()) rollDice(ctx.store, [shape.id]).catch(reportRollError);
 									}
 						}
 					/>
@@ -241,7 +247,9 @@ export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlu
 							onFlick: (ids, velocity) => {
 								if (!canEdit()) return;
 								// After the drop has been committed (and the container has re-parented).
-								setTimeout(() => void throwDice(ctx.store, ids, velocity), 0);
+								setTimeout(() => {
+									throwDice(ctx.store, ids, velocity).catch(reportRollError);
+								}, 0);
 							},
 						});
 
@@ -293,7 +301,8 @@ export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlu
 					label: "Roll",
 					group: "Dice",
 					isEnabled: () => canRollSelection(ctx.store, ctx.store.getSelection()),
-					run: () => rollSelection(ctx.store, [...ctx.store.getSelection()]).then(() => {}),
+					run: () =>
+						rollSelection(ctx.store, [...ctx.store.getSelection()]).then(() => {}, reportRollError),
 				}),
 				ctx.actions.register({
 					id: "dice:add",
@@ -317,7 +326,9 @@ export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlu
 						const die = createDiceShape({ cx: at.x, cy: at.y, spec, parentId: tray.id });
 						// Adding is undoable; the drop that follows is a roll (outside undo).
 						ctx.commands.execute(createAddShapeCommand(ctx.store, die));
-						await rollDiceWith(ctx.store, [{ id: die.id, how: { kind: "drop" } }]);
+						await rollDiceWith(ctx.store, [{ id: die.id, how: { kind: "drop" } }]).catch(
+							reportRollError,
+						);
 					},
 				}),
 			];

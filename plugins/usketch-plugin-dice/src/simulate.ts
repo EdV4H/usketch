@@ -9,7 +9,16 @@ import {
 	World,
 } from "cannon-es";
 import { diceHull, readFace } from "./hull.js";
-import { type Quat, quatNormalize, round, type Vec3 } from "./math.js";
+import {
+	normalize,
+	type Quat,
+	quatFromUnitVectors,
+	quatMultiply,
+	quatNormalize,
+	rotate,
+	round,
+	type Vec3,
+} from "./math.js";
 import type { DiceSpec } from "./spec.js";
 import { TRAY_WALL } from "./tray-shape.js";
 
@@ -81,7 +90,7 @@ export interface SimulateInput {
 export interface DicePose {
 	cx: number;
 	cy: number;
-	/** Height of the center above the board, pixels. */
+	/** Height of the center above what it rests on (the board, or a tray's felt), pixels. */
 	h: number;
 	orientation: Quat;
 }
@@ -101,6 +110,14 @@ export interface SimulateResult {
 	final: Record<string, DicePose>;
 	/** How long the roll takes to play, seconds. */
 	seconds: number;
+}
+
+/** `orientation` turned the least so the face nearest up (or down, for a die read from below) lies flat. */
+export function layFlat(spec: DiceSpec, orientation: Quat): Quat {
+	const { index } = readFace(spec, orientation);
+	const n = rotate(orientation, diceHull(spec).normals[index] ?? [0, 1, 0]);
+	const want: Vec3 = spec.read === "down" ? [0, -1, 0] : [0, 1, 0];
+	return quatNormalize(quatMultiply(quatFromUnitVectors(normalize(n), want), orientation));
 }
 
 /** The pose at frame `frame` of `id` in `track` (clamped to the recorded frames). */
@@ -242,6 +259,8 @@ export function simulateRoll(input: SimulateInput): SimulateResult {
 		return { die, body, still: 0, nudges: 0, settled: false, poses: [] };
 	});
 
+	/** Height of the floor under a point (the felt in a tray, else the board), units. */
+	const groundAt = (x: number, z: number) => (floorAt(x, z) ? FELT : 0);
 	const record = () => {
 		for (const d of live) {
 			const p = d.body.position;
@@ -250,7 +269,7 @@ export function simulateRoll(input: SimulateInput): SimulateResult {
 			d.poses.push(
 				round(p.x * UNIT, 1),
 				round(p.z * UNIT, 1),
-				round(p.y * UNIT, 1),
+				round((p.y - groundAt(p.x, p.z)) * UNIT, 1),
 				round(q.x / n, 4),
 				round(q.y / n, 4),
 				round(q.z / n, 4),
@@ -289,7 +308,8 @@ export function simulateRoll(input: SimulateInput): SimulateResult {
 				d.body.angularVelocity.set(random() * 10 - 5, 0, random() * 10 - 5);
 			} else {
 				d.settled = true;
-				// Hold it where it is: dice still rolling must not push it on.
+				// Hold it where it is: dice still rolling bounce off it and can't push it on.
+				d.body.mass = 0;
 				d.body.type = Body.STATIC;
 				d.body.velocity.setZero();
 				d.body.angularVelocity.setZero();
@@ -300,6 +320,21 @@ export function simulateRoll(input: SimulateInput): SimulateResult {
 	}
 	if (steps % recordEvery !== 0) record();
 
+	// Out of time while still moving, or stuck leaning after the nudges: lay it
+	// flat on the face nearest up, resting on what is under it, so the result is clear.
+	let snapped = false;
+	for (const d of live) {
+		const q = d.body.quaternion;
+		const turned: Quat = [q.x, q.y, q.z, q.w];
+		if (d.settled && readFace(d.die.spec, turned).flat >= FLAT_ENOUGH) continue;
+		const flat = layFlat(d.die.spec, turned);
+		const p = d.body.position;
+		d.body.quaternion.set(...flat);
+		p.y = groundAt(p.x, p.z) + diceHull(d.die.spec).inradius / UNIT;
+		snapped = true;
+	}
+	if (snapped) record();
+
 	const frames = Math.floor((live[0]?.poses.length ?? 0) / 7);
 	const poses: Record<string, number[]> = {};
 	const final: Record<string, DicePose> = {};
@@ -309,7 +344,7 @@ export function simulateRoll(input: SimulateInput): SimulateResult {
 		final[d.die.id] = {
 			cx: d.body.position.x * UNIT,
 			cy: d.body.position.z * UNIT,
-			h: d.body.position.y * UNIT,
+			h: (d.body.position.y - groundAt(d.body.position.x, d.body.position.z)) * UNIT,
 			orientation: quatNormalize([q.x, q.y, q.z, q.w]),
 		};
 	}

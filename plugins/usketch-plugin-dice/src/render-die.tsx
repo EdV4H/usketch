@@ -1,5 +1,5 @@
 import type { ShapeData } from "@edv4h/usketch-shared";
-import { type ReactElement, useEffect, useReducer } from "react";
+import { type ReactElement, useEffect, useReducer, useRef } from "react";
 import { type DiceMeta, diceCenter, readDiceMeta } from "./dice-shape.js";
 import { diceHull, readFace } from "./hull.js";
 import { type Quat, rotate } from "./math.js";
@@ -66,9 +66,10 @@ export function DiceView({
 	const spec = specs.get(meta.kind);
 	const play = reducedMotion() ? null : playback.active(shape.id);
 	usePlaybackFrame(playback, play ? play.roll.id : null);
-	if (!spec) return <UnknownDie shape={shape} kind={meta.kind} />;
-	const pose = play ? poseInRoll(play.roll, shape.id, play.frame) : null;
 	const center = diceCenter(shape);
+	const held = useHeldPose(playback, meta, center);
+	if (!spec) return <UnknownDie shape={shape} kind={meta.kind} />;
+	const pose = play ? poseInRoll(play.roll, shape.id, play.frame) : held;
 	const dx = pose ? pose.cx - center.x : 0;
 	const dy = pose ? pose.cy - center.y : 0;
 	const height = pose ? Math.max(0, pose.h - diceHull(spec).inradius) : 0;
@@ -103,6 +104,62 @@ export function DiceView({
 			</div>
 		</div>
 	);
+}
+
+/** How long a die waits for a roll it was moved by to arrive before showing where it stopped. */
+const WAIT_FOR_ROLL = 3000;
+
+interface Held {
+	rollId: string | undefined;
+	cx: number;
+	cy: number;
+	orientation: Quat;
+}
+
+/**
+ * The rolls and the shapes reach others as separate updates. When a die has
+ * been moved by a roll this browser doesn't have yet, keep showing it where it
+ * was (for a moment), so the result doesn't show before the tumble.
+ */
+function useHeldPose(
+	playback: DicePlayback,
+	meta: DiceMeta,
+	center: { x: number; y: number },
+): { cx: number; cy: number; h: number; orientation: Quat } | null {
+	const last = useRef<Held | null>(null);
+	const waiting = useRef<{ rollId: string; since: number } | null>(null);
+	const [, tick] = useReducer((n: number) => n + 1, 0);
+	const pending =
+		!!meta.rollId &&
+		!playback.has(meta.rollId) &&
+		!!last.current &&
+		last.current.rollId !== meta.rollId;
+	const now = Date.now();
+	if (pending && meta.rollId && waiting.current?.rollId !== meta.rollId) {
+		waiting.current = { rollId: meta.rollId, since: now };
+	}
+	const holding = pending && !!waiting.current && now - waiting.current.since < WAIT_FOR_ROLL;
+	useEffect(() => {
+		if (!holding) return;
+		const timer = setTimeout(tick, WAIT_FOR_ROLL);
+		return () => clearTimeout(timer);
+	}, [holding]);
+	if (holding && last.current) {
+		return {
+			cx: last.current.cx,
+			cy: last.current.cy,
+			h: 0,
+			orientation: last.current.orientation,
+		};
+	}
+	waiting.current = null;
+	last.current = {
+		rollId: meta.rollId,
+		cx: center.x,
+		cy: center.y,
+		orientation: meta.orientation,
+	};
+	return null;
 }
 
 function UnknownDie({ shape, kind }: { shape: ShapeData; kind: string }) {
