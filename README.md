@@ -34,15 +34,17 @@ pnpm dev
 ## 主な機能
 
 ### 描画・編集
-- **Shape plugins**: rect, ellipse, text, sticky, freedraw, image, frame, connector, group, portal, counter, wireframe, community-region, board-portal, markdown, embed, card, domain-design（DDD 図）, pdf-import（PDF の全ページ展開）, tabletop（ボードゲームの置き場とプレイヤー視点）, dice（転がるサイコロとサイコロトレー）
+- **Shape plugins**: rect, ellipse, text, sticky, freedraw, image, frame, connector, group, portal, counter, wireframe, community-region, board-portal, markdown, embed, card, domain-design（DDD 図）, pdf-import（PDF の全ページ展開）, tabletop（ボードゲームの台・席・置き場とプレイヤー視点）, dice（転がるサイコロとサイコロトレー）
 - **Tool plugins**: select（XState 駆動の移動・リサイズ・回転）, pan, map（RPG/ワールドマップの地形ペイント）
 - **Background**: grid, dots
 - **3D ビュー**: mode7（Canvas を奥へ傾ける擬似 3D 表示。傾けたまま Shape を選んで動かせる）、elevation（標高の地形。無限生成・ブラシ・3D ではメッシュ）、shape-3d（Shape を地面から立ち上げる・当たり判定）、character（操作キャラ + 追従カメラ・ジャンプ）。描画は CSS 3D レンダラーと、実験中の GPU 3D レンダラー
-- **Snap & smart guides**、Undo/Redo（コマンドパターン）
+- **Snap & smart guides**（リサイズ時の正方形・同じサイズへのスナップも）、Undo/Redo（コマンドパターン）、図形の永久削除（Undo・同期・版の復元でも戻らない）
 - **キー割り当て**: プラグイン間のキーの重なりを `ctx.keymap` で検知・解消し、key-settings の HUD パネルで全プラグインのキーを付け替え
 
 ### マルチページ
 - 1 ボードに複数のページ。ページごとに別の Y.Doc で、開いたページだけ読み込む
+- ページごとに入れるプラグインを選べる（プリセット + 1 つずつの足し引き）
+- ページごとの公開範囲と読み取り専用のページ。見られないページは一覧から隠れ、サーバーも購読を断る
 - HUD のページパネル（追加・名前変更・並べ替え・複製・削除と復元、`Alt+PageUp/Down`）とシェイプのページ間の移動・コピー
 - Members・Follow・コメント・発表・エクスポートもページに対応（[マルチページ](https://edv4h.github.io/usketch/docs/ja/guides/multi-page/)）
 
@@ -52,7 +54,7 @@ pnpm dev
 - **Presence**: ライブカーソル、拡張アバター、follow-me、spatial chat、reactions、whistle
 - **Live sessions**: 投票・集合（全員を一つの場所に集める）・答える（まとめるまで答えは本人だけに見える）。途中参加・再接続猶予・ホスト移譲と引き継ぎ・秘密投票。サーバーでも Yjs の共有ドキュメントでも動き、イベント型を足せるフレームワーク
 - **Link sharing**: 公開 / 限定公開 + role 管理（owner / editor / viewer）
-- **Permissions**: `createApp({ permissions })` で権限の仕組みをつなぐ口。プラグインは `ctx.permissions` で聞き、HUD の操作・設定・パネルは `requires` で権限の無い人から隠れる
+- **Permissions**: `createApp({ permissions })` で権限の仕組みをつなぐ口。プラグインは `ctx.permissions` で聞き、HUD の操作・設定・パネルは `requires` で権限の無い人から隠れる。CASL のアダプター（`@edv4h/usketch-permissions-casl`）付き
 - **Board history**: Git 風のボードのバージョン（サーバーが自動・手動でコミット）。HUD で一覧・差分・プレビュー・復元
 
 ### AI ネイティブ
@@ -90,6 +92,8 @@ packages/
   gpu3d-renderer/ — 3D 表示の描画（WebGL2・実験中）
   server-core/    — サーバープラグイン基盤
   presence-motion/  — presence activity の motion（カーソルが図形を回る動き）の形・再生・組み立て（依存なし）
+  permissions-casl/ — 権限の口（PermissionProvider / ServerPermissionResolver）に CASL をつなぐアダプター
+  demo-permissions/ — デモアプリの権限ルール（apps/web と apps/server で共有、非公開）
   session-protocol/ — ライブ・セッションの client↔server 共通型（型のみ）
   session-voting/   — セッション型「投票」（server / client ペア）
   session-gather/   — セッション型「集合」（全員を一つの場所に集める）
@@ -136,6 +140,7 @@ plugins/
 | [Third-Party Plugin Authoring](apps/docs/src/content/docs/guides/third-party-plugin.mdx) | 外部パッケージから uSketch を拡張する完全ガイド |
 | [`@edv4h/usketch-shape-utils`](packages/usketch-shape-utils/README.md) | shape プラグイン共通ユーティリティ（bounds / hit-test / resize / GPU） |
 | [`@edv4h/usketch-plugin-session`](plugins/usketch-plugin-session/README.md) | ライブ・セッション基盤（サーバー権限・投票・イベント型を足せる） |
+| [`@edv4h/usketch-permissions-casl`](packages/usketch-permissions-casl/README.md) | 権限の口に CASL をつなぐアダプター（ブラウザとサーバーが同じ JSON のルールで判定） |
 | [`@edv4h/usketch-presence-motion`](packages/usketch-presence-motion/README.md) | presence activity の motion の形・再生・組み立て（依存なし、サーバーからも使える） |
 | [`@edv4h/usketch-session-protocol`](packages/usketch-session-protocol/README.md) | セッションの client↔server ワイヤ契約（型のみ） |
 | [`@edv4h/usketch-session-voting`](packages/usketch-session-voting/README.md) | 最初のセッション型「投票」（server / client ペア） |

@@ -370,13 +370,29 @@ interface BoardStore {
   // 購読
   subscribe(listener: () => void): () => void;
   onMutation(listener: (event: StoreEvent) => void): () => void;
+
+  // 読み取り専用のページ（次のメジャーまで省略可。@edv4h/usketch-shared の isReadOnly(store) /
+  // applyExternal(store, fn) で使う）。読み取り専用のあいだ、addShape・updateShape・deleteShape・
+  // ensureZIndex は applyExternal の中でしか効かない。createApp が `page.edit` 権限から切り替える。
+  isReadOnly?(): boolean;
+  setReadOnly?(readOnly: boolean): void;
+  // 閲覧者のものではない変更（同期で届いた他の人の編集・保存したものの読み込み）を読み取り専用でも通す。
+  applyExternal?<T>(fn: () => T): T;
+
+  // 永久削除（次のメジャーまで省略可。removeShapePermanently(store, id) /
+  // isPermanentlyRemoved(store, id) で呼ぶ）。id が記録され、Undo・版の復元・同期で届く古い更新でも戻らない。
+  // 読み取り専用・type 不一致・記録済みのときは false。
+  removeShapePermanently?(id: string, opts?: { expectedType?: string }): boolean;
+  isPermanentlyRemoved?(id: string): boolean;
+  getPermanentlyRemovedIds?(): ReadonlySet<string>;
 }
 
 // StoreEvent は「閉じた」判別ユニオン。`type` で絞り込むと `payload` が正しく型付けされる。
 // シェイプ系 payload は `ids: string[]` に正規化（単一変更でも長さ1）。後方互換で `id` も併載。
 type StoreEvent =
   | { type: "shape:added"; payload: { id: string; ids: string[] } }
-  | { type: "shape:removed"; payload: { id: string; ids: string[] } }
+  // 永久削除のときは permanent: true と、消える直前の shape が付く
+  | { type: "shape:removed"; payload: { id: string; ids: string[]; permanent?: true; shape?: ShapeData } }
   | { type: "shape:updated"; payload: ShapeChange & { ids: string[] } }
   | { type: "selection:changed"; payload?: { ids: string[] } }
   | { type: "tool:changed"; payload: { id: string } }

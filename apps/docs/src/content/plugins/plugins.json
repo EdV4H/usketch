@@ -284,7 +284,7 @@
 		"name": "Chat Backend",
 		"category": "server",
 		"glyph": "CB",
-		"summary": "Persistent chat messages with rate limiting.",
+		"summary": "Persistent chat messages with rate limiting, optionally split by page (pageFilter).",
 		"install": "pnpm add @edv4h/usketch-plugin-server-chat"
 	},
 	{
@@ -364,7 +364,7 @@
 		"name": "Pages",
 		"category": "ui",
 		"glyph": "▤",
-		"summary": "Multiple pages in one board: HUD page panel, Alt+PageUp/Down, and moving or copying shapes between pages.",
+		"summary": "Multiple pages in one board: HUD page panel, Alt+PageUp/Down, moving or copying shapes between pages, a preset and plugins per page (pagePlugins), and hiding pages the viewer may not see (pageView).",
 		"install": "pnpm add @edv4h/usketch-plugin-pages"
 	},
 	{
@@ -388,7 +388,7 @@
 		"name": "Snap & Guides",
 		"category": "ui",
 		"glyph": "┼",
-		"summary": "Smart guides and snap powered by QuadTree.",
+		"summary": "Smart guides and snap powered by QuadTree, plus size snap while resizing or drawing one shape: square, or the same size as another shape.",
 		"install": "pnpm add @edv4h/usketch-plugin-snap"
 	},
 	{
@@ -578,7 +578,7 @@
 		"name": "Tabletop",
 		"category": "shape",
 		"glyph": "TBL",
-		"summary": "Zones for tabletop games: places that hold cards or pieces (a deck, a discard pile, a row) and lay out what is dropped in them — pile, spread, grid or free, optionally turning cards up or down — and player views that hold each player's camera on their part of the table.",
+		"summary": "Parts for tabletop games: game tables (rectangular, round or polygonal) that carry what is put on them, seats that snap onto a table's edge facing it, zones that hold cards or pieces (a deck, a discard pile, a row) and lay out what is dropped in them — pile, spread, grid or free, optionally turning cards up or down — and player views that hold each player's camera on their part of the table.",
 		"install": "pnpm add @edv4h/usketch-plugin-tabletop"
 	},
 	{
@@ -602,7 +602,7 @@
 		"name": "Deep Link",
 		"category": "ui",
 		"glyph": "URL",
-		"summary": "Share the selection or an exact camera position by URL (?shape= / ?x=&y=&zoom=), like Figma's node links.",
+		"summary": "Share the selection or a view by URL (?shape= / ?cx=&cy=&zoom= for the screen center / ?x=&y=&zoom= for the exact camera), like Figma's node links.",
 		"install": "pnpm add @edv4h/usketch-plugin-deep-link"
 	},
 	{
