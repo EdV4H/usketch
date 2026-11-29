@@ -122,6 +122,24 @@ describe("createDicePlugin", () => {
 		expect(store.getShapes().size).toBe(0);
 	});
 
+	it("drops an added die into the tray without making it the tray's result", async () => {
+		const { store, ctx, rolls } = harness();
+		action(ctx, "dice:add-tray").run({});
+		const [tray] = [...store.getShapes().values()].filter((s) => s.type === TRAY_TYPE);
+		if (!tray) throw new Error("no tray");
+		await action(ctx, "dice:add").run({ kind: "d20" });
+		const added = dice(store).find((d) => readDiceMeta(d).kind === "d20");
+		expect(added?.parentId).toBe(tray.id);
+		const [drop] = rolls.list();
+		expect(drop?.dice.map((d) => d.id)).toEqual([added?.id]);
+		expect(drop?.trayId).toBeNull();
+		// Shaking the tray afterwards is the tray's roll.
+		await vi.advanceTimersByTimeAsync(20_000);
+		const roll = await rollTray(store, tray.id);
+		expect(roll?.trayId).toBe(tray.id);
+		expect(roll?.dice).toHaveLength(3);
+	});
+
 	it("plays a fresh roll, holds the dice while it plays, then tells everyone it has settled", async () => {
 		const { store, ctx, api } = harness();
 		const settled: DiceSettledEvent[] = [];

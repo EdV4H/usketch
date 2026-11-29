@@ -38,7 +38,8 @@ plugins: [
 | Roll several together | select them (and trays) and **Roll**: one roll, one total |
 
 While a roll plays, its dice can't be rolled again. A tray shows the result of
-the last roll made in it once the dice stop.
+the last roll made in it once the dice stop (a die dropped in by **Add a die**
+doesn't count).
 
 ## Kinds of dice
 

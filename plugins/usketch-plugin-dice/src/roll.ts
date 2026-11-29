@@ -125,6 +125,8 @@ interface Planned {
 	shape: ShapeData;
 	spec: DiceSpec;
 	sim: SimDie;
+	/** Dropped in (a die just added), not rolled. */
+	drop: boolean;
 }
 
 /** How a die is set going. */
@@ -278,9 +280,15 @@ export async function rollDiceWith(
 				shape,
 				spec,
 				sim: trayLaunch(shape, spec, tray, how.slot, how.of, env.random),
+				drop: false,
 			});
 		} else {
-			planned.push({ shape, spec, sim: launch(shape, spec, how, env.random) });
+			planned.push({
+				shape,
+				spec,
+				sim: launch(shape, spec, how, env.random),
+				drop: how.kind === "drop",
+			});
 		}
 	}
 	if (planned.length === 0) return null;
@@ -401,8 +409,9 @@ async function simulateAndWrite(
 		id: generateId(),
 		at: env.now(),
 		by: env.roller(),
-		// The roll belongs to a tray when every die ended up in it.
-		trayId: trayIds.size === 1 && onlyTray ? onlyTray : null,
+		// The roll belongs to a tray when every die ended up in it. Dice only dropped in
+		// (just added) aren't a roll of the tray: the tray keeps showing its last result.
+		trayId: trayIds.size === 1 && onlyTray && !live.every((p) => p.drop) ? onlyTray : null,
 		dice,
 		total: dice.reduce((s, d) => s + d.value, 0),
 		duration: Math.round(result.seconds * 1000),
