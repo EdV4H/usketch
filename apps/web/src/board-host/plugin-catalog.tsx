@@ -31,6 +31,7 @@ import {
 } from "@edv4h/usketch-plugin-croupier";
 import { createDashboardPlugin } from "@edv4h/usketch-plugin-dashboard";
 import { createDeepLinkPlugin } from "@edv4h/usketch-plugin-deep-link";
+import { createDicePlugin, createMapRollStore } from "@edv4h/usketch-plugin-dice";
 import { createDomainDesignPlugin } from "@edv4h/usketch-plugin-domain-design";
 import { createEdgePanPlugin } from "@edv4h/usketch-plugin-edge-pan";
 import { createRippleEffectPlugin } from "@edv4h/usketch-plugin-effect-ripple";
@@ -305,6 +306,20 @@ export const PLUGIN_CATALOG: readonly CatalogEntry[] = [
 		id: "tabletop",
 		label: "テーブルゲームの置き場",
 		create: () => createTabletopPlugin({ turnFace: cardTurnFace }),
+	},
+	// サイコロとサイコロトレー。トレーが中のサイコロを子にするので container の後に置く。
+	// 振った記録は doc の別マップに置く（Undo の対象外。全員が同じ転がり方を再生する）。
+	{
+		id: "dice",
+		label: "サイコロ",
+		create: (w) => {
+			const doc = w.board.rootDoc;
+			return createDicePlugin({
+				rolls: createMapRollStore(doc.getMap("dice"), { transact: (fn) => doc.transact(fn) }),
+				clock: () => w.board.serverClock.now(),
+				roller: () => ({ id: localUserId(w), name: localUserName(w) }),
+			});
+		},
 	},
 	// container/free-position の後に置き、ドラッグ中の並べ直しを最後の書き手にする。
 	// ボードを勝手にグリッド化せず、HUD の「ダッシュボード化」で使い始める。

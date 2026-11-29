@@ -42,6 +42,7 @@
 		"@edv4h/usketch-plugin-croupier": "workspace:*",
 		"@edv4h/usketch-plugin-dashboard": "workspace:*",
 		"@edv4h/usketch-plugin-deep-link": "workspace:*",
+		"@edv4h/usketch-plugin-dice": "workspace:*",
 		"@edv4h/usketch-plugin-domain-design": "workspace:*",
 		"@edv4h/usketch-plugin-edge-pan": "workspace:*",
 		"@edv4h/usketch-plugin-effect-ripple": "workspace:*",
