@@ -1,5 +1,0 @@
----
-"@edv4h/usketch-plugin-dice": minor
----
-
-New plugin `@edv4h/usketch-plugin-dice`: dice (`dice`) that tumble when tossed, flicked or shaken, and dice trays (`dice-tray`), boxes with walls and a felt floor that keep them close. Whoever rolls runs the physics (cannon-es) to the end and writes where the dice stop and the recorded track in one go, outside undo; everyone plays the same tumble back. Standard d4–d20 and d100 are built in, any convex die can be added from its face planes, the look is replaceable, and a `decide` hook can choose the faces (the model is turned onto itself so the tumble stays the same).
