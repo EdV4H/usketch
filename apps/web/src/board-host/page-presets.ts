@@ -176,6 +176,7 @@ export const PAGE_PRESETS: Readonly<Record<PresetId, PagePreset>> = {
 			"free-position",
 			"container",
 			"tabletop",
+			"dice",
 			"laser",
 			"spotlight",
 			"follow-me",

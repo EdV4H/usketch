@@ -474,6 +474,9 @@ importers:
       '@edv4h/usketch-plugin-deep-link':
         specifier: workspace:*
         version: link:../../plugins/usketch-plugin-deep-link
+      '@edv4h/usketch-plugin-dice':
+        specifier: workspace:*
+        version: link:../../plugins/usketch-plugin-dice
       '@edv4h/usketch-plugin-domain-design':
         specifier: workspace:*
         version: link:../../plugins/usketch-plugin-domain-design
@@ -1627,6 +1630,37 @@ importers:
         specifier: workspace:*
         version: link:../../packages/store
     devDependencies:
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+
+  plugins/usketch-plugin-dice:
+    dependencies:
+      '@edv4h/usketch-shape-utils':
+        specifier: workspace:*
+        version: link:../../packages/usketch-shape-utils
+      '@edv4h/usketch-shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@edv4h/usketch-store':
+        specifier: workspace:*
+        version: link:../../packages/store
+      cannon-es:
+        specifier: 0.20.0
+        version: 0.20.0
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+    devDependencies:
+      '@edv4h/usketch-core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -6276,6 +6310,9 @@ packages:
 
   caniuse-lite@1.0.30001810:
     resolution: {integrity: sha512-TITQPUkaz+aVk5GL6NhOdwk1aEaNTSDPsGFWrTuhKGtjTF70jL/Oht2W4c6rXUe5fu7Ie19VIahAXHIIiWWNeg==}
+
+  cannon-es@0.20.0:
+    resolution: {integrity: sha512-eZhWTZIkFOnMAJOgfXJa9+b3kVlvG+FX4mdkpePev/w/rP5V8NRquGyEozcjPfEoXUlb+p7d9SUcmDSn14prOA==}
 
   ccount@2.0.1:
     resolution: {integrity: sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg==}
@@ -11598,6 +11635,8 @@ snapshots:
   camelize@1.0.1: {}
 
   caniuse-lite@1.0.30001810: {}
+
+  cannon-es@0.20.0: {}
 
   ccount@2.0.1: {}
 
