@@ -91,6 +91,7 @@ the next 5 minutes"** so the rest of the bulk run proceeds without prompting.
 @edv4h/usketch-plugin-container
 @edv4h/usketch-plugin-debug-hud
 @edv4h/usketch-plugin-deep-link
+@edv4h/usketch-plugin-dice
 @edv4h/usketch-plugin-domain-design
 @edv4h/usketch-plugin-effect-ripple
 @edv4h/usketch-plugin-export
