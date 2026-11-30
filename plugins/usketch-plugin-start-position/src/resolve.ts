@@ -6,7 +6,7 @@ import {
 	getRotatedAABB,
 	getScreenSize,
 	safeRotation,
-	screenToWorld,
+	screenCenterWorld,
 } from "@edv4h/usketch-shared";
 import { isStartPosition, type StartPosition } from "./start-position-shape.js";
 
@@ -73,10 +73,8 @@ export function applyStartPosition(
 /** The current camera as an exact framing (world center point + zoom) — screen-size
  *  independent, so it reproduces on any viewer. Backs "set current view as start". */
 export function captureViewport(store: BoardStore): { x: number; y: number; zoom: number } {
-	const vp = store.getViewport();
-	const { width, height } = getScreenSize();
-	const c = screenToWorld(width / 2, height / 2, vp);
-	return { x: c.x, y: c.y, zoom: vp.zoom };
+	const c = screenCenterWorld(store);
+	return { x: c.x, y: c.y, zoom: store.getViewport().zoom };
 }
 
 /**
