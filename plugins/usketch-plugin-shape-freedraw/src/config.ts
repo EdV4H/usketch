@@ -17,6 +17,8 @@ export const TUNING = {
 	simplifyTolerance: 0.6,
 	/** 線の端を近くの線へつなぐ距離（screen px）。これに線の太さの半分を足す。 */
 	endpointSnapDist: 12,
+	/** 端のはみ出しを切る長さ（screen px、`crossingJoin: "trim"`）。これに線の太さの半分を足す。 */
+	overshootTrimDist: 24,
 } as const;
 
 // 組み込みの 4 種は必須。外から足したペンの太さも id をキーにして持てる。
@@ -53,11 +55,14 @@ export const FreedrawConfigSchema = z.object({
 	 */
 	endpointSnap: z.boolean().default(false),
 	/**
-	 * 手を離したとき、線の途中が同じペンの線と交わっていたら、その位置を両方の線の
-	 * `crossings` に残す（線は別々のまま）。実行時は `freedraw:set-crossing-join` イベントで
-	 * 切り替えられる。Ctrl / ⌘ を押しながら離すと、その線は何もつながない。
+	 * 手を離したとき、線の途中が同じペンの線と交わっていたらどうするか（既定 `"off"`）。
+	 * `"record"` は交わった位置を両方の線の `crossings` に残す（線は別々のまま）、`"trim"` は
+	 * 端が相手の線を少し越えていたら、はみ出しを切って交点でつなぐ（`joins`）、`"group"` は
+	 * 交わった線（端でつないだ線も）と 1 つのグループにまとめる（グループのプラグインが要る）。
+	 * 実行時は `freedraw:set-crossing-join` `{mode}` で切り替えられる。Ctrl / ⌘ を押しながら
+	 * 離すと、その線は何もつながない。
 	 */
-	crossingJoin: z.boolean().default(false),
+	crossingJoin: z.enum(["off", "record", "trim", "group"]).default("off"),
 	/** ペン先カーソル表示。 */
 	cursorPreview: z.boolean().default(true),
 	/** 設定の localStorage 永続化を行うか。 */

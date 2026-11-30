@@ -14,6 +14,7 @@ import { isKnownPen } from "./pen-meta.js";
 import { registerFreedrawHud } from "./register-freedraw-hud.js";
 import { createFreedrawSettingsStore } from "./settings-store.js";
 import { createFreedrawShapeDefinition, type FreedrawHitTestMode } from "./shape.js";
+import { type CrossingJoinMode, isCrossingJoinMode } from "./stroke-crossings.js";
 import type { PenId } from "./types.js";
 import { createPointerStore, FreedrawCursor } from "./ui/cursor-overlay.js";
 
@@ -131,10 +132,10 @@ export function createFreedrawPlugin(
 					if (typeof enabled === "boolean") settings.update({ endpointSnap: enabled });
 				},
 			);
-			const offCrossingJoin = ctx.events.on<{ enabled: boolean }>(
+			const offCrossingJoin = ctx.events.on<{ mode: CrossingJoinMode }>(
 				"freedraw:set-crossing-join",
-				({ enabled }) => {
-					if (typeof enabled === "boolean") settings.update({ crossingJoin: enabled });
+				({ mode }) => {
+					if (isCrossingJoinMode(mode)) settings.update({ crossingJoin: mode });
 				},
 			);
 			const offHud = registerFreedrawHud(ctx, settings);

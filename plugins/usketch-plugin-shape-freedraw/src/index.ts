@@ -10,7 +10,12 @@ export type {
 	PenCommitContext,
 	PenSizeRange,
 } from "./custom-pens.js";
-export { type Nearest, nearestOnPolyline, snapEndpoints } from "./endpoint-snap.js";
+export {
+	type Nearest,
+	nearestOnPolyline,
+	type SnappedEndpoints,
+	snapEndpoints,
+} from "./endpoint-snap.js";
 export {
 	type FreedrawApi,
 	type FreedrawCurrentSettings,
@@ -25,7 +30,11 @@ export { createFreedrawPlugin, type FreedrawPluginOptions } from "./plugin.js";
 export type { FreedrawMode } from "./settings-store.js";
 export type { FreedrawHitTestMode } from "./shape.js";
 export {
+	CROSSING_JOIN_MODES,
+	type CrossingJoinMode,
 	findStrokeCrossings,
+	isCrossingJoinMode,
+	lengthAlong,
 	mergeCrossings,
 	type PolylineCrossing,
 	pointAt,
@@ -33,7 +42,9 @@ export {
 	type StrokeCrossings,
 	type StrokeJoinModes,
 	strokeJoinModes,
+	trimOvershoots,
 } from "./stroke-crossings.js";
+export { createJoinGroupCommand } from "./stroke-group.js";
 export type {
 	FreedrawShapeData,
 	PenId,

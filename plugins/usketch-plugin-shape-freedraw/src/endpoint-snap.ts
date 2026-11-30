@@ -38,8 +38,8 @@ function nearestAmong(
 	q: StrokePoint,
 	targets: readonly FreedrawShapeData[],
 	maxDist: number,
-): Nearest | null {
-	let best: Nearest | null = null;
+): (Nearest & { id: string }) | null {
+	let best: (Nearest & { id: string }) | null = null;
 	for (const t of targets) {
 		// 外接矩形で先に弾く（shape.x/y/width/height は太さぶん広げてある）。
 		if (
@@ -51,36 +51,52 @@ function nearestAmong(
 			continue;
 		}
 		const n = nearestOnPolyline(q, t.points ?? []);
-		if (n && n.dist <= maxDist && (!best || n.dist < best.dist)) best = n;
+		if (n && n.dist <= maxDist && (!best || n.dist < best.dist)) best = { ...n, id: t.id };
 	}
 	return best;
+}
+
+/** {@link snapEndpoints} の結果。 */
+export interface SnappedEndpoints {
+	points: StrokePoint[];
+	/** つないだ端（`skip` で渡した端も含む）。 */
+	joins?: StrokeJoins;
+	/** この呼び出しでつないだ端の、相手の線の id。 */
+	joinedTo?: { start?: string; end?: string };
 }
 
 /**
  * 始点・終点が `targets` のどれかから `maxDist` 以内なら、その線のいちばん近い点まで
  * 線を伸ばす（端の点を動かさず、点を 1 つ足す）。つないだ端を `joins` に返す。
- * 2 点未満の線（点）はつながない。
+ * 2 点未満の線（点）はつながない。`skip` の端（もうつないだ端）はそのまま。
  */
 export function snapEndpoints(
 	points: readonly StrokePoint[],
 	targets: readonly FreedrawShapeData[],
 	maxDist: number,
-): { points: StrokePoint[]; joins?: StrokeJoins } {
+	skip: StrokeJoins = {},
+): SnappedEndpoints {
 	const out = [...points];
-	if (out.length < 2 || targets.length === 0 || !(maxDist > 0)) return { points: out };
-	const joins: StrokeJoins = {};
+	const joins: StrokeJoins = { ...skip };
+	const done = (): SnappedEndpoints =>
+		joins.start || joins.end ? { points: out, joins } : { points: out };
+	if (out.length < 2 || targets.length === 0 || !(maxDist > 0)) return done();
 	const first = out[0];
 	const last = out[out.length - 1];
-	const s = nearestAmong(first, targets, maxDist);
-	const e = nearestAmong(last, targets, maxDist);
+	const s = skip.start ? null : nearestAmong(first, targets, maxDist);
+	const e = skip.end ? null : nearestAmong(last, targets, maxDist);
 	const EPS = 1e-6;
+	const joinedTo: { start?: string; end?: string } = {};
 	if (s) {
 		if (s.dist > EPS) out.unshift({ x: s.x, y: s.y, p: first.p });
 		joins.start = true;
+		joinedTo.start = s.id;
 	}
 	if (e) {
 		if (e.dist > EPS) out.push({ x: e.x, y: e.y, p: last.p });
 		joins.end = true;
+		joinedTo.end = e.id;
 	}
-	return joins.start || joins.end ? { points: out, joins } : { points: out };
+	const r = done();
+	return s || e ? { ...r, joinedTo } : r;
 }

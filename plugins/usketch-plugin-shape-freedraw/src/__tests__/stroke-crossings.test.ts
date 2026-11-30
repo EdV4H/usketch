@@ -10,6 +10,7 @@ import {
 	pointAt,
 	polylineCrossings,
 	strokeJoinModes,
+	trimOvershoots,
 } from "../stroke-crossings.js";
 import type { FreedrawShapeData, StrokePoint } from "../types.js";
 import { createPointerStore } from "../ui/cursor-overlay.js";
@@ -157,28 +158,68 @@ describe("pointAt / mergeCrossings", () => {
 
 describe("strokeJoinModes", () => {
 	it("押していなければ設定のまま", () => {
-		expect(strokeJoinModes({ endpointSnap: true, crossingJoin: false }, false)).toEqual({
+		expect(strokeJoinModes({ endpointSnap: true, crossingJoin: "off" }, false)).toEqual({
 			ends: true,
-			crossings: false,
+			crossings: "off",
 		});
-		expect(strokeJoinModes({ endpointSnap: false, crossingJoin: true }, false)).toEqual({
+		expect(strokeJoinModes({ endpointSnap: false, crossingJoin: "group" }, false)).toEqual({
 			ends: false,
-			crossings: true,
+			crossings: "group",
 		});
 	});
 	it("Ctrl / ⌘: どちらかが有効なら何もつながず、どちらも無効なら端だけ", () => {
-		expect(strokeJoinModes({ endpointSnap: true, crossingJoin: true }, true)).toEqual({
+		expect(strokeJoinModes({ endpointSnap: true, crossingJoin: "record" }, true)).toEqual({
 			ends: false,
-			crossings: false,
+			crossings: "off",
 		});
-		expect(strokeJoinModes({ endpointSnap: false, crossingJoin: true }, true)).toEqual({
+		expect(strokeJoinModes({ endpointSnap: false, crossingJoin: "trim" }, true)).toEqual({
 			ends: false,
-			crossings: false,
+			crossings: "off",
 		});
-		expect(strokeJoinModes({ endpointSnap: false, crossingJoin: false }, true)).toEqual({
+		expect(strokeJoinModes({ endpointSnap: false, crossingJoin: "off" }, true)).toEqual({
 			ends: true,
-			crossings: false,
+			crossings: "off",
 		});
+	});
+});
+
+describe("trimOvershoots", () => {
+	// 縦の線 x=50、y=40→100（y=50 の横線を 10 越えて始まる）。
+	const pts: StrokePoint[] = [
+		{ x: 50, y: 40 },
+		{ x: 50, y: 100 },
+	];
+	const at = (a: number) => [{ at: a, with: "h" }];
+
+	it("短いはみ出しを切って交点で止め、joins に入れる", () => {
+		const r = trimOvershoots(pts, at(1 / 6), 20);
+		expect(r.joins).toEqual({ start: true });
+		expect(r.points[0]).toMatchObject({ x: 50, y: 50 });
+		expect(r.points.at(-1)).toMatchObject({ x: 50, y: 100 });
+	});
+
+	it("はみ出しが長ければ切らない", () => {
+		expect(trimOvershoots(pts, at(1 / 6), 5)).toEqual({ points: pts });
+	});
+
+	it("両端とも切れる。もうつないだ端はそのまま", () => {
+		// x=0→100 の線を、x=10 と x=90 の縦線が横切る。
+		const across: StrokePoint[] = [
+			{ x: 0, y: 0 },
+			{ x: 100, y: 0 },
+		];
+		const r = trimOvershoots(
+			across,
+			[
+				{ at: 0.1, with: "a" },
+				{ at: 0.9, with: "b" },
+			],
+			15,
+		);
+		expect(r.joins).toEqual({ start: true, end: true });
+		expect(r.points.map((p) => p.x)).toEqual([10, 90]);
+		const kept = trimOvershoots(across, [{ at: 0.1, with: "a" }], 15, { start: true });
+		expect(kept).toEqual({ points: across, joins: { start: true } });
 	});
 });
 
@@ -192,14 +233,16 @@ describe("描いた線の途中の交わりを残す（crossingJoin）", () => {
 	});
 
 	const setup = (
-		cfg: { endpointSnap?: boolean; crossingJoin?: boolean },
+		cfg: { endpointSnap?: boolean; crossingJoin?: "off" | "record" | "trim" | "group" },
 		others: FreedrawShapeData[],
+		groups = true,
 	) => {
 		const store = createBoardStore();
 		for (const o of others) store.addShape(o);
 		const done: Command[] = [];
 		const toolCtx = {
 			store,
+			shapes: { get: (t: string) => (t === "group" && groups ? {} : undefined) },
 			commands: {
 				execute: (c: Command) => {
 					c.execute();
@@ -229,11 +272,11 @@ describe("描いた線の途中の交わりを残す（crossingJoin）", () => {
 			return store.getShape(id ?? "") as FreedrawShapeData;
 		};
 		const get = (id: string) => store.getShape(id) as FreedrawShapeData;
-		return { drawLine, get, done, settings };
+		return { drawLine, get, done, settings, store };
 	};
 
 	it("有効なら、描いた線と交わった相手の線の両方に交点を残す", () => {
-		const { drawLine, get } = setup({ crossingJoin: true }, [horizontal]);
+		const { drawLine, get } = setup({ crossingJoin: "record" }, [horizontal]);
 		const saved = drawLine([
 			[50, 0],
 			[50, 100],
@@ -244,7 +287,7 @@ describe("描いた線の途中の交わりを残す（crossingJoin）", () => {
 	});
 
 	it("undo で、相手の線の交点も一緒に消える", () => {
-		const { drawLine, get, done } = setup({ crossingJoin: true }, [horizontal]);
+		const { drawLine, get, done } = setup({ crossingJoin: "record" }, [horizontal]);
 		const saved = drawLine([
 			[50, 0],
 			[50, 100],
@@ -257,7 +300,7 @@ describe("描いた線の途中の交わりを残す（crossingJoin）", () => {
 	});
 
 	it("端もつなぐときは、つないだ端の上を交点にしない", () => {
-		const { drawLine } = setup({ crossingJoin: true, endpointSnap: true }, [horizontal]);
+		const { drawLine } = setup({ crossingJoin: "record", endpointSnap: true }, [horizontal]);
 		const saved = drawLine([
 			[50, 56],
 			[50, 100],
@@ -272,23 +315,104 @@ describe("描いた線の途中の交わりを残す（crossingJoin）", () => {
 			[50, 100],
 		];
 		expect(
-			setup({ crossingJoin: true }, [{ ...horizontal, pen: "highlighter" }]).drawLine(cross)
+			setup({ crossingJoin: "record" }, [{ ...horizontal, pen: "highlighter" }]).drawLine(cross)
 				.crossings,
 		).toBeUndefined();
 		expect(setup({}, [horizontal]).drawLine(cross).crossings).toBeUndefined();
-		const s = setup({ crossingJoin: true }, [horizontal]);
+		const s = setup({ crossingJoin: "record" }, [horizontal]);
 		expect(s.drawLine(cross, true).crossings).toBeUndefined();
 		expect(s.get("h").crossings).toBeUndefined();
 	});
 
 	it("設定ストアで切り替えられる", () => {
 		const s = setup({}, [horizontal]);
-		s.settings.update({ crossingJoin: true });
+		s.settings.update({ crossingJoin: "record" });
 		expect(
 			s.drawLine([
 				[50, 0],
 				[50, 100],
 			]).crossings,
 		).toHaveLength(1);
+	});
+
+	it("trim: 横線を少し越えて描き始めた線は、交点から始まり端がつながる", () => {
+		const { drawLine } = setup({ crossingJoin: "trim" }, [horizontal]);
+		const saved = drawLine([
+			[50, 42],
+			[50, 70],
+			[50, 100],
+		]);
+		expect(saved.points[0]).toMatchObject({ x: 50, y: 50 });
+		expect(saved.joins).toEqual({ start: true });
+		expect(saved.crossings).toBeUndefined();
+	});
+
+	it("group: 交わった線と新しいグループにまとまり、undo で戻る", () => {
+		const { drawLine, get, done, store } = setup({ crossingJoin: "group" }, [horizontal]);
+		const saved = drawLine([
+			[50, 0],
+			[50, 100],
+		]);
+		const gid = get(saved.id).parentId;
+		expect(gid).toBeTruthy();
+		const group = store.getShape(gid ?? "");
+		expect(group?.type).toBe("group");
+		expect(get("h").parentId).toBe(gid);
+		expect(group?.x).toBe(-2);
+		expect(group?.y).toBeLessThan(0);
+		done[0].undo();
+		expect(store.getShape(gid ?? "")).toBeUndefined();
+		expect(get("h").parentId).toBeUndefined();
+		done[0].execute();
+		expect(get("h").parentId).toBe(gid);
+		expect(get(saved.id).parentId).toBe(gid);
+	});
+
+	it("group: 別々のグループの線をまたいだら 1 つにまとめる", () => {
+		const vertical = line("v", [
+			{ x: 50, y: 0 },
+			{ x: 50, y: 100 },
+		]);
+		const g1 = {
+			id: "g1",
+			type: "group",
+			x: 0,
+			y: 0,
+			width: 1,
+			height: 1,
+			style: horizontal.style,
+		};
+		const g2 = { ...g1, id: "g2" };
+		const { drawLine, get, done, store } = setup({ crossingJoin: "group" }, [
+			g1 as FreedrawShapeData,
+			g2 as FreedrawShapeData,
+			{ ...horizontal, parentId: "g1" },
+			{ ...vertical, parentId: "g2" },
+		]);
+		// 斜めに両方を横切る線。
+		const saved = drawLine([
+			[0, 20],
+			[100, 80],
+		]);
+		expect(get(saved.id).parentId).toBe("g1");
+		expect(get("v").parentId).toBe("g1");
+		expect(store.getShape("g2")).toBeUndefined();
+		done[0].undo();
+		expect(store.getShape("g2")).toBeDefined();
+		expect(get("v").parentId).toBe("g2");
+	});
+
+	it("group: 端が相手の線に乗っているだけでもまとめる。グループが無ければ何もしない", () => {
+		const s = setup({ crossingJoin: "group" }, [horizontal]);
+		const saved = s.drawLine([
+			[50, 52],
+			[50, 100],
+		]);
+		expect(s.get(saved.id).parentId).toBeTruthy();
+		const none = setup({ crossingJoin: "group" }, [horizontal], false).drawLine([
+			[50, 0],
+			[50, 100],
+		]);
+		expect(none.parentId).toBeUndefined();
 	});
 });

@@ -19,7 +19,13 @@ import { penHalfWidth } from "./geometry/hit.js";
 import { simplifyPoints } from "./geometry/simplify.js";
 import { DEFAULT_PEN, penMeta } from "./pen-meta.js";
 import { type FreedrawSettingsStore, penSize } from "./settings-store.js";
-import { findStrokeCrossings, mergeCrossings, strokeJoinModes } from "./stroke-crossings.js";
+import {
+	findStrokeCrossings,
+	mergeCrossings,
+	strokeJoinModes,
+	trimOvershoots,
+} from "./stroke-crossings.js";
+import { createJoinGroupCommand, GROUP_TYPE } from "./stroke-group.js";
 import type {
 	FreedrawShapeData,
 	PenId,
@@ -251,22 +257,49 @@ export function createDrawController(
 			let joins: StrokeJoins | undefined;
 			let crossings: StrokeCrossing[] | undefined;
 			let crossed: { id: string; crossings: StrokeCrossing[] }[] = [];
+			let groupWith: string[] = [];
 			const modes = strokeJoinModes(settings.getSnapshot(), event.ctrlKey || event.metaKey);
-			if (modes.ends || modes.crossings) {
+			if (modes.ends || modes.crossings !== "off") {
 				const targets = snapTargets(toolCtx, cur.pen, cur.id);
-				if (modes.ends && finalized?.snapEnds !== false) {
-					const zoom = toolCtx.store.getViewport().zoom || 1;
-					const maxDist =
-						def?.snapDistance?.(cur.size) ??
-						TUNING.endpointSnapDist / zoom + penHalfWidth(cur.pen, cur.size);
-					const snapped = snapEndpoints(points, targets, maxDist);
+				const ends = finalized?.snapEnds !== false;
+				const zoom = toolCtx.store.getViewport().zoom || 1;
+				const snapDist =
+					def?.snapDistance?.(cur.size) ??
+					TUNING.endpointSnapDist / zoom + penHalfWidth(cur.pen, cur.size);
+				if (modes.crossings === "trim" && ends) {
+					const found = findStrokeCrossings(cur.id, points, targets);
+					const trimmed = trimOvershoots(
+						points,
+						found.crossings,
+						TUNING.overshootTrimDist / zoom + penHalfWidth(cur.pen, cur.size),
+					);
+					points = trimmed.points;
+					joins = trimmed.joins;
+				}
+				if (modes.ends && ends) {
+					const snapped = snapEndpoints(points, targets, snapDist, joins);
 					points = snapped.points;
 					joins = snapped.joins;
+					if (snapped.joinedTo?.start) groupWith.push(snapped.joinedTo.start);
+					if (snapped.joinedTo?.end) groupWith.push(snapped.joinedTo.end);
 				}
-				if (modes.crossings) {
+				if (modes.crossings === "record") {
 					const found = findStrokeCrossings(cur.id, points, targets, joins);
 					if (found.crossings.length > 0) crossings = found.crossings;
 					crossed = found.crossed;
+				}
+				if (modes.crossings === "group" && toolCtx.shapes?.get(GROUP_TYPE)) {
+					const found = findStrokeCrossings(cur.id, points, targets);
+					// 端が相手の線に乗っている（中心どうしは交わらない）ものもまとめる。点は変えない。
+					const touching = snapEndpoints(points, targets, snapDist, joins).joinedTo;
+					groupWith = [
+						...groupWith,
+						...found.crossed.map((c) => c.id),
+						...(touching?.start ? [touching.start] : []),
+						...(touching?.end ? [touching.end] : []),
+					];
+				} else {
+					groupWith = [];
 				}
 			}
 			const pad = penHalfWidth(cur.pen, cur.size);
@@ -297,8 +330,11 @@ export function createDrawController(
 					},
 				];
 			});
-			const after =
-				linked.length > 0 ? [createBatchUpdateShapesCommand(toolCtx.store, linked)] : [];
+			const after: Command[] = [];
+			if (linked.length > 0) after.push(createBatchUpdateShapesCommand(toolCtx.store, linked));
+			if (groupWith.length > 0) {
+				after.push(createJoinGroupCommand(toolCtx.store, cur.id, groupWith));
+			}
 			toolCtx.commands.execute(commitStroke(toolCtx.store, shape, def, after));
 		},
 

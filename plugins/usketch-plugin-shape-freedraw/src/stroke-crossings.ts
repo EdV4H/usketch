@@ -138,12 +138,97 @@ export function mergeCrossings(
 	return out.sort((x, y) => x.at - y.at);
 }
 
+/** 線の長さ（点列に沿って）。`from`〜`to` は {@link StrokeCrossing.at} と同じ位置。 */
+export function lengthAlong(points: readonly StrokePoint[], from: number, to: number): number {
+	if (points.length < 2) return 0;
+	const a = Math.max(0, Math.min(from, to));
+	const b = Math.min(points.length - 1, Math.max(from, to));
+	let len = 0;
+	let cur = pointAt(points, a);
+	for (let k = Math.floor(a) + 1; k < b; k++) {
+		len += Math.hypot(points[k].x - cur.x, points[k].y - cur.y);
+		cur = points[k];
+	}
+	const end = pointAt(points, b);
+	return len + Math.hypot(end.x - cur.x, end.y - cur.y);
+}
+
+/** 点列の `from`〜`to`（{@link StrokeCrossing.at} と同じ位置）を切り出す。切り口は点を足す。 */
+function slicePoints(points: readonly StrokePoint[], from: number, to: number): StrokePoint[] {
+	const out: StrokePoint[] = [];
+	const head = pointAt(points, from);
+	out.push({ ...head, p: points[Math.floor(from)]?.p });
+	for (let k = Math.floor(from) + 1; k < to; k++) {
+		if (k - from > 1e-6) out.push(points[k]);
+	}
+	const tail = pointAt(points, to);
+	const last = out[out.length - 1];
+	if (Math.hypot(tail.x - last.x, tail.y - last.y) > 1e-6) {
+		out.push({ ...tail, p: points[Math.min(points.length - 1, Math.ceil(to))]?.p });
+	}
+	return out;
+}
+
+/**
+ * 端が相手の線を越えて少しだけはみ出していたら（越えたところから端までが `maxLength` 以内）、
+ * はみ出しを切って、交点で止める。切った端は `joins` に入る。すでにつないだ端（`joins`）と、
+ * 両端のはみ出しが重なってしまう短い線はそのまま。`crossings` は新しい線の上の交点（`at` の順）。
+ */
+export function trimOvershoots(
+	points: readonly StrokePoint[],
+	crossings: readonly StrokeCrossing[],
+	maxLength: number,
+	joins: StrokeJoins = {},
+): { points: StrokePoint[]; joins?: StrokeJoins } {
+	const keep = (): { points: StrokePoint[]; joins?: StrokeJoins } =>
+		joins.start || joins.end
+			? { points: [...points], joins: { ...joins } }
+			: { points: [...points] };
+	if (points.length < 2 || crossings.length === 0 || !(maxLength > 0)) return keep();
+	const last = points.length - 1;
+	let from = 0;
+	let to = last;
+	const out: StrokeJoins = { ...joins };
+	const first = crossings[0].at;
+	if (!joins.start && first > 1e-6 && lengthAlong(points, 0, first) <= maxLength) {
+		from = first;
+		out.start = true;
+	}
+	const end = crossings[crossings.length - 1].at;
+	if (
+		!joins.end &&
+		end < last - 1e-6 &&
+		end > from + 1e-6 &&
+		lengthAlong(points, end, last) <= maxLength
+	) {
+		to = end;
+		out.end = true;
+	}
+	if (from === 0 && to === last) return keep();
+	return { points: slicePoints(points, from, to), joins: out };
+}
+
+/**
+ * 線の途中が同じペンの線と交わったときの扱い（`crossingJoin`）。
+ * - `"off"`: 何もしない
+ * - `"record"`: 交わった位置を両方の線の `crossings` に残す
+ * - `"trim"`: 端が相手の線を少し越えていたら、はみ出しを切って交点でつなぐ（`joins`）
+ * - `"group"`: 交わった（端でつないだものも含む）線と 1 つのグループにまとめる
+ */
+export type CrossingJoinMode = "off" | "record" | "trim" | "group";
+
+export const CROSSING_JOIN_MODES: readonly CrossingJoinMode[] = ["off", "record", "trim", "group"];
+
+export function isCrossingJoinMode(v: unknown): v is CrossingJoinMode {
+	return typeof v === "string" && (CROSSING_JOIN_MODES as readonly string[]).includes(v);
+}
+
 /** {@link strokeJoinModes} の結果。 */
 export interface StrokeJoinModes {
 	/** 端を近くの線へつなぐ（`endpointSnap`）。 */
 	ends: boolean;
-	/** 途中の交わりを記録する（`crossingJoin`）。 */
-	crossings: boolean;
+	/** 途中で交わった線の扱い（`crossingJoin`）。 */
+	crossings: CrossingJoinMode;
 }
 
 /**
@@ -151,10 +236,10 @@ export interface StrokeJoinModes {
  * どちらかが有効なら何もつながず、どちらも無効なら端だけつなぐ。
  */
 export function strokeJoinModes(
-	settings: { endpointSnap: boolean; crossingJoin: boolean },
+	settings: { endpointSnap: boolean; crossingJoin: CrossingJoinMode },
 	invert: boolean,
 ): StrokeJoinModes {
-	const on = settings.endpointSnap || settings.crossingJoin;
+	const on = settings.endpointSnap || settings.crossingJoin !== "off";
 	if (!invert) return { ends: settings.endpointSnap, crossings: settings.crossingJoin };
-	return on ? { ends: false, crossings: false } : { ends: true, crossings: false };
+	return on ? { ends: false, crossings: "off" } : { ends: true, crossings: "off" };
 }

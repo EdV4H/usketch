@@ -1,6 +1,7 @@
 import { type FreedrawConfig, STORAGE_KEY } from "./config.js";
 import { clampPenSize, getPenDefinition } from "./custom-pens.js";
 import { DEFAULT_PEN, isKnownPen, penMeta } from "./pen-meta.js";
+import type { CrossingJoinMode } from "./stroke-crossings.js";
 import type { PenId } from "./types.js";
 
 export type FreedrawMode = "pen" | "eraser";
@@ -17,8 +18,8 @@ export interface FreedrawSettings {
 	cursorPreview: boolean;
 	/** 線の端を同じペンの近くの線へつなぐか（`endpointSnap`。保存しない）。 */
 	endpointSnap: boolean;
-	/** 線の途中の交わりを記録するか（`crossingJoin`。保存しない）。 */
-	crossingJoin: boolean;
+	/** 線の途中で交わった線の扱い（`crossingJoin`。保存しない）。 */
+	crossingJoin: CrossingJoinMode;
 }
 
 export interface FreedrawSettingsStore {
