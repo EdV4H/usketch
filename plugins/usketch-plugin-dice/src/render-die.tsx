@@ -183,6 +183,97 @@ function UnknownDie({ shape, kind }: { shape: ShapeData; kind: string }) {
 	);
 }
 
+/**
+ * The plain look for image export: {@link DefaultDie}'s solid, fitted inside
+ * the die's square, with the numbers laid over it as text instead of SVG
+ * `<text>`. Static (no hooks) and only what Satori draws, so a PNG export can
+ * render it.
+ */
+export function ExportDie({ spec, orientation, size }: DiceRenderProps) {
+	const half = size / 2;
+	// An image is cut at the die's square (on the board the solid may stick out of it): shrink to fit.
+	const reach = Math.max(
+		1,
+		...projectDie(spec, orientation).flatMap((f) => f.points.map((p) => Math.hypot(p.x, p.y))),
+	);
+	const fit = Math.min(1, (half * 0.96) / reach);
+	const faces = projectDie(spec, orientation).map((f) => ({
+		...f,
+		points: f.points.map((p) => ({ x: p.x * fit, y: p.y * fit })),
+		center: { x: f.center.x * fit, y: f.center.y * fit },
+	}));
+	const inradius = diceHull(spec).inradius * fit;
+	const numbers =
+		spec.read === "down"
+			? [
+					{
+						key: "down",
+						x: 0,
+						y: 0,
+						label: readFace(spec, orientation).label,
+						fontSize: inradius * 1.1,
+						opacity: 1,
+					},
+				]
+			: faces
+					.filter((f) => f.facing > 0.45)
+					.map((f) => ({
+						key: String(f.index),
+						x: f.center.x,
+						y: f.center.y,
+						label: f.label,
+						fontSize: inradius * 0.8 * f.facing,
+						opacity: Math.min(1, (f.facing - 0.45) * 3),
+					}));
+	return (
+		<div style={{ display: "flex", position: "relative", width: size, height: size }}>
+			<svg
+				width={size}
+				height={size}
+				viewBox={`${-half} ${-half} ${size} ${size}`}
+				style={{ position: "absolute", left: 0, top: 0 }}
+				aria-hidden="true"
+			>
+				{faces.map((f) => {
+					const shade = Math.round(150 + 105 * f.facing);
+					return (
+						<polygon
+							key={f.index}
+							points={f.points.map((p) => `${p.x},${p.y}`).join(" ")}
+							fill={`rgb(${shade},${shade},${shade})`}
+							stroke="#333"
+							strokeWidth={1}
+							strokeLinejoin="round"
+						/>
+					);
+				})}
+			</svg>
+			{numbers.map((n) => (
+				<span
+					key={n.key}
+					style={{
+						position: "absolute",
+						left: half + n.x - n.fontSize,
+						top: half + n.y - n.fontSize / 2,
+						width: n.fontSize * 2,
+						height: n.fontSize,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						fontSize: n.fontSize,
+						lineHeight: 1,
+						fontWeight: 700,
+						color: "#222",
+						opacity: n.opacity,
+					}}
+				>
+					{n.label}
+				</span>
+			))}
+		</div>
+	);
+}
+
 /** A face of a turned die as seen from above: its outline on the board and how squarely it faces up. */
 export interface ProjectedFace {
 	index: number;

@@ -40,6 +40,7 @@ import {
 	commitDragCopies,
 	type DragCopies,
 	removeDragCopies,
+	type TransformCopy,
 } from "./duplicate-drag.js";
 import {
 	canEnterGroupEdit,
@@ -167,6 +168,11 @@ export interface SelectToolPluginOptions {
 	 * `"hidden"` は描かない。実行時は `select:configure` の `{ occludedOutline }` で変更。
 	 */
 	occludedOutline?: OccludedOutline;
+	/**
+	 * Option(Alt)+ドラッグで作った複製を、store に足す前に書き換える（id と参照は付け替え済み）。
+	 * 複製を新しく作ったものとして扱うホストが、作成者などを複製した人に書き換えるのに使う。
+	 */
+	transformCopy?: TransformCopy;
 }
 
 export function createSelectToolPlugin(options: SelectToolPluginOptions = {}): UsketchPlugin {
@@ -303,6 +309,7 @@ export function createSelectToolPlugin(options: SelectToolPluginOptions = {}): U
 							state.originalMovingIds,
 							isAttachTarget,
 							attachRules,
+							options.transformCopy,
 						);
 						store.setSelection(state.copies.rootIds);
 					} else {

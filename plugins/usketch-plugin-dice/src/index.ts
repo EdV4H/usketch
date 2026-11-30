@@ -45,6 +45,7 @@ export {
 	type DiceRenderProps,
 	DiceView,
 	type DiceViewProps,
+	ExportDie,
 	type ProjectedFace,
 	projectDie,
 } from "./render-die.js";

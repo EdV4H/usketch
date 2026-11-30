@@ -6,6 +6,7 @@ export {
 	duplicateTargetIds,
 	removeDragCopies,
 	resolveCopyParents,
+	type TransformCopy,
 } from "./duplicate-drag.js";
 export {
 	DEFAULT_SELECT_TOOL_KEYBINDINGS,
