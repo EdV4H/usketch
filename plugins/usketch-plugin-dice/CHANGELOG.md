@@ -1,5 +1,14 @@
 # @edv4h/usketch-plugin-dice
 
+## 0.2.0
+
+### Minor Changes
+
+- 74d31f9: Dice and trays can be exported as images. A tray now has an export look (its
+  last result, drawn without hooks) and a die's default export look, `ExportDie`,
+  draws its numbers as text instead of SVG `<text>`, so Satori (PNG export) can
+  draw both. New option `renderTrayForExport`.
+
 ## 0.1.0
 
 ### Minor Changes
