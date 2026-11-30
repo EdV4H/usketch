@@ -78,6 +78,22 @@ Ctrl / ⌘ を押しながら離すと、その線だけ有効・無効が逆に
 つなぐ距離は、画面上の 12px + 線の太さの半分。足したペンは `snapDistance(size)` で決められ、
 `finalize` が `snapEnds: false` を返した線（端が無い周回など）はつながない。
 
+### 途中で交わった線もつなぐ
+
+`crossingJoin: true`（または `freedraw:set-crossing-join` `{enabled}`）のとき、手を離した線の
+**途中**が同じペンの線と交わっていたら、その位置を描いた線と相手の線の両方の `crossings` に残す
+（線は別々の shape のまま、点も動かさない）。`crossings` は `{ at, with }[]` で、`at` は点列の上の
+位置（整数部が線分の番号、小数部がその線分の上の割合。座標は `pointAt(points, at)`）、`with` は
+相手の線の id。移動・拡大縮小でもそのまま写る。相手の線への書き込みは線の追加と同じ 1 回の undo。
+足したペンの描画は、これを見て交差点を描ける（組み込みのペンの見た目は変わらない）。
+
+- 交わりは線の中心どうしで見る。平行に重なっているだけの区間は数えない
+- 端をつないだ（`joins`）ところは交点に数えない
+- 描いたあとに線を動かしても付け直さない（`with` の線が消えていることもある）
+- Ctrl / ⌘ を押しながら離すと、どちらかが有効ならその線は何もつながず、どちらも無効なら端だけつなぐ
+
+どちらの設定も HUD の「フリーハンド › 線をつなぐ」から切り替えられる。
+
 ## 消しゴム
 
 `mode: "eraser"` のとき、触れた freedraw ストロークを丸ごと削除する（ピクセル消去ではない）。
@@ -95,6 +111,7 @@ interface FreedrawShapeData extends ShapeData {
   penData?: Record<string, unknown>; // 足したペンの finalize が返したデータ
   draft?: boolean; // 描いている最中だけ true
   joins?: { start?: true; end?: true }; // 端を近くの線へつないだか（endpointSnap）
+  crossings?: { at: number; with: string }[]; // 途中で交わった線（crossingJoin）
 }
 ```
 
@@ -104,4 +121,5 @@ interface FreedrawShapeData extends ShapeData {
 
 `ctx.events.emit` で設定を操作できる（vim プラグインの ex コマンド等から）:
 `freedraw:set-pen` `{pen}` / `freedraw:set-color` `{color}` / `freedraw:set-size` `{size}` /
-`freedraw:toggle-eraser` / `freedraw:set-endpoint-snap` `{enabled}`。
+`freedraw:toggle-eraser` / `freedraw:set-endpoint-snap` `{enabled}` /
+`freedraw:set-crossing-join` `{enabled}`。

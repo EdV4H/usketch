@@ -52,6 +52,12 @@ export const FreedrawConfigSchema = z.object({
 	 * Ctrl / ⌘ を押しながら離すと、その線だけ逆になる。
 	 */
 	endpointSnap: z.boolean().default(false),
+	/**
+	 * 手を離したとき、線の途中が同じペンの線と交わっていたら、その位置を両方の線の
+	 * `crossings` に残す（線は別々のまま）。実行時は `freedraw:set-crossing-join` イベントで
+	 * 切り替えられる。Ctrl / ⌘ を押しながら離すと、その線は何もつながない。
+	 */
+	crossingJoin: z.boolean().default(false),
 	/** ペン先カーソル表示。 */
 	cursorPreview: z.boolean().default(true),
 	/** 設定の localStorage 永続化を行うか。 */

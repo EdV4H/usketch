@@ -11,6 +11,7 @@ import {
 import { createDrawController } from "./draw-tool.js";
 import { createFreedrawApi, freedrawService, listPens } from "./freedraw-service.js";
 import { isKnownPen } from "./pen-meta.js";
+import { registerFreedrawHud } from "./register-freedraw-hud.js";
 import { createFreedrawSettingsStore } from "./settings-store.js";
 import { createFreedrawShapeDefinition, type FreedrawHitTestMode } from "./shape.js";
 import type { PenId } from "./types.js";
@@ -64,8 +65,7 @@ export function createFreedrawPlugin(
 			const settings = createFreedrawSettingsStore(config);
 			const offService = freedrawService.provide(ctx.services, createFreedrawApi(settings));
 			const pointer = createPointerStore();
-			let endpointSnap = config.endpointSnap;
-			const draw = createDrawController(settings, pointer, { endpointSnap: () => endpointSnap });
+			const draw = createDrawController(settings, pointer);
 
 			let hitMode: FreedrawHitTestMode = config.hitTest;
 			ctx.shapes.register(
@@ -128,9 +128,16 @@ export function createFreedrawPlugin(
 			const offEndpointSnap = ctx.events.on<{ enabled: boolean }>(
 				"freedraw:set-endpoint-snap",
 				({ enabled }) => {
-					if (typeof enabled === "boolean") endpointSnap = enabled;
+					if (typeof enabled === "boolean") settings.update({ endpointSnap: enabled });
 				},
 			);
+			const offCrossingJoin = ctx.events.on<{ enabled: boolean }>(
+				"freedraw:set-crossing-join",
+				({ enabled }) => {
+					if (typeof enabled === "boolean") settings.update({ crossingJoin: enabled });
+				},
+			);
+			const offHud = registerFreedrawHud(ctx, settings);
 			const offHitTest = ctx.events.on<{ mode: FreedrawHitTestMode }>(
 				"freedraw:set-hit-test",
 				({ mode }) => {
@@ -217,6 +224,8 @@ export function createFreedrawPlugin(
 				offEraser();
 				offHitTest();
 				offEndpointSnap();
+				offCrossingJoin();
+				offHud();
 				for (const off of offActions) off();
 				if (typeof window !== "undefined") {
 					window.removeEventListener("keydown", onKeyDown, true);

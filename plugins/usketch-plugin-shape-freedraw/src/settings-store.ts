@@ -15,6 +15,10 @@ export interface FreedrawSettings {
 	brushDynamics: number;
 	customColors: string[];
 	cursorPreview: boolean;
+	/** 線の端を同じペンの近くの線へつなぐか（`endpointSnap`。保存しない）。 */
+	endpointSnap: boolean;
+	/** 線の途中の交わりを記録するか（`crossingJoin`。保存しない）。 */
+	crossingJoin: boolean;
 }
 
 export interface FreedrawSettingsStore {
@@ -25,7 +29,7 @@ export interface FreedrawSettingsStore {
 	currentSize(): number;
 }
 
-/** localStorage に永続化するサブセット（mode は永続化しない）。 */
+/** localStorage に永続化するサブセット（mode・つなぎ方はホストの設定に従い、永続化しない）。 */
 interface PersistedSettings {
 	pen: PenId;
 	color: string;
@@ -86,6 +90,8 @@ export function createFreedrawSettingsStore(config: FreedrawConfig): FreedrawSet
 		brushDynamics: persisted?.brushDynamics ?? config.brushDynamics,
 		customColors: persisted?.customColors ?? [],
 		cursorPreview: config.cursorPreview,
+		endpointSnap: config.endpointSnap,
+		crossingJoin: config.crossingJoin,
 	};
 	const listeners = new Set<() => void>();
 

@@ -24,4 +24,21 @@ export { DEFAULT_PEN, PEN_KINDS, PEN_META, PRESET_COLORS } from "./pen-meta.js";
 export { createFreedrawPlugin, type FreedrawPluginOptions } from "./plugin.js";
 export type { FreedrawMode } from "./settings-store.js";
 export type { FreedrawHitTestMode } from "./shape.js";
-export type { FreedrawShapeData, PenId, PenKind, StrokeJoins, StrokePoint } from "./types.js";
+export {
+	findStrokeCrossings,
+	mergeCrossings,
+	type PolylineCrossing,
+	pointAt,
+	polylineCrossings,
+	type StrokeCrossings,
+	type StrokeJoinModes,
+	strokeJoinModes,
+} from "./stroke-crossings.js";
+export type {
+	FreedrawShapeData,
+	PenId,
+	PenKind,
+	StrokeCrossing,
+	StrokeJoins,
+	StrokePoint,
+} from "./types.js";
