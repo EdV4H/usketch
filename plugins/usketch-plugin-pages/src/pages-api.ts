@@ -11,7 +11,7 @@ import {
 	setPagePlugins,
 } from "@edv4h/usketch-sync";
 import type * as Y from "yjs";
-import { copyShapesToPage, moveShapesToPage } from "./page-transfer.js";
+import { copyShapesToPage, moveShapesToPage, type TransformCopy } from "./page-transfer.js";
 import { duplicatePage, neighborPage, nextPageName, type OpenPageDoc } from "./pages-ops.js";
 
 /**
@@ -43,6 +43,8 @@ export interface PagesApiDeps {
 	openPageDoc?: OpenPageDoc;
 	/** ページの見え方（権限で隠す・名前を変える）。 */
 	view?: PageView;
+	/** {@link PagesApi.copyShapes} で写したシェイプを、置く前に書き換える。 */
+	transformCopy?: TransformCopy;
 	now?: () => number;
 }
 
@@ -222,6 +224,8 @@ export function createPagesApi(deps: PagesApiDeps): PagesApi {
 		moveShapes: (ids, toPageId, options = {}) =>
 			transfer(toPageId, options.open, (from, to) => moveShapesToPage(from, to, ids, toPageId)),
 		copyShapes: (ids, toPageId, options = {}) =>
-			transfer(toPageId, options.open, (from, to) => copyShapesToPage(from, to, ids)),
+			transfer(toPageId, options.open, (from, to) =>
+				copyShapesToPage(from, to, ids, deps.transformCopy),
+			),
 	};
 }

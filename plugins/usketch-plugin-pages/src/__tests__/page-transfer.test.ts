@@ -1,3 +1,4 @@
+import type { ShapeData } from "@edv4h/usketch-shared";
 import { initPagedBoard, type PageDocHandle } from "@edv4h/usketch-sync";
 import { describe, expect, it, vi } from "vitest";
 import * as Y from "yjs";
@@ -131,6 +132,20 @@ describe("copyShapesToPage", () => {
 		expect(children.map((s) => s.id)).toContain(ac?.sourceId);
 		expect(copied.every((s) => !["f", "a", "b", "ab", "ac"].includes(s.id))).toBe(true);
 	});
+
+	it("transformCopy で写しを書き換えてから置く（id は保つ）", () => {
+		const from = sourceDoc();
+		const to = targetDoc();
+		const ids = copyShapesToPage(from, to, ["c"], (copy) => ({
+			...copy,
+			id: "ignored",
+			meta: { author: "bob" },
+		}));
+		expect(ids).toHaveLength(1);
+		expect(shapes(to).get(ids[0] as string)?.meta).toEqual({ author: "bob" });
+		expect(shapes(to).get("ignored")).toBeUndefined();
+		expect(shapes(from).get("c")?.meta).toBeUndefined();
+	});
 });
 
 describe("PagesApi の移動・コピー", () => {
@@ -165,6 +180,28 @@ describe("PagesApi の移動・コピー", () => {
 		const copied = await api.copyShapes(["f"], p2.id);
 		expect(copied).toHaveLength(4);
 		expect(switchPage).toHaveBeenCalledTimes(1);
+	});
+
+	it("copyShapes は transformCopy で写しを書き換え、moveShapes には使わない", async () => {
+		const { root, docs, openPageDoc } = board();
+		const transformCopy = vi.fn((copy: ShapeData) => ({ ...copy, meta: { author: "bob" } }));
+		const api = createPagesApi({
+			root,
+			currentPageId: "p1",
+			switchPage: () => {},
+			openPageDoc,
+			transformCopy,
+		});
+		const p2 = api.create();
+		const [copiedId] = await api.copyShapes(["c"], p2.id);
+		expect(shapes(docs.get(p2.id) as Y.Doc).get(copiedId as string)?.meta).toEqual({
+			author: "bob",
+		});
+		expect(transformCopy).toHaveBeenCalledTimes(1);
+
+		await api.moveShapes(["c"], p2.id);
+		expect(transformCopy).toHaveBeenCalledTimes(1);
+		expect(shapes(docs.get(p2.id) as Y.Doc).get("c")?.meta).toBeUndefined();
 	});
 
 	it("今のページ・無いページへは移せない。openPageDoc が無ければできない", async () => {

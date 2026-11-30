@@ -10,6 +10,7 @@ export {
 	MOVED_OUT_MAP_KEY,
 	moveShapesToPage,
 	removeMovedOutShapes,
+	type TransformCopy,
 	watchMovedOutShapes,
 } from "./page-transfer.js";
 export type { PagesApi, PagesApiDeps, PageView } from "./pages-api.js";
