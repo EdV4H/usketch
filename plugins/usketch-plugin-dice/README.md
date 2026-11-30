@@ -85,7 +85,12 @@ with a felt floor and the last result. A die's look gets the current
 `orientation` (a quaternion: `x` right, `y` up off the board, `z` down the
 board), its `height` while in the air, and the roll being played.
 `projectDie(spec, orientation)` gives the visible faces as 2D polygons for a
-look of your own; `renderDieForExport` is used for image export.
+look of your own.
+
+Image export uses `renderDieForExport` and `renderTrayForExport`. A PNG is
+drawn by Satori, so these must be static (no hooks) and stick to what Satori
+draws (no SVG `<text>`). The defaults are `ExportDie` (the plain solid with its
+numbers as text) and `renderTray` (given the tray's last result).
 
 ## Events and API
 
