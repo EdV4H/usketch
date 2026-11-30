@@ -8,6 +8,7 @@ import {
 } from "@edv4h/usketch-core";
 import type { PluginContext, ShapeData } from "@edv4h/usketch-shared";
 import { createBoardStore } from "@edv4h/usketch-store";
+import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DICE_TYPE, diceCenter, readDiceMeta } from "../dice-shape.js";
 import { orientationShowing, readFace } from "../hull.js";
@@ -58,6 +59,30 @@ const action = (ctx: PluginContext, id: string) => {
 
 const dice = (store: ReturnType<typeof createBoardStore>) =>
 	[...store.getShapes().values()].filter((s) => s.type === DICE_TYPE);
+
+/**
+ * Expand an element the way Satori does for a PNG export: call each function
+ * component straight away (no React renderer, so a hook throws) and collect the
+ * host element types and text it ends up with.
+ */
+function expandForExport(node: ReactNode, out = { types: [] as string[], text: [] as string[] }) {
+	if (node === null || node === undefined || typeof node === "boolean") return out;
+	if (typeof node === "string" || typeof node === "number") {
+		out.text.push(String(node));
+		return out;
+	}
+	if (Array.isArray(node)) {
+		for (const child of node) expandForExport(child, out);
+		return out;
+	}
+	if (!isValidElement(node)) return out;
+	const el = node as ReactElement<{ children?: ReactNode }>;
+	if (typeof el.type === "function") {
+		return expandForExport((el.type as (p: unknown) => ReactNode)(el.props), out);
+	}
+	if (typeof el.type === "string") out.types.push(el.type);
+	return expandForExport(el.props.children, out);
+}
 
 beforeEach(() => {
 	vi.useFakeTimers();
@@ -295,5 +320,33 @@ describe("createDicePlugin", () => {
 		const [tray] = api.addTray({ x: 0, y: 0 });
 		store.setReadOnly?.(true);
 		expect(await api.rollTray(tray?.id ?? "")).toBeNull();
+	});
+	it("draws dice and a tray for image export without hooks or SVG text", async () => {
+		const { store, ctx, api } = harness();
+		const [tray, a] = api.addTray({ x: 0, y: 0 });
+		if (!tray || !a) throw new Error("no tray");
+		const roll = await api.rollTray(tray.id);
+		const trayDef = ctx.shapes.get(TRAY_TYPE);
+		const dieDef = ctx.shapes.get(DICE_TYPE);
+		if (!trayDef?.renderForExport || !dieDef?.renderForExport) throw new Error("no export look");
+		const trayOut = expandForExport(trayDef.renderForExport(store.getShape(tray.id) as ShapeData));
+		// The tray shows its last result.
+		expect(trayOut.text.join("")).toContain(String(roll?.total));
+		const dieOut = expandForExport(dieDef.renderForExport(store.getShape(a.id) as ShapeData));
+		expect(dieOut.types).not.toContain("text");
+		expect(dieOut.text).toContain(readDiceMeta(store.getShape(a.id) as ShapeData).value);
+	});
+
+	it("uses the host's export looks when given", async () => {
+		const { store, ctx, api } = harness({
+			renderTrayForExport: ({ lastRoll }) =>
+				createElement("span", null, `tray ${lastRoll?.total ?? "-"}`),
+		});
+		const [tray] = api.addTray({ x: 0, y: 0 });
+		if (!tray) throw new Error("no tray");
+		const out = expandForExport(
+			ctx.shapes.get(TRAY_TYPE)?.renderForExport?.(store.getShape(tray.id) as ShapeData),
+		);
+		expect(out.text.join("")).toBe("tray -");
 	});
 });

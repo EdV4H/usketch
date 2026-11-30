@@ -15,7 +15,7 @@ import type { ReactElement } from "react";
 import { createDiceShape, DICE_TYPE, diceCenter, isDice, readDiceMeta } from "./dice-shape.js";
 import { setupFlick } from "./flick.js";
 import { createPlayback } from "./playback.js";
-import { DefaultDie, type DiceRenderProps, DiceView } from "./render-die.js";
+import { DefaultDie, type DiceRenderProps, DiceView, ExportDie } from "./render-die.js";
 import { DefaultTray, type DiceTrayRenderProps, DiceTrayView } from "./render-tray.js";
 import {
 	bindDice,
@@ -42,6 +42,7 @@ import {
 	MIN_TRAY_SIZE,
 	readTrayMeta,
 	TRAY_TYPE,
+	TRAY_WALL,
 } from "./tray-shape.js";
 
 /** Emitted on `ctx.events` in every browser when a roll it played comes to rest. */
@@ -74,10 +75,19 @@ export interface CreateDicePluginOptions {
 	decide?: DiceDecider;
 	/** A die's look. Default: the solid drawn flat from above with its numbers. */
 	renderDie?: (props: DiceRenderProps) => ReactElement;
-	/** Static look for image export. Default: `renderDie`. */
+	/**
+	 * Static look for image export: no hooks, and only what Satori draws for a
+	 * PNG (no SVG `<text>`). Default: `renderDie` when one is passed, else
+	 * {@link ExportDie}.
+	 */
 	renderDieForExport?: (props: DiceRenderProps) => ReactElement;
 	/** A tray's look. Default: a box with walls, a felt floor and the last result. */
 	renderTray?: (props: DiceTrayRenderProps) => ReactElement;
+	/**
+	 * Static look of a tray for image export (no hooks; Satori draws it for a PNG),
+	 * with its last result. Default: `renderTray`.
+	 */
+	renderTrayForExport?: (props: DiceTrayRenderProps) => ReactElement;
 	/** What a screen reader hears for a die. Default: `"d6: 4"`, `"d6: rolling"`. */
 	describe?: (die: { kind: string; value: string; rolling: boolean }) => string;
 	/** Throw dice that are dragged and let go while still moving fast. Default true. */
@@ -117,8 +127,10 @@ const DEFAULT_DESCRIBE = ({
  */
 export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlugin {
 	const renderDie = opts.renderDie ?? ((props) => <DefaultDie {...props} />);
-	const renderDieForExport = opts.renderDieForExport ?? renderDie;
+	const renderDieForExport =
+		opts.renderDieForExport ?? (opts.renderDie ? renderDie : (props) => <ExportDie {...props} />);
 	const renderTray = opts.renderTray ?? ((props) => <DefaultTray {...props} />);
+	const renderTrayForExport = opts.renderTrayForExport ?? renderTray;
 	const describe = opts.describe ?? DEFAULT_DESCRIBE;
 	const trayKinds = opts.trayDice ?? ["d6", "d6"];
 
@@ -218,6 +230,16 @@ export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlu
 				render: (tray) => (
 					<DiceTrayView tray={tray} rolls={rolls} playback={playback} render={renderTray} />
 				),
+				// DiceTrayView follows the rolls with hooks, which an export (Satori) can't run:
+				// draw the look straight away with the tray's last result.
+				renderForExport: (tray) =>
+					renderTrayForExport({
+						tray,
+						meta: readTrayMeta(tray),
+						lastRoll: rolls.list().find((r) => r.trayId === tray.id) ?? null,
+						rolling: false,
+						wall: TRAY_WALL,
+					}),
 				getBounds,
 				hitTest: trayHit,
 				resize: createResize(MIN_TRAY_SIZE.width, MIN_TRAY_SIZE.height),

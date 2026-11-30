@@ -136,6 +136,25 @@ describe("addDragCopies / commitDragCopies", () => {
 		expect(history).toHaveLength(2);
 	});
 
+	it("rewrites each copy with transformCopy and keeps it through the commit", () => {
+		const { store, commands } = setup();
+		store.addShape(makeShape({ id: "A", meta: { author: "alice" } }));
+		const seen: string[] = [];
+		const copies = addDragCopies(store, ["A"], ["A"], isFrame, {}, (copy) => {
+			seen.push(copy.id);
+			// id を変えても複製の id は保たれる。
+			return { ...copy, id: "ignored", meta: { author: "bob" } };
+		});
+		const copyId = copies.rootIds[0] as string;
+		expect(seen).toEqual([copyId]);
+		expect(store.getShape(copyId)?.meta).toEqual({ author: "bob" });
+		expect(store.getShape("ignored")).toBeUndefined();
+		expect(store.getShape("A")?.meta).toEqual({ author: "alice" });
+
+		commands.execute(commitDragCopies(store, copies, isFrame));
+		expect(store.getShape(copyId)?.meta).toEqual({ author: "bob" });
+	});
+
 	it("removeDragCopies takes every copy back out", () => {
 		const { store } = setup();
 		store.addShape(makeShape({ id: "A" }));

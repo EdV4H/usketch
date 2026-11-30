@@ -102,14 +102,30 @@ function placeOnTop(shapes: readonly ShapeData[], target: Y.Map<ShapeData>): Sha
 }
 
 /**
+ * 写したシェイプを移動先へ置く前に書き換える。id と参照（`parentId` / `sourceId` /
+ * `targetId`）は付け替え済みのものが渡る。写したものを新しく作ったものとして扱いたいホストが、
+ * 作成者などのフィールドを写した人に書き換えるのに使う。id は変えないこと。
+ */
+export type TransformCopy = (copy: ShapeData) => ShapeData;
+
+/**
  * `ids` のシェイプ（子孫と、両端が含まれるコネクタも）を別のページ doc へ写す。写したものは
  * 新しい id にし、写したものどうしの参照は張り替え、写さなかったものへの参照は外す。
  * 移動先の一番手前に置く。写したシェイプの（移動先での）id を返す。
+ * `transformCopy` を渡すと、置く前の写しをそれで書き換える。
  */
-export function copyShapesToPage(from: Y.Doc, to: Y.Doc, ids: Iterable<string>): string[] {
+export function copyShapesToPage(
+	from: Y.Doc,
+	to: Y.Doc,
+	ids: Iterable<string>,
+	transformCopy?: TransformCopy,
+): string[] {
 	const picked = collectTransferShapes(new Map(shapesOf(from).entries()), ids);
 	if (picked.length === 0) return [];
-	const { shapes: cloned } = cloneShapes(picked);
+	const { shapes: clonedRaw } = cloneShapes(picked);
+	const cloned = transformCopy
+		? clonedRaw.map((copy) => ({ ...transformCopy(copy), id: copy.id }))
+		: clonedRaw;
 	const keep = new Set(cloned.map((s) => s.id));
 	const target = shapesOf(to);
 	const placed = placeOnTop(
