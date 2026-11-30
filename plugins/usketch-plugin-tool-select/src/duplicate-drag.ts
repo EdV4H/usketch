@@ -68,8 +68,16 @@ function parentsFirst(shapes: readonly ShapeData[]): ShapeData[] {
 }
 
 /**
+ * 複製した shape を store に足す前に書き換える。id と参照（`parentId` / `sourceId` /
+ * `targetId`）は付け替え済みのものが渡る。複製を新しく作ったものとして扱いたいホストが、
+ * 作成者などのフィールドを複製した人に書き換えるのに使う。id は変えないこと。
+ */
+export type TransformCopy = (copy: ShapeData) => ShapeData;
+
+/**
  * ドラッグで動く shape（`movingIds`）の複製を元と同じ位置に store へ直接追加する
  * （履歴には積まない。確定は {@link commitDragCopies}、取り消しは {@link removeDragCopies}）。
+ * `transformCopy` を渡すと、足す前の複製をそれで書き換える。
  */
 export function addDragCopies(
 	store: BoardStore,
@@ -77,12 +85,16 @@ export function addDragCopies(
 	movingIds: Iterable<string>,
 	isAttachTarget: (shape: ShapeData) => boolean,
 	rules: AttachParentRules = {},
+	transformCopy?: TransformCopy,
 ): DragCopies {
 	const originals = duplicateTargetIds(store, movingIds).flatMap((id) => {
 		const shape = store.getShape(id);
 		return shape ? [{ ...shape }] : [];
 	});
-	const { shapes: cloned, idMap } = cloneShapes(originals);
+	const { shapes: clonedRaw, idMap } = cloneShapes(originals);
+	const cloned = transformCopy
+		? clonedRaw.map((copy) => ({ ...transformCopy(copy), id: copy.id }))
+		: clonedRaw;
 	const shapes = parentsFirst(resolveCopyParents(store, cloned, isAttachTarget, rules));
 	for (const shape of shapes) store.addShape(shape);
 	const rootIds = [...selectedIds].flatMap((id) => {

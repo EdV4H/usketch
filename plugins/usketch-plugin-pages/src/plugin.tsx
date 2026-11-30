@@ -6,7 +6,7 @@ import {
 } from "@edv4h/usketch-shared";
 import type * as Y from "yjs";
 import type { PagePluginsOptions } from "./page-plugins.js";
-import { watchMovedOutShapes } from "./page-transfer.js";
+import { type TransformCopy, watchMovedOutShapes } from "./page-transfer.js";
 import { createPagesApi, type PageView } from "./pages-api.js";
 import type { OpenPageDoc } from "./pages-ops.js";
 import { PagesPanel } from "./pages-panel.js";
@@ -37,6 +37,12 @@ export interface PagesPluginOptions {
 	 * 出す、名前の変更をホストが引き受ける（非公開ページの名前を別の場所に置くとき）。
 	 */
 	pageView?: PageView;
+	/**
+	 * シェイプを別のページへコピーしたとき、写したものを置く前に書き換える（id と参照は
+	 * 付け替え済み）。写したものを新しく作ったものとして扱うホストが、作成者などを写した人に
+	 * 書き換えるのに使う。ページの複製には使わない。
+	 */
+	transformCopy?: TransformCopy;
 }
 
 /**
@@ -56,6 +62,7 @@ export function createPagesPlugin(options: PagesPluginOptions): UsketchPlugin {
 				switchPage: options.switchPage,
 				openPageDoc: options.openPageDoc,
 				view: options.pageView,
+				transformCopy: options.transformCopy,
 			});
 			const hasNeighbor = (step: 1 | -1) => {
 				const pages = api.list();
