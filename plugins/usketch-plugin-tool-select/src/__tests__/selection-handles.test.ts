@@ -294,3 +294,17 @@ describe("見るだけのページ（読み取り専用）", () => {
 		expect(calls).toEqual([]);
 	});
 });
+
+describe("shape:clicked", () => {
+	it("図形を押すたびに shapeId つきで発行し、空白では発行しない", () => {
+		const clicked: string[] = [];
+		t.ctx.events.on<{ shapeId: string }>("shape:clicked", ({ shapeId }) => clicked.push(shapeId));
+		t.down(50, 50);
+		t.up(50, 50);
+		t.down(500, 500);
+		t.up(500, 500);
+		t.down(350, 50);
+		t.up(350, 50);
+		expect(clicked).toEqual(["a", "b"]);
+	});
+});
