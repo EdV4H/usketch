@@ -42,6 +42,7 @@
 		"@edv4h/usketch-plugin-croupier": "workspace:*",
 		"@edv4h/usketch-plugin-dashboard": "workspace:*",
 		"@edv4h/usketch-plugin-deep-link": "workspace:*",
+		"@edv4h/usketch-plugin-dice": "workspace:*",
 		"@edv4h/usketch-plugin-domain-design": "workspace:*",
 		"@edv4h/usketch-plugin-edge-pan": "workspace:*",
 		"@edv4h/usketch-plugin-effect-ripple": "workspace:*",
@@ -119,8 +120,8 @@
 		"@types/react-dom": "19.3.0",
 		"@vitejs/plugin-react": "6.3.0",
 		"typescript": "7.0.2",
-		"vite": "8.3.8",
+		"vite": "8.4.0",
 		"vitest": "5.1.2",
-		"wrangler": "4.168.0"
+		"wrangler": "4.169.0"
 	}
 }

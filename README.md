@@ -34,7 +34,7 @@ pnpm dev
 ## 主な機能
 
 ### 描画・編集
-- **Shape plugins**: rect, ellipse, text, sticky, freedraw, image, frame, connector, group, portal, counter, wireframe, community-region, board-portal, markdown, embed, card, domain-design（DDD 図）, pdf-import（PDF の全ページ展開）, tabletop（ボードゲームの置き場とプレイヤー視点）
+- **Shape plugins**: rect, ellipse, text, sticky, freedraw, image, frame, connector, group, portal, counter, wireframe, community-region, board-portal, markdown, embed, card, domain-design（DDD 図）, pdf-import（PDF の全ページ展開）, tabletop（ボードゲームの置き場とプレイヤー視点）, dice（転がるサイコロとサイコロトレー）
 - **Tool plugins**: select（XState 駆動の移動・リサイズ・回転）, pan, map（RPG/ワールドマップの地形ペイント）
 - **Background**: grid, dots
 - **3D ビュー**: mode7（Canvas を奥へ傾ける擬似 3D 表示。傾けたまま Shape を選んで動かせる）、elevation（標高の地形。無限生成・ブラシ・3D ではメッシュ）、shape-3d（Shape を地面から立ち上げる・当たり判定）、character（操作キャラ + 追従カメラ・ジャンプ）。描画は CSS 3D レンダラーと、実験中の GPU 3D レンダラー

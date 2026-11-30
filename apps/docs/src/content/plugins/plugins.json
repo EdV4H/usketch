@@ -582,6 +582,14 @@
 		"install": "pnpm add @edv4h/usketch-plugin-tabletop"
 	},
 	{
+		"id": "dice",
+		"name": "Dice",
+		"category": "shape",
+		"glyph": "DIC",
+		"summary": "Dice that tumble when tossed, flicked or shaken, and dice trays that keep them close. Whoever rolls runs the physics once and writes the track; everyone plays the same tumble and sees the same result. Any convex die (standard d4–d20 and d100 built in), with a hook to choose the faces instead of the physics.",
+		"install": "pnpm add @edv4h/usketch-plugin-dice"
+	},
+	{
 		"id": "dashboard",
 		"name": "Dashboard",
 		"category": "ui",
