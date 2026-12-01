@@ -1,4 +1,4 @@
-import type { ArrowHead, ConnectableShapeData } from "@edv4h/usketch-connector-anchor";
+import type { ArrowHead, ConnectableShapeData, LineStyle } from "@edv4h/usketch-connector-anchor";
 
 /**
  * Connector shape extension: intrinsic data for the `connector` shape.
@@ -9,4 +9,4 @@ import type { ArrowHead, ConnectableShapeData } from "@edv4h/usketch-connector-a
  */
 export type ConnectorShapeData = ConnectableShapeData;
 
-export type { ArrowHead };
+export type { ArrowHead, LineStyle };

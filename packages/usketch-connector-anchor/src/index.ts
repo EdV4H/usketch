@@ -37,4 +37,4 @@ export {
 	type ConnectorTrackingStore,
 	createConnectorTracker,
 } from "./tracking.js";
-export type { ArrowHead, ConnectableShapeData } from "./types.js";
+export type { ArrowHead, ConnectableShapeData, LineStyle } from "./types.js";
