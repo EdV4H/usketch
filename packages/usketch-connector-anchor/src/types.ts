@@ -5,6 +5,9 @@ import type { PathType } from "./path-utils.js";
 /** Arrow head style for a connector. */
 export type ArrowHead = "none" | "forward" | "backward" | "both";
 
+/** Line style of a connector's stroke. Arrow heads are always drawn solid. */
+export type LineStyle = "solid" | "dashed" | "dotted";
+
 /**
  * Common shape fields used by any connector implementation.
  * Concrete connectors (e.g. base `connector`, `domain-connector`) extend this
@@ -30,6 +33,8 @@ export interface ConnectableShapeData extends ShapeData {
 	controlPointAuto?: boolean;
 	arrowHead?: ArrowHead;
 	pathType?: PathType;
+	/** Stroke style of the line. Unset (older data) means `"solid"`. */
+	lineStyle?: LineStyle;
 	label?: string;
 }
 

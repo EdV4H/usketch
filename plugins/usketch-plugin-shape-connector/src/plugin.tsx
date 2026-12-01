@@ -27,6 +27,7 @@ import {
 	createDefaultConnector,
 	getBoundsConnector,
 	hitTestConnector,
+	type LineStyle,
 	type PathType,
 	renderConnector,
 	SimplifiedConnector,
@@ -416,6 +417,26 @@ export function createConnectorPlugin(options: ConnectorPluginOptions = {}): Usk
 						},
 					],
 					run: ({ value }) => updateConnectorProp("pathType", value as PathType),
+				}),
+				ctx.actions.register({
+					id: "connector:line-style",
+					requires: PERMISSIONS.pageEdit,
+					label: "Line style",
+					group: "Connector",
+					isEnabled: hasConnector,
+					params: [
+						{
+							name: "value",
+							type: "enum",
+							default: "solid",
+							options: [
+								{ value: "solid", label: "Solid" },
+								{ value: "dashed", label: "Dashed" },
+								{ value: "dotted", label: "Dotted" },
+							],
+						},
+					],
+					run: ({ value }) => updateConnectorProp("lineStyle", value as LineStyle),
 				}),
 				ctx.actions.register({
 					id: "connector:source-anchor",
