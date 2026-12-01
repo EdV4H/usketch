@@ -41,6 +41,11 @@ export interface BgLayerApi {
 	/** Add (or replace) a kind. Returns a function that removes it again. */
 	registerKind(id: string, kind: AnyBackdropKind): () => void;
 	/**
+	 * Read the source again. Call it when something the kinds read besides the spec
+	 * changed, e.g. the built-in image kind's `resolveSrc` can now resolve an asset.
+	 */
+	refresh(): void;
+	/**
 	 * Ask animated kinds to stand still (e.g. a "stop background motion" setting).
 	 * They also stop while the page is hidden and should honor reduced motion.
 	 */
@@ -69,6 +74,8 @@ interface BgLayerState {
 	subscribe(cb: () => void): () => void;
 	/** Changes whenever the source, the kinds or `paused` change. */
 	version(): number;
+	/** Read the source again (e.g. an image's `resolveSrc` answer changed). */
+	invalidate(): void;
 	resolved(): ResolvedBackdrop | null;
 	spec(): BackdropSpec | null;
 	kinds: Map<string, AnyBackdropKind>;
@@ -81,18 +88,25 @@ interface BgLayerState {
 function createBgLayerState(source: BackdropSource, initialKinds: Map<string, AnyBackdropKind>) {
 	const kinds = new Map(initialKinds);
 	const listeners = new Set<() => void>();
+	// `version` tells React to re-render; `specVersion` tells the cache to re-read the
+	// source. `paused` only bumps `version`, so kinds keep the same `params` object.
 	let version = 0;
+	let specVersion = 0;
 	let paused = false;
 	let cachedVersion = -1;
 	let cachedSpec: BackdropSpec | null = null;
 	let cachedResolved: ResolvedBackdrop | null = null;
-	const bump = () => {
+	const notify = () => {
 		version++;
 		for (const fn of listeners) fn();
 	};
+	const bump = () => {
+		specVersion++;
+		notify();
+	};
 	const refresh = () => {
-		if (cachedVersion === version) return;
-		cachedVersion = version;
+		if (cachedVersion === specVersion) return;
+		cachedVersion = specVersion;
 		cachedSpec = parseBackdropSpec(source.get());
 		cachedResolved = resolveBackdrop(cachedSpec, kinds);
 	};
@@ -103,6 +117,7 @@ function createBgLayerState(source: BackdropSource, initialKinds: Map<string, An
 			return () => listeners.delete(cb);
 		},
 		version: () => version,
+		invalidate: bump,
 		resolved() {
 			refresh();
 			return cachedResolved;
@@ -125,7 +140,7 @@ function createBgLayerState(source: BackdropSource, initialKinds: Map<string, An
 		setPaused(v) {
 			if (v === paused) return;
 			paused = v;
-			bump();
+			notify();
 		},
 		dispose() {
 			offSource();
@@ -136,6 +151,19 @@ function createBgLayerState(source: BackdropSource, initialKinds: Map<string, An
 }
 
 // ── React component ──
+
+// A serial per kind object, so a kind replaced under the same id mounts a fresh
+// component (its `render` may use a different set of hooks).
+const kindSerials = new WeakMap<object, number>();
+let nextKindSerial = 0;
+function kindKey(id: string, kind: AnyBackdropKind): string {
+	let serial = kindSerials.get(kind);
+	if (serial === undefined) {
+		serial = nextKindSerial++;
+		kindSerials.set(kind, serial);
+	}
+	return `${id}#${serial}`;
+}
 
 /** Renders a kind as its own component (its `render` may use hooks). */
 function KindView({ kind, ctx }: { kind: AnyBackdropKind; ctx: BackdropRenderContext<unknown> }) {
@@ -163,7 +191,7 @@ function BackdropView({
 		<div data-bg-layer={anchor} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
 			<KindView
 				// A new kind starts a fresh component, so kinds may use hooks in `render`.
-				key={backdrop.kindId}
+				key={kindKey(backdrop.kindId, backdrop.kind)}
 				kind={backdrop.kind}
 				ctx={{
 					params: backdrop.params,
@@ -269,6 +297,7 @@ export function createBgLayerPlugin(options: BgLayerPluginOptions): UsketchPlugi
 				getSpec: () => state.spec(),
 				kindIds: () => [...state.kinds.keys()],
 				registerKind: (id, kind) => state.registerKind(id, kind),
+				refresh: () => state.invalidate(),
 				setPaused: (paused) => state.setPaused(paused),
 				isPaused: () => state.paused(),
 			});

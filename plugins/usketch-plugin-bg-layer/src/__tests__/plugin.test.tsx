@@ -2,7 +2,7 @@ import type { Layer, PluginContext } from "@edv4h/usketch-shared";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { colorBackdropKind } from "../kinds/color.js";
-import { createImageBackdropKind, isImageBackdropSrc } from "../kinds/image.js";
+import { createImageBackdropKind, cssUrl, isImageBackdropSrc } from "../kinds/image.js";
 import { BG_LAYER_IDS, bgLayerService, createBgLayerPlugin } from "../plugin.js";
 import { parseBackdropSpec, resolveBackdrop } from "../spec.js";
 import type { BackdropKind, BackdropSpec } from "../types.js";
@@ -132,45 +132,69 @@ describe("createBgLayerPlugin", () => {
 		expect(exported()).toBeNull();
 	});
 
-	it("tiles a world image in board units, and a screen tile in screen px", () => {
+	const DATA = "data:image/png;base64,AAAA";
+
+	it("tiles a world image in board units, and a screen tile in screen px centered on the region", () => {
 		const src = createSource({
 			kind: "image",
 			anchor: "world",
-			params: { src: "https://example.com/t.png", fit: "tile", tileSize: 100 },
+			params: { src: DATA, fit: "tile", tileSize: 100 },
 		});
 		const { exported } = setup({ source: src.source });
 		expect(flatten(exported()).find(([t]) => t === "pattern")?.[1]).toMatchObject({
+			x: 0,
+			y: 0,
 			width: 100,
 			height: 100,
 		});
-		src.set({
-			kind: "image",
-			anchor: "screen",
-			params: { src: "https://example.com/t.png", fit: "tile", tileSize: 100 },
+		src.set({ kind: "image", anchor: "screen", params: { src: DATA, fit: "tile", tileSize: 100 } });
+		// zoom 2 → a 100 screen-px tile is 50 board units, centered on the region.
+		expect(flatten(exported()).find(([t]) => t === "pattern")?.[1]).toMatchObject({
+			x: rect.x + rect.width / 2 - 25,
+			y: rect.y + rect.height / 2 - 25,
+			width: 50,
 		});
-		// zoom 2 → a 100 screen-px tile is 50 board units.
-		expect(flatten(exported()).find(([t]) => t === "pattern")?.[1]).toMatchObject({ width: 50 });
-		src.set({
-			kind: "image",
-			params: { src: "https://example.com/w.png", fit: "cover" },
-		});
+		src.set({ kind: "image", params: { src: DATA, fit: "cover" } });
 		expect(flatten(exported()).find(([t]) => t === "image")?.[1]).toMatchObject({
 			...rect,
+			href: DATA,
 			preserveAspectRatio: "xMidYMid slice",
 		});
 	});
 
-	it("passes image src through resolveSrc and drops unsafe results", () => {
-		const src = createSource({ kind: "image", params: { src: "asset:1", fit: "contain" } });
+	it("exports an http(s) image only through resolveExportSrc", () => {
+		const spec = { kind: "image", params: { src: "https://example.com/w.png", fit: "contain" } };
+		expect(setup({ source: createSource(spec).source }).exported()).toBeNull();
 		const { exported } = setup({
-			source: src.source,
-			image: { resolveSrc: (s) => (s === "asset:1" ? "https://cdn.example.com/1.png" : s) },
+			source: createSource(spec).source,
+			image: { resolveExportSrc: (p) => (p.url.endsWith("w.png") ? DATA : undefined) },
 		});
-		expect(flatten(exported()).find(([t]) => t === "image")?.[1].href).toBe(
-			"https://cdn.example.com/1.png",
-		);
+		expect(flatten(exported()).find(([t]) => t === "image")?.[1].href).toBe(DATA);
+	});
+
+	it("passes image src through resolveSrc; nothing (no veil either) until it resolves", () => {
+		let ready = false;
+		const src = createSource({ kind: "image", params: { src: "asset:1" }, dim: 0.5 });
+		const { api, exported } = setup({
+			source: src.source,
+			image: { resolveSrc: (s) => (s === "asset:1" && ready ? DATA : undefined) },
+		});
+		expect(exported()).toBeNull();
+		ready = true;
+		// The plugin can't see resolveSrc change; the host asks it to read again.
+		expect(exported()).toBeNull();
+		api?.refresh();
+		const els = flatten(exported());
+		expect(els.find(([t]) => t === "image")?.[1].href).toBe(DATA);
+		expect(els.find(([t]) => t === "rect")?.[1]).toMatchObject({ fill: "#ffffff", opacity: 0.5 });
 		src.set({ kind: "image", params: { src: "javascript:alert(1)" } });
 		expect(exported()).toBeNull();
+	});
+
+	it("cssUrl escapes quotes, backslashes and line breaks", () => {
+		expect(cssUrl('https://e.com/a"b\\c\nd.png')).toBe(
+			'url("https://e.com/a\\22 b\\5c c\\a d.png")',
+		);
 	});
 
 	it("lets the host add kinds (options or service) and pause motion", () => {

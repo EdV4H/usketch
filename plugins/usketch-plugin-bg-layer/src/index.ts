@@ -5,6 +5,7 @@ export {
 } from "./kinds/color.js";
 export {
 	createImageBackdropKind,
+	cssUrl,
 	DEFAULT_IMAGE_TILE_SIZE,
 	type ImageBackdropFit,
 	type ImageBackdropKindOptions,
