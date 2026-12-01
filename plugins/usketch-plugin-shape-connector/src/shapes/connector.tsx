@@ -9,9 +9,9 @@ import {
 } from "@edv4h/usketch-connector-anchor";
 import type { Point, ShapeData } from "@edv4h/usketch-shared";
 import { safeRotation } from "@edv4h/usketch-shared";
-import type { ConnectorShapeData } from "../types.js";
+import type { ConnectorShapeData, LineStyle } from "../types.js";
 
-export type { ArrowHead } from "../types.js";
+export type { ArrowHead, LineStyle } from "../types.js";
 export type { PathType };
 export { getBoundsConnector, hitTestConnector };
 
@@ -25,6 +25,24 @@ const LABEL_PADDING_Y = 3;
 export function arrowSizeFor(strokeWidth: number): number {
 	const w = Number.isFinite(strokeWidth) && strokeWidth > 0 ? strokeWidth : 2;
 	return Math.max(ARROW_SIZE, w * 5);
+}
+
+// ── Line style ──
+
+/**
+ * SVG `stroke-dasharray` / `stroke-linecap` for a line style. The pattern scales
+ * with the stroke width so a thick line keeps a readable rhythm. Returns
+ * `undefined` dash for a solid line (and for unknown values / bad widths).
+ */
+export function lineDashProps(
+	lineStyle: LineStyle | undefined,
+	strokeWidth: number,
+): { strokeDasharray?: string; strokeLinecap?: "round" } {
+	const w = Number.isFinite(strokeWidth) && strokeWidth > 0 ? strokeWidth : 2;
+	if (lineStyle === "dashed") return { strokeDasharray: `${w * 4} ${w * 3}` };
+	// Zero-length dashes with round caps draw dots; the gap keeps them apart.
+	if (lineStyle === "dotted") return { strokeDasharray: `0 ${w * 2.5}`, strokeLinecap: "round" };
+	return {};
 }
 
 // ── Arrow head rendering ──
@@ -99,6 +117,7 @@ export function renderConnector(data: ShapeData) {
 	const arrowHead = connectorData.arrowHead ?? "forward";
 	const pathType = connectorData.pathType ?? "straight";
 	const arrowSize = arrowSizeFor(strokeWidth);
+	const dash = lineDashProps(connectorData.lineStyle, strokeWidth);
 
 	const elements: React.ReactElement[] = [];
 
@@ -111,6 +130,7 @@ export function renderConnector(data: ShapeData) {
 				fill="none"
 				stroke={color}
 				strokeWidth={strokeWidth}
+				{...dash}
 				opacity={opacity}
 			/>,
 		);
@@ -137,6 +157,7 @@ export function renderConnector(data: ShapeData) {
 				fill="none"
 				stroke={color}
 				strokeWidth={strokeWidth}
+				{...dash}
 				opacity={opacity}
 			/>,
 		);
@@ -165,6 +186,7 @@ export function renderConnector(data: ShapeData) {
 				y2={y2}
 				stroke={color}
 				strokeWidth={strokeWidth}
+				{...dash}
 				opacity={opacity}
 			/>,
 		);

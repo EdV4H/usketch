@@ -11,10 +11,10 @@ export const DOT_OPACITY = 0.6;
  * with zoom on screen, so the dots are fully board-anchored (centered at
  * `DOT_SPACING·k + DOT_SPACING/2`) and `zoom` does not change the result.
  */
-export function renderDotsExportBackground({
-	rect,
-	idPrefix,
-}: LayerExportBackgroundContext): ReactElement {
+export function renderDotsExportBackground(
+	{ rect, idPrefix }: LayerExportBackgroundContext,
+	style: { color: string; opacity: number } = { color: DOT_COLOR, opacity: DOT_OPACITY },
+): ReactElement {
 	const id = `${idPrefix}-pattern`;
 	return (
 		<g>
@@ -31,8 +31,8 @@ export function renderDotsExportBackground({
 						cx={DOT_SPACING / 2}
 						cy={DOT_SPACING / 2}
 						r={DOT_RADIUS}
-						fill={DOT_COLOR}
-						opacity={DOT_OPACITY}
+						fill={style.color}
+						opacity={style.opacity}
 					/>
 				</pattern>
 			</defs>
