@@ -2,7 +2,7 @@ import type { Layer, PluginContext } from "@edv4h/usketch-shared";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { DOT_RADIUS, DOT_SPACING, renderDotsExportBackground } from "../export-background.js";
-import { createDotsBgPlugin } from "../plugin.js";
+import { createDotsBgPlugin, dotsBgService } from "../plugin.js";
 
 type Props = Record<string, unknown> & { children?: unknown };
 
@@ -53,6 +53,17 @@ describe("createDotsBgPlugin の renderExportBackground", () => {
 					return () => {};
 				},
 			},
+			services: (() => {
+				const m = new Map<string, unknown>();
+				return {
+					provide: (k: string, v: unknown) => {
+						m.set(k, v);
+						return () => m.delete(k);
+					},
+					get: (k: string) => m.get(k),
+					has: (k: string) => m.has(k),
+				};
+			})(),
 		} as unknown as PluginContext;
 		createDotsBgPlugin().setup(ctx);
 
@@ -60,5 +71,56 @@ describe("createDotsBgPlugin の renderExportBackground", () => {
 		expect(layer?.renderExportBackground?.(exportCtx)).toBeNull();
 		handlers.get("bg:set")?.({ type: "dots" });
 		expect(layer?.renderExportBackground?.(exportCtx)).not.toBeNull();
+	});
+});
+
+describe("createDotsBgPlugin のドットの色", () => {
+	const setupPlugin = (options?: Parameters<typeof createDotsBgPlugin>[0]) => {
+		let layer: Layer | undefined;
+		const handlers = new Map<string, (p: unknown) => void>();
+		const services = new Map<string, unknown>();
+		const ctx = {
+			layers: { register: (l: Layer) => (layer = l), unregister: () => {} },
+			events: {
+				on: (name: string, fn: (p: unknown) => void) => {
+					handlers.set(name, fn);
+					return () => {};
+				},
+			},
+			services: {
+				provide: (k: string, v: unknown) => {
+					services.set(k, v);
+					return () => services.delete(k);
+				},
+				get: (k: string) => services.get(k),
+				has: (k: string) => services.has(k),
+			},
+		} as unknown as PluginContext;
+		createDotsBgPlugin(options).setup(ctx);
+		handlers.get("bg:set")?.({ type: "dots" });
+		const fill = () => {
+			const el = layer?.renderExportBackground?.({ rect, zoom: 1, idPrefix: "p" });
+			const circle = flatten(el).find(([t]) => t === "circle")?.[1];
+			return { fill: circle?.fill, opacity: circle?.opacity };
+		};
+		return { handlers, fill, api: dotsBgService.get(ctx.services) };
+	};
+
+	it("options.style が既定になり、bg:set-style で変わり、null で既定に戻る", () => {
+		const { handlers, fill } = setupPlugin({ style: { color: "#abcdef" } });
+		expect(fill()).toEqual({ fill: "#abcdef", opacity: 0.6 });
+		handlers.get("bg:set-style")?.({ color: "#ffffff", opacity: 0.3 });
+		expect(fill()).toEqual({ fill: "#ffffff", opacity: 0.3 });
+		handlers.get("bg:set-style")?.({ target: "grid", color: "#000000" });
+		expect(fill()).toEqual({ fill: "#ffffff", opacity: 0.3 });
+		handlers.get("bg:set-style")?.({ color: null, opacity: null });
+		expect(fill()).toEqual({ fill: "#abcdef", opacity: 0.6 });
+	});
+
+	it("サービスで読み書きできる", () => {
+		const { api, fill } = setupPlugin();
+		api?.setStyle({ color: "rgb(255, 255, 255)" });
+		expect(api?.getStyle()).toEqual({ color: "rgb(255, 255, 255)", opacity: 0.6 });
+		expect(fill().fill).toBe("rgb(255, 255, 255)");
 	});
 });
