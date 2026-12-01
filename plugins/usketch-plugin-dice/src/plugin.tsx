@@ -1,13 +1,12 @@
 import { createResize, getBounds } from "@edv4h/usketch-shape-utils";
 import {
-	getScreenSize,
 	isPermitted,
 	isReadOnly,
 	PERMISSIONS,
 	type PluginContext,
 	permissionsOf,
 	type ShapeData,
-	screenToWorld,
+	screenCenterWorld,
 	type UsketchPlugin,
 	withRotation,
 } from "@edv4h/usketch-shared";
@@ -289,11 +288,6 @@ export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlu
 				}
 				return undefined;
 			};
-			const screenCenter = () => {
-				const { width, height } = getScreenSize();
-				return screenToWorld(width / 2, height / 2, ctx.store.getViewport());
-			};
-
 			const offActions = [
 				ctx.actions.register({
 					id: "dice:add-tray",
@@ -301,7 +295,7 @@ export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlu
 					label: "Add dice tray",
 					group: "Dice",
 					run: () => {
-						const c = screenCenter();
+						const c = screenCenterWorld(ctx.store);
 						const shapes = createTrayWithDice(
 							{
 								x: c.x - DEFAULT_TRAY_SIZE.width / 2,
