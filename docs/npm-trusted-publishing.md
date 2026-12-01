@@ -84,6 +84,7 @@ the next 5 minutes"** so the rest of the bulk run proceeds without prompting.
 @edv4h/usketch-plugin-avatar
 @edv4h/usketch-plugin-bg-dots
 @edv4h/usketch-plugin-bg-grid
+@edv4h/usketch-plugin-bg-layer
 @edv4h/usketch-plugin-board-info-panel
 @edv4h/usketch-plugin-canvas-filter
 @edv4h/usketch-plugin-comments
