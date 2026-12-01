@@ -1,13 +1,14 @@
-import { type Viewport, worldToScreen } from "@edv4h/usketch-shared";
 import { describe, expect, it } from "vitest";
-import { rotatedGridFrame } from "../grid-frame.js";
+import type { Viewport } from "../types/geometry.js";
+import { worldToScreen } from "../utils/geometry.js";
+import { flatPatternOffset, rotatedPatternFrame } from "../utils/pattern-frame.js";
 
 const W = 800;
 const H = 600;
 
 /** Screen position of a point given in the rotated square's local coordinates. */
 function squareToScreen(
-	f: NonNullable<ReturnType<typeof rotatedGridFrame>>,
+	f: NonNullable<ReturnType<typeof rotatedPatternFrame>>,
 	lx: number,
 	ly: number,
 ): { x: number; y: number } {
@@ -22,13 +23,13 @@ function squareToScreen(
 	};
 }
 
-describe("rotatedGridFrame", () => {
+describe("rotatedPatternFrame", () => {
 	it("is null until the screen is measured", () => {
-		expect(rotatedGridFrame({ x: 0, y: 0, zoom: 1, rotation: 30 }, 0, 0, 0, 20)).toBeNull();
+		expect(rotatedPatternFrame({ x: 0, y: 0, zoom: 1, rotation: 30 }, 0, 0, 0, 20)).toBeNull();
 	});
 
 	it("covers the whole (padded) screen at any angle", () => {
-		const f = rotatedGridFrame({ x: 0, y: 0, zoom: 1, rotation: 45 }, W, H, 50, 20);
+		const f = rotatedPatternFrame({ x: 0, y: 0, zoom: 1, rotation: 45 }, W, H, 50, 20);
 		expect(f).not.toBeNull();
 		if (!f) return;
 		expect(f.side).toBeGreaterThanOrEqual(Math.hypot(W + 100, H + 100));
@@ -42,7 +43,7 @@ describe("rotatedGridFrame", () => {
 			for (const zoom of [1, 1.7]) {
 				const vp: Viewport = { x: 1234.5, y: -987.25, zoom, rotation };
 				const size = cell * zoom;
-				const f = rotatedGridFrame(vp, W, H, 0, size);
+				const f = rotatedPatternFrame(vp, W, H, 0, size);
 				if (!f) throw new Error("frame");
 				// A grid intersection inside the square: phase + k·size on both axes.
 				const k = 7;
@@ -62,5 +63,29 @@ describe("rotatedGridFrame", () => {
 				expect(back.y).toBeCloseTo(s.y, 6);
 			}
 		}
+	});
+});
+
+describe("flatPatternOffset", () => {
+	it("keeps the phase on world multiples, padding included", () => {
+		const vp: Viewport = { x: -1234.5, y: 987.25, zoom: 1.5 };
+		const size = 20 * vp.zoom;
+		for (const pad of [0, 13, 400]) {
+			const { offsetX, offsetY } = flatPatternOffset(vp, pad, size);
+			expect(offsetX).toBeGreaterThanOrEqual(0);
+			expect(offsetX).toBeLessThan(size);
+			expect(offsetY).toBeGreaterThanOrEqual(0);
+			expect(offsetY).toBeLessThan(size);
+			// The box origin is at screen -pad: a line at box offset+k·size is at
+			// screen offset+k·size−pad, which must map back to a world multiple.
+			const wx = (offsetX + 3 * size - pad - vp.x) / vp.zoom;
+			const wy = (offsetY + 3 * size - pad - vp.y) / vp.zoom;
+			expect(Math.abs(wx / 20 - Math.round(wx / 20))).toBeLessThan(1e-9);
+			expect(Math.abs(wy / 20 - Math.round(wy / 20))).toBeLessThan(1e-9);
+		}
+	});
+
+	it("is 0 for a non-positive size", () => {
+		expect(flatPatternOffset({ x: 5, y: 5, zoom: 1 }, 0, 0)).toEqual({ offsetX: 0, offsetY: 0 });
 	});
 });

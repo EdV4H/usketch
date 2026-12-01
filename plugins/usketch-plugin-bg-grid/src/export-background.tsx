@@ -10,11 +10,10 @@ export const GRID_OPACITY = 0.5;
  * units (zoom-independent, as on screen); only the line width depends on `zoom` —
  * the screen draws a 1px line, i.e. `1 / zoom` board units.
  */
-export function renderGridExportBackground({
-	rect,
-	zoom,
-	idPrefix,
-}: LayerExportBackgroundContext): ReactElement {
+export function renderGridExportBackground(
+	{ rect, zoom, idPrefix }: LayerExportBackgroundContext,
+	style: { color: string; opacity: number } = { color: GRID_COLOR, opacity: GRID_OPACITY },
+): ReactElement {
 	const id = `${idPrefix}-pattern`;
 	const strokeWidth = zoom > 0 ? 1 / zoom : 1;
 	return (
@@ -31,9 +30,9 @@ export function renderGridExportBackground({
 					<path
 						d={`M ${GRID_SIZE} 0 L 0 0 0 ${GRID_SIZE}`}
 						fill="none"
-						stroke={GRID_COLOR}
+						stroke={style.color}
 						strokeWidth={strokeWidth}
-						opacity={GRID_OPACITY}
+						opacity={style.opacity}
 					/>
 				</pattern>
 			</defs>
