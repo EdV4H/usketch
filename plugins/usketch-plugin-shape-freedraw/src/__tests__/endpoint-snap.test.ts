@@ -105,10 +105,10 @@ describe("描いた線の端をつなぐ（endpointSnap）", () => {
 			store,
 			commands: { execute: (c: { execute(): void }) => c.execute() },
 		} as unknown as ToolContext;
-		const settings = createFreedrawSettingsStore(parseFreedrawConfig({ persistSettings: false }));
-		const draw = createDrawController(settings, createPointerStore(), {
-			endpointSnap: () => enabled,
-		});
+		const settings = createFreedrawSettingsStore(
+			parseFreedrawConfig({ persistSettings: false, endpointSnap: enabled }),
+		);
+		const draw = createDrawController(settings, createPointerStore());
 		const ev = (x: number, y: number, mod = false) =>
 			({
 				button: 0,

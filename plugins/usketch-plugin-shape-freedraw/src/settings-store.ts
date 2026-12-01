@@ -1,6 +1,7 @@
 import { type FreedrawConfig, STORAGE_KEY } from "./config.js";
 import { clampPenSize, getPenDefinition } from "./custom-pens.js";
 import { DEFAULT_PEN, isKnownPen, penMeta } from "./pen-meta.js";
+import type { CrossingJoinMode } from "./stroke-crossings.js";
 import type { PenId } from "./types.js";
 
 export type FreedrawMode = "pen" | "eraser";
@@ -15,6 +16,10 @@ export interface FreedrawSettings {
 	brushDynamics: number;
 	customColors: string[];
 	cursorPreview: boolean;
+	/** 線の端を同じペンの近くの線へつなぐか（`endpointSnap`。保存しない）。 */
+	endpointSnap: boolean;
+	/** 線の途中で交わった線の扱い（`crossingJoin`。保存しない）。 */
+	crossingJoin: CrossingJoinMode;
 }
 
 export interface FreedrawSettingsStore {
@@ -25,7 +30,7 @@ export interface FreedrawSettingsStore {
 	currentSize(): number;
 }
 
-/** localStorage に永続化するサブセット（mode は永続化しない）。 */
+/** localStorage に永続化するサブセット（mode・つなぎ方はホストの設定に従い、永続化しない）。 */
 interface PersistedSettings {
 	pen: PenId;
 	color: string;
@@ -86,6 +91,8 @@ export function createFreedrawSettingsStore(config: FreedrawConfig): FreedrawSet
 		brushDynamics: persisted?.brushDynamics ?? config.brushDynamics,
 		customColors: persisted?.customColors ?? [],
 		cursorPreview: config.cursorPreview,
+		endpointSnap: config.endpointSnap,
+		crossingJoin: config.crossingJoin,
 	};
 	const listeners = new Set<() => void>();
 

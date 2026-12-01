@@ -37,10 +37,27 @@ export interface FreedrawShapeData extends ShapeData {
 	 * 座標は持たないので、移動・拡大縮小でもそのまま写る。
 	 */
 	joins?: StrokeJoins;
+	/**
+	 * 線の途中で同じペンの線と交わった位置（`crossingJoin`）。`at` の順。描いた線と、
+	 * 交わった相手の線の両方に入る。座標は持たないので、移動・拡大縮小でもそのまま写る。
+	 * 描いたあとに線を動かしても付け直さない（`with` の線が消えていることもある）。
+	 */
+	crossings?: StrokeCrossing[];
 }
 
 /** {@link FreedrawShapeData.joins}。 */
 export interface StrokeJoins {
 	start?: true;
 	end?: true;
+}
+
+/** {@link FreedrawShapeData.crossings} の 1 つ。 */
+export interface StrokeCrossing {
+	/**
+	 * points の上の位置。整数部が線分の番号（`points[i]` → `points[i + 1]`）、小数部が
+	 * その線分の上の割合（`2.5` は `points[2]` と `points[3]` の真ん中）。
+	 */
+	at: number;
+	/** 交わった相手の線の id。 */
+	with: string;
 }

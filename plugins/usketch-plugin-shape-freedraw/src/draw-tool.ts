@@ -9,7 +9,7 @@ import {
 	type ShapeData,
 	type ToolContext,
 } from "@edv4h/usketch-shared";
-import { createAddShapeCommand } from "@edv4h/usketch-store";
+import { createAddShapeCommand, createBatchUpdateShapesCommand } from "@edv4h/usketch-store";
 import { TUNING } from "./config.js";
 import { type FreedrawPenDefinition, getPenDefinition } from "./custom-pens.js";
 import { snapEndpoints } from "./endpoint-snap.js";
@@ -19,7 +19,20 @@ import { penHalfWidth } from "./geometry/hit.js";
 import { simplifyPoints } from "./geometry/simplify.js";
 import { DEFAULT_PEN, penMeta } from "./pen-meta.js";
 import { type FreedrawSettingsStore, penSize } from "./settings-store.js";
-import type { FreedrawShapeData, PenId, StrokeJoins, StrokePoint } from "./types.js";
+import {
+	findStrokeCrossings,
+	mergeCrossings,
+	strokeJoinModes,
+	trimOvershoots,
+} from "./stroke-crossings.js";
+import { createJoinGroupCommand, GROUP_TYPE } from "./stroke-group.js";
+import type {
+	FreedrawShapeData,
+	PenId,
+	StrokeCrossing,
+	StrokeJoins,
+	StrokePoint,
+} from "./types.js";
 import type { PointerStore } from "./ui/cursor-overlay.js";
 
 interface StrokeState {
@@ -69,11 +82,6 @@ export interface DrawController {
 	reset(): void;
 }
 
-export interface DrawControllerOptions {
-	/** 線の端を同じペンの近くの線へつなぐか（Ctrl / ⌘ を押しながら離すと逆になる）。 */
-	endpointSnap?: () => boolean;
-}
-
 /** つなぐ相手: 同じペンの、確定した freedraw の線。 */
 function snapTargets(toolCtx: ToolContext, pen: PenId, selfId: string): FreedrawShapeData[] {
 	const out: FreedrawShapeData[] = [];
@@ -89,7 +97,6 @@ function snapTargets(toolCtx: ToolContext, pen: PenId, selfId: string): Freedraw
 export function createDrawController(
 	settings: FreedrawSettingsStore,
 	pointer: PointerStore,
-	options: DrawControllerOptions = {},
 ): DrawController {
 	let stroke: StrokeState | null = null;
 	let erase: EraseState | null = null;
@@ -248,15 +255,52 @@ export function createDrawController(
 			let points = finalized?.points ?? simplified;
 			if (points.length === 0) return;
 			let joins: StrokeJoins | undefined;
-			const snapOn = (options.endpointSnap?.() ?? false) !== (event.ctrlKey || event.metaKey);
-			if (snapOn && finalized?.snapEnds !== false) {
+			let crossings: StrokeCrossing[] | undefined;
+			let crossed: { id: string; crossings: StrokeCrossing[] }[] = [];
+			let groupWith: string[] = [];
+			const modes = strokeJoinModes(settings.getSnapshot(), event.ctrlKey || event.metaKey);
+			if (modes.ends || modes.crossings !== "off") {
+				const targets = snapTargets(toolCtx, cur.pen, cur.id);
+				const ends = finalized?.snapEnds !== false;
 				const zoom = toolCtx.store.getViewport().zoom || 1;
-				const maxDist =
+				const snapDist =
 					def?.snapDistance?.(cur.size) ??
 					TUNING.endpointSnapDist / zoom + penHalfWidth(cur.pen, cur.size);
-				const snapped = snapEndpoints(points, snapTargets(toolCtx, cur.pen, cur.id), maxDist);
-				points = snapped.points;
-				joins = snapped.joins;
+				if (modes.crossings === "trim" && ends) {
+					const found = findStrokeCrossings(cur.id, points, targets);
+					const trimmed = trimOvershoots(
+						points,
+						found.crossings,
+						TUNING.overshootTrimDist / zoom + penHalfWidth(cur.pen, cur.size),
+					);
+					points = trimmed.points;
+					joins = trimmed.joins;
+				}
+				if (modes.ends && ends) {
+					const snapped = snapEndpoints(points, targets, snapDist, joins);
+					points = snapped.points;
+					joins = snapped.joins;
+					if (snapped.joinedTo?.start) groupWith.push(snapped.joinedTo.start);
+					if (snapped.joinedTo?.end) groupWith.push(snapped.joinedTo.end);
+				}
+				if (modes.crossings === "record") {
+					const found = findStrokeCrossings(cur.id, points, targets, joins);
+					if (found.crossings.length > 0) crossings = found.crossings;
+					crossed = found.crossed;
+				}
+				if (modes.crossings === "group" && toolCtx.shapes?.get(GROUP_TYPE)) {
+					const found = findStrokeCrossings(cur.id, points, targets);
+					// 端が相手の線に乗っている（中心どうしは交わらない）ものもまとめる。点は変えない。
+					const touching = snapEndpoints(points, targets, snapDist, joins).joinedTo;
+					groupWith = [
+						...groupWith,
+						...found.crossed.map((c) => c.id),
+						...(touching?.start ? [touching.start] : []),
+						...(touching?.end ? [touching.end] : []),
+					];
+				} else {
+					groupWith = [];
+				}
 			}
 			const pad = penHalfWidth(cur.pen, cur.size);
 			const b = boundsOf(points, pad);
@@ -272,8 +316,26 @@ export function createDrawController(
 				pen: cur.pen,
 				...(finalized?.penData ? { penData: finalized.penData } : {}),
 				...(joins ? { joins } : {}),
+				...(crossings ? { crossings } : {}),
 			};
-			toolCtx.commands.execute(commitStroke(toolCtx.store, shape, def));
+			// 交わった相手の線にも交点を足す（線の追加と同じ 1 回の undo）。
+			const linked = crossed.flatMap(({ id, crossings: add }) => {
+				const other = toolCtx.store.getShape(id) as FreedrawShapeData | undefined;
+				if (!other) return [];
+				return [
+					{
+						id,
+						from: { crossings: other.crossings } as Partial<ShapeData>,
+						to: { crossings: mergeCrossings(other.crossings, add) } as Partial<ShapeData>,
+					},
+				];
+			});
+			const after: Command[] = [];
+			if (linked.length > 0) after.push(createBatchUpdateShapesCommand(toolCtx.store, linked));
+			if (groupWith.length > 0) {
+				after.push(createJoinGroupCommand(toolCtx.store, cur.id, groupWith));
+			}
+			toolCtx.commands.execute(commitStroke(toolCtx.store, shape, def, after));
 		},
 
 		reset() {
@@ -289,16 +351,28 @@ export function createDrawController(
 }
 
 /**
- * The command that adds a finished stroke, plus whatever the pen's `onCommit` runs
- * right after it (on the first execute only), as one undo step: undo reverts the
- * follow-ups newest first, then removes the stroke; redo replays them in order.
+ * The command that adds a finished stroke, then `after` (e.g. marking the strokes it
+ * crosses), plus whatever the pen's `onCommit` runs right after that (on the first
+ * execute only), as one undo step: undo reverts the follow-ups newest first, then
+ * `after`, then removes the stroke; redo replays them in order.
  */
 export function commitStroke(
 	store: BoardStore,
 	shape: FreedrawShapeData,
 	def: FreedrawPenDefinition | undefined,
+	after: readonly Command[] = [],
 ): Command {
-	const add = createAddShapeCommand(store, shape);
+	const base = createAddShapeCommand(store, shape);
+	const add: Command = {
+		execute: () => {
+			base.execute();
+			for (const c of after) c.execute();
+		},
+		undo: () => {
+			for (let k = after.length - 1; k >= 0; k--) after[k].undo();
+			base.undo();
+		},
+	};
 	const followUps: Command[] = [];
 	let first = true;
 	return {
