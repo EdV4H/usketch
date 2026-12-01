@@ -1,5 +1,14 @@
 # @edv4h/usketch-plugin-shape-3d
 
+## 0.4.10
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-css3d-renderer@0.1.10
+
 ## 0.4.9
 
 ### Patch Changes

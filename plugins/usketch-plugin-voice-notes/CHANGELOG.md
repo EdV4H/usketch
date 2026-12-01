@@ -1,5 +1,15 @@
 # @edv4h/usketch-plugin-voice-notes
 
+## 0.1.31
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+- Updated dependencies [82320fe]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-connector-anchor@0.6.0
+
 ## 0.1.30
 
 ### Patch Changes

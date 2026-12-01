@@ -1,5 +1,13 @@
 # @edv4h/usketch-core
 
+## 2.9.3
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+
 ## 2.9.2
 
 ### Patch Changes

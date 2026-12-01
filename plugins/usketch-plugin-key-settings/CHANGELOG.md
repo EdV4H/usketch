@@ -1,5 +1,14 @@
 # @edv4h/usketch-plugin-key-settings
 
+## 0.1.11
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-core@2.9.3
+
 ## 0.1.10
 
 ### Patch Changes

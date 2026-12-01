@@ -1,5 +1,14 @@
 # @edv4h/usketch-session-respond
 
+## 0.2.8
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-plugin-session@0.4.8
+
 ## 0.2.7
 
 ### Patch Changes

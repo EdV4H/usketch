@@ -1,5 +1,14 @@
 # @edv4h/usketch-plugin-whistle
 
+## 2.0.39
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-sync@1.8.1
+
 ## 2.0.38
 
 ### Patch Changes

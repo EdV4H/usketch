@@ -1,5 +1,15 @@
 # @edv4h/usketch-plugin-mode7
 
+## 0.10.3
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-css3d-renderer@0.1.10
+  - @edv4h/usketch-store@3.16.1
+
 ## 0.10.2
 
 ### Patch Changes
