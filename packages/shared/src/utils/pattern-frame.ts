@@ -1,13 +1,15 @@
-// Pure geometry for drawing the grid under a rotated camera. The viewport maps
-// `screen = R·(zoom·w) + t`; the grid is drawn UNROTATED inside a square turned by
+// Pure geometry for drawing a world-anchored repeating pattern (a grid, dots, a tiled
+// backdrop…) in a `fixed` screen layer. The viewport maps `screen = R·(zoom·w) + t`.
+//
+// Under camera rotation the pattern is drawn UNROTATED inside a square turned by
 // `rotation` about the screen center `c`. In that square's frame a world point sits
 // at `zoom·w + t'` with `t' = c + R⁻¹(t − c)`, so the pattern only needs `t'` as its
 // phase. The square's side is the padded screen's diagonal, so it covers the screen
 // at any angle.
-import type { Viewport } from "@edv4h/usketch-shared";
-import { viewportRotation } from "@edv4h/usketch-shared";
+import type { Viewport } from "../types/geometry.js";
+import { viewportRotation } from "./geometry.js";
 
-export interface RotatedGridFrame {
+export interface RotatedPatternFrame {
 	/** Square box position/size in the layer's (screen) coordinates. */
 	left: number;
 	top: number;
@@ -22,17 +24,17 @@ export interface RotatedGridFrame {
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 /**
- * Where to put the rotated grid square for a `width × height` screen (plus `pad`
- * overscan on every side) and a grid cell of `size` screen px. `null` until the
+ * Where to put the rotated pattern square for a `width × height` screen (plus `pad`
+ * overscan on every side) and a pattern cell of `size` screen px. `null` until the
  * screen has been measured.
  */
-export function rotatedGridFrame(
+export function rotatedPatternFrame(
 	viewport: Viewport,
 	width: number,
 	height: number,
 	pad: number,
 	size: number,
-): RotatedGridFrame | null {
+): RotatedPatternFrame | null {
 	if (width <= 0 || height <= 0 || size <= 0) return null;
 	const deg = viewportRotation(viewport);
 	const rad = (deg * Math.PI) / 180;
@@ -55,4 +57,19 @@ export function rotatedGridFrame(
 		offsetX: mod(tx - cx + side / 2, size),
 		offsetY: mod(ty - cy + side / 2, size),
 	};
+}
+
+/**
+ * Pattern phase for the UNROTATED case: a box inset by `-pad` on every side (so it
+ * extends `pad` px past the screen) whose pattern cell is `size` screen px. The box's
+ * own origin sits at screen `(-pad, -pad)`, so a world-0 line at screen `viewport.x`
+ * is at box `viewport.x + pad`. Both offsets are in `[0, size)`; `size <= 0` → 0.
+ */
+export function flatPatternOffset(
+	viewport: Viewport,
+	pad: number,
+	size: number,
+): { offsetX: number; offsetY: number } {
+	if (!(size > 0)) return { offsetX: 0, offsetY: 0 };
+	return { offsetX: mod(viewport.x + pad, size), offsetY: mod(viewport.y + pad, size) };
 }

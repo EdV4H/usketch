@@ -66,3 +66,46 @@ describe("createGridBgPlugin の renderExportBackground", () => {
 		expect(layer?.renderExportBackground?.(exportCtx)).toBeNull();
 	});
 });
+
+describe("createGridBgPlugin の線の色", () => {
+	const setupPlugin = (options?: Parameters<typeof createGridBgPlugin>[0]) => {
+		let layer: Layer | undefined;
+		const handlers = new Map<string, (p: unknown) => void>();
+		const ctx = {
+			layers: { register: (l: Layer) => (layer = l), unregister: () => {} },
+			events: {
+				on: (name: string, fn: (p: unknown) => void) => {
+					handlers.set(name, fn);
+					return () => {};
+				},
+				emit: () => {},
+			},
+			actions: { register: () => () => {} },
+		} as unknown as PluginContext;
+		createGridBgPlugin(options).setup(ctx);
+		const stroke = () => {
+			const el = layer?.renderExportBackground?.({ rect, zoom: 1, idPrefix: "p" });
+			const path = flatten(el).find(([t]) => t === "path")?.[1];
+			return { stroke: path?.stroke, opacity: path?.opacity };
+		};
+		return { handlers, stroke };
+	};
+
+	it("既定は組み込みの色、options.style で既定を変えられる", () => {
+		expect(setupPlugin().stroke()).toEqual({ stroke: "#e0e0e0", opacity: 0.5 });
+		expect(setupPlugin({ style: { color: "#123456" } }).stroke()).toEqual({
+			stroke: "#123456",
+			opacity: 0.5,
+		});
+	});
+
+	it("bg:set-style で変わり、省いた項目と {} は既定に戻る", () => {
+		const { handlers, stroke } = setupPlugin({ style: { opacity: 0.4 } });
+		handlers.get("bg:set-style")?.({ color: "#ffffff", opacity: 0.8 });
+		expect(stroke()).toEqual({ stroke: "#ffffff", opacity: 0.8 });
+		handlers.get("bg:set-style")?.({ color: "#000000" });
+		expect(stroke()).toEqual({ stroke: "#000000", opacity: 0.4 });
+		handlers.get("bg:set-style")?.({});
+		expect(stroke()).toEqual({ stroke: "#e0e0e0", opacity: 0.4 });
+	});
+});

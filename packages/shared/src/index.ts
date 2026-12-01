@@ -301,6 +301,8 @@ export {
 	isAttachable,
 	isAttachableFollow,
 } from "./utils/attachable.js";
+// Background pattern look (bg-grid / bg-dots `bg:set-style`)
+export { type BgStyle, type ResolvedBgStyle, resolveBgStyle } from "./utils/bg-style.js";
 // Color
 export { cssColorToRgba, cssColorToRgbaOrDefault } from "./utils/color.js";
 // Container
@@ -339,6 +341,12 @@ export type {
 	MinimapViewportRect,
 } from "./utils/minimap.js";
 export { computeMinimap, minimapToSvg } from "./utils/minimap.js";
+// World-anchored repeating patterns (grid, dots, tiled backdrops) in a fixed layer
+export {
+	flatPatternOffset,
+	type RotatedPatternFrame,
+	rotatedPatternFrame,
+} from "./utils/pattern-frame.js";
 // Resizable resolution
 export { isShapeResizable, isShapeRotatable } from "./utils/resizable.js";
 // Rotation

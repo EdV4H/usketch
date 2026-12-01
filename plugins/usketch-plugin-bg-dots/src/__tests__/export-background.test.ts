@@ -62,3 +62,32 @@ describe("createDotsBgPlugin の renderExportBackground", () => {
 		expect(layer?.renderExportBackground?.(exportCtx)).not.toBeNull();
 	});
 });
+
+describe("createDotsBgPlugin のドットの色", () => {
+	it("options.style が既定になり、bg:set-style で変わり、{} で既定に戻る", () => {
+		let layer: Layer | undefined;
+		const handlers = new Map<string, (p: unknown) => void>();
+		const ctx = {
+			layers: { register: (l: Layer) => (layer = l), unregister: () => {} },
+			events: {
+				on: (name: string, fn: (p: unknown) => void) => {
+					handlers.set(name, fn);
+					return () => {};
+				},
+			},
+		} as unknown as PluginContext;
+		createDotsBgPlugin({ style: { color: "#abcdef" } }).setup(ctx);
+		handlers.get("bg:set")?.({ type: "dots" });
+		const fill = () => {
+			const el = layer?.renderExportBackground?.({ rect, zoom: 1, idPrefix: "p" });
+			const circle = flatten(el).find(([t]) => t === "circle")?.[1];
+			return { fill: circle?.fill, opacity: circle?.opacity };
+		};
+
+		expect(fill()).toEqual({ fill: "#abcdef", opacity: 0.6 });
+		handlers.get("bg:set-style")?.({ color: "#ffffff", opacity: 0.3 });
+		expect(fill()).toEqual({ fill: "#ffffff", opacity: 0.3 });
+		handlers.get("bg:set-style")?.({});
+		expect(fill()).toEqual({ fill: "#abcdef", opacity: 0.6 });
+	});
+});
