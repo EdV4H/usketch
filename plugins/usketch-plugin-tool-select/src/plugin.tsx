@@ -569,6 +569,9 @@ export function createSelectToolPlugin(options: SelectToolPluginOptions = {}): U
 				}
 				lastClickTime = now;
 				lastClickId = rawHitId;
+				// Let other plugins react to a click on a shape (e.g. the connector's
+				// double-click label editor). They do their own double-click counting.
+				if (rawHitId) toolCtx.events.emit("shape:clicked", { shapeId: rawHitId });
 
 				// If clicking outside the editing group, exit group edit mode
 				const editingGroupId = getEditingGroupId();

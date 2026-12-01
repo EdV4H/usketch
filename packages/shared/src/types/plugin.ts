@@ -1216,6 +1216,8 @@ export interface CoreEventMap {
 	"time-travel:enter": { shapes: Map<string, ShapeData> };
 	"time-travel:exit": Record<string, never>;
 	"shapes:move-end": { shapeIds: string[] };
+	/** The select tool was pressed on a shape. Listeners count double clicks themselves. */
+	"shape:clicked": { shapeId: string };
 	"snap:configure": { enabled: boolean };
 	"partition:request": { partitions: string[] };
 	"canvas:drop": { files: FileList; worldPoint: Point; screenPoint: Point };
