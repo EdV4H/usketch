@@ -1,4 +1,4 @@
-import type { LayerExportBackgroundContext } from "@edv4h/usketch-shared";
+import type { LayerExportBackgroundContext, ResolvedBgStyle } from "@edv4h/usketch-shared";
 import type { ReactElement } from "react";
 
 export const GRID_SIZE = 20;
@@ -12,7 +12,7 @@ export const GRID_OPACITY = 0.5;
  */
 export function renderGridExportBackground(
 	{ rect, zoom, idPrefix }: LayerExportBackgroundContext,
-	style: { color: string; opacity: number } = { color: GRID_COLOR, opacity: GRID_OPACITY },
+	style: ResolvedBgStyle = { color: GRID_COLOR, opacity: GRID_OPACITY },
 ): ReactElement {
 	const id = `${idPrefix}-pattern`;
 	const strokeWidth = zoom > 0 ? 1 / zoom : 1;

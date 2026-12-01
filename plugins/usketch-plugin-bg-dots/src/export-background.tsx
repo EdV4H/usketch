@@ -1,4 +1,4 @@
-import type { LayerExportBackgroundContext } from "@edv4h/usketch-shared";
+import type { LayerExportBackgroundContext, ResolvedBgStyle } from "@edv4h/usketch-shared";
 import type { ReactElement } from "react";
 
 export const DOT_SPACING = 20;
@@ -13,7 +13,7 @@ export const DOT_OPACITY = 0.6;
  */
 export function renderDotsExportBackground(
 	{ rect, idPrefix }: LayerExportBackgroundContext,
-	style: { color: string; opacity: number } = { color: DOT_COLOR, opacity: DOT_OPACITY },
+	style: ResolvedBgStyle = { color: DOT_COLOR, opacity: DOT_OPACITY },
 ): ReactElement {
 	const id = `${idPrefix}-pattern`;
 	return (
