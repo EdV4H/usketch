@@ -2,7 +2,7 @@ import type { Layer, PluginContext } from "@edv4h/usketch-shared";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { GRID_SIZE, renderGridExportBackground } from "../export-background.js";
-import { createGridBgPlugin } from "../plugin.js";
+import { createGridBgPlugin, gridBgService } from "../plugin.js";
 
 type Props = Record<string, unknown> & { children?: unknown };
 
@@ -57,6 +57,17 @@ describe("createGridBgPlugin の renderExportBackground", () => {
 				emit: () => {},
 			},
 			actions: { register: () => () => {} },
+			services: (() => {
+				const m = new Map<string, unknown>();
+				return {
+					provide: (k: string, v: unknown) => {
+						m.set(k, v);
+						return () => m.delete(k);
+					},
+					get: (k: string) => m.get(k),
+					has: (k: string) => m.has(k),
+				};
+			})(),
 		} as unknown as PluginContext;
 		createGridBgPlugin().setup(ctx);
 
@@ -71,6 +82,7 @@ describe("createGridBgPlugin の線の色", () => {
 	const setupPlugin = (options?: Parameters<typeof createGridBgPlugin>[0]) => {
 		let layer: Layer | undefined;
 		const handlers = new Map<string, (p: unknown) => void>();
+		const services = new Map<string, unknown>();
 		const ctx = {
 			layers: { register: (l: Layer) => (layer = l), unregister: () => {} },
 			events: {
@@ -81,6 +93,14 @@ describe("createGridBgPlugin の線の色", () => {
 				emit: () => {},
 			},
 			actions: { register: () => () => {} },
+			services: {
+				provide: (k: string, v: unknown) => {
+					services.set(k, v);
+					return () => services.delete(k);
+				},
+				get: (k: string) => services.get(k),
+				has: (k: string) => services.has(k),
+			},
 		} as unknown as PluginContext;
 		createGridBgPlugin(options).setup(ctx);
 		const stroke = () => {
@@ -88,7 +108,8 @@ describe("createGridBgPlugin の線の色", () => {
 			const path = flatten(el).find(([t]) => t === "path")?.[1];
 			return { stroke: path?.stroke, opacity: path?.opacity };
 		};
-		return { handlers, stroke };
+		const api = gridBgService.get(ctx.services);
+		return { handlers, stroke, api };
 	};
 
 	it("既定は組み込みの色、options.style で既定を変えられる", () => {
@@ -99,13 +120,30 @@ describe("createGridBgPlugin の線の色", () => {
 		});
 	});
 
-	it("bg:set-style で変わり、省いた項目と {} は既定に戻る", () => {
+	it("bg:set-style は省いた項目を保ち、null で既定に戻す", () => {
 		const { handlers, stroke } = setupPlugin({ style: { opacity: 0.4 } });
 		handlers.get("bg:set-style")?.({ color: "#ffffff", opacity: 0.8 });
 		expect(stroke()).toEqual({ stroke: "#ffffff", opacity: 0.8 });
-		handlers.get("bg:set-style")?.({ color: "#000000" });
-		expect(stroke()).toEqual({ stroke: "#000000", opacity: 0.4 });
-		handlers.get("bg:set-style")?.({});
+		handlers.get("bg:set-style")?.({ opacity: 0.3 });
+		expect(stroke()).toEqual({ stroke: "#ffffff", opacity: 0.3 });
+		handlers.get("bg:set-style")?.({ color: null, opacity: null });
 		expect(stroke()).toEqual({ stroke: "#e0e0e0", opacity: 0.4 });
+	});
+
+	it("target が dots のときは変わらない", () => {
+		const { handlers, stroke } = setupPlugin();
+		handlers.get("bg:set-style")?.({ target: "dots", color: "#ffffff" });
+		expect(stroke().stroke).toBe("#e0e0e0");
+		handlers.get("bg:set-style")?.({ target: "grid", color: "#ffffff" });
+		expect(stroke().stroke).toBe("#ffffff");
+	});
+
+	it("サービスでも読み書きでき、インスタンスごとに別の状態を持つ", () => {
+		const a = setupPlugin({ style: { color: "#111111" } });
+		const b = setupPlugin({ style: { color: "#222222" } });
+		a.api?.setStyle({ opacity: 0.9 });
+		expect(a.api?.getStyle()).toEqual({ color: "#111111", opacity: 0.9 });
+		expect(b.api?.getStyle()).toEqual({ color: "#222222", opacity: 0.5 });
+		expect(a.stroke()).toEqual({ stroke: "#111111", opacity: 0.9 });
 	});
 });

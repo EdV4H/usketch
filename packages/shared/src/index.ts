@@ -302,7 +302,15 @@ export {
 	isAttachableFollow,
 } from "./utils/attachable.js";
 // Background pattern look (bg-grid / bg-dots `bg:set-style`)
-export { type BgStyle, type ResolvedBgStyle, resolveBgStyle } from "./utils/bg-style.js";
+export {
+	type BgStyle,
+	type BgStylePatch,
+	bgStylePatchTargets,
+	isBgColor,
+	mergeBgStyle,
+	type ResolvedBgStyle,
+	resolveBgStyle,
+} from "./utils/bg-style.js";
 // Color
 export { cssColorToRgba, cssColorToRgbaOrDefault } from "./utils/color.js";
 // Container
