@@ -8,6 +8,7 @@ A uSketch board can hold several pages. Split a workshop by stage or a design by
 
 - Each page lives in its own `Y.Doc` (a page doc), and **only the pages you open are loaded**. Adding pages doesn't make opening a page heavier.
 - Settings such as map and terrain are kept **per page**.
+- Each page can use **its own plugins**. The host passes the choices and presets as `pagePlugins` to `createPagesPlugin`, and the pages panel writes the pick to the page (`PageMeta.preset` / `PageMeta.plugins`, changed with `setPagePlugins` from `@edv4h/usketch-sync`).
 - The open page shows in the URL as `?page=<pageId>`. Send the link and the other person opens the same page.
 
 Boards that don't use pages keep working as a single board. For moving existing boards to the page format (for apps that run their own server), see [Migrating to multi-page boards](../multi-page-migration/).
@@ -85,3 +86,11 @@ Every plugin that understands pages takes an optional `pages` option. Without it
 | `@edv4h/usketch-plugin-portal` | `pageId`, `legacyPageId` (top-level options, not under `pages`) |
 
 To store the page of a comment, the server's `comments` table also needs a `pageId` column (see "Things to watch" in the [migration guide](../multi-page-migration/)).
+
+## Private and read-only pages
+
+Who may see or edit a page comes from the host's permissions (`createApp({ permissions })`, see the [core reference](../../reference/core/)).
+
+- A viewer without `page.edit` gets a read-only page. The store ignores their own shape changes, while other people's edits arriving through sync still show (`isReadOnly(store)` / `applyExternal(store, fn)` from `@edv4h/usketch-shared`).
+- The page list lives in the root doc, so every member receives it. Pass `pageView` to `createPagesPlugin` to hide pages the viewer may not see from the panel and from next/previous (`isVisible(pageId)`), show a name the root doc doesn't hold (`displayName(page)`), take over renames (`rename(pageId, name)` returning `true`), and tell the panel when any of these change (`subscribe`).
+- The browser check only shapes the UI. The server still has to refuse page docs the connection may not see (`MSG_DOC_DENIED`, see the [migration guide](../multi-page-migration/)).

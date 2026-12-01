@@ -8,6 +8,7 @@ uSketch のボードは、1 つの中に複数のページを持てる。ワー�
 
 - ページごとに別の `Y.Doc`（ページ doc）を使い、**開いたページだけを読み込む**。ページが増えても、開くときの重さは今のページの分だけ
 - map・地形などの設定は**ページごと**に持つ
+- ページごとに**入れるプラグインを変えられる**。ホストが選べるものとプリセットを `createPagesPlugin` の `pagePlugins` で渡し、ページパネルで選んだものがページに書かれる（`PageMeta.preset` / `PageMeta.plugins`。`@edv4h/usketch-sync` の `setPagePlugins` で変える）
 - 開いているページは URL の `?page=<pageId>` に出る。リンクを送ると、相手も同じページを開く
 
 ページを使わないボードは、今までどおり 1 枚のボードとして動く。既存のボードをページ形式へ移す手順（自前のサーバーを持つ利用先向け）は [マルチページへの移行](../multi-page-migration/) を参照。
@@ -85,3 +86,11 @@ await pages?.moveShapes(["shape-id"], "page-id", { open: true });
 | `@edv4h/usketch-plugin-portal` | `pageId`・`legacyPageId`（`pages` ではなくオプション直下） |
 
 コメントのページを保存するには、サーバーの `comments` テーブルに `pageId` 列も要る（[移行ガイドの「気をつけること」](../multi-page-migration/) を参照）。
+
+## 非公開のページと読み取り専用のページ
+
+ページを見られるか・変えられるかは、ホストの権限（`createApp({ permissions })`、[core リファレンス](../../reference/core/) を参照）で決まる。
+
+- `page.edit` の無い人には、ページが読み取り専用になる。ストアはその人自身のシェイプの変更を受け付けず、同期で届く他の人の編集はそのまま見える（`@edv4h/usketch-shared` の `isReadOnly(store)` / `applyExternal(store, fn)`）。
+- ページ一覧はルート doc にあり、全員に届く。`createPagesPlugin` に `pageView` を渡すと、見られないページをパネルと次・前の移動から隠し（`isVisible(pageId)`）、ルート doc に無い名前を出し（`displayName(page)`）、名前の変更を引き受け（`rename(pageId, name)` で `true` を返す）、これらが変わったらパネルに知らせる（`subscribe`）。
+- ブラウザでの判定は画面を変えるだけ。見られないページ doc は、サーバーでも断る必要がある（`MSG_DOC_DENIED`、[移行ガイド](../multi-page-migration/) を参照）。

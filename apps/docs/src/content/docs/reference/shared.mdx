@@ -376,6 +376,23 @@ interface BoardStore {
   // Subscriptions
   subscribe(listener: () => void): () => void;
   onMutation(listener: (event: StoreEvent) => void): () => void;
+
+  // Read-only pages (optional until the next major; read through isReadOnly(store) /
+  // applyExternal(store, fn) from @edv4h/usketch-shared). While read-only, addShape,
+  // updateShape, deleteShape and ensureZIndex do nothing except inside applyExternal.
+  // createApp sets it from the `page.edit` permission.
+  isReadOnly?(): boolean;
+  setReadOnly?(readOnly: boolean): void;
+  // Run changes that aren't the viewer's own (sync, loading saved data) on a read-only store too.
+  applyExternal?<T>(fn: () => T): T;
+
+  // Permanent removal (optional until the next major; call through
+  // removeShapePermanently(store, id) / isPermanentlyRemoved(store, id)). The id is recorded,
+  // and undo, version restore and stale updates arriving through sync can't bring it back.
+  // Returns false when read-only, the type doesn't match, or the id was already recorded.
+  removeShapePermanently?(id: string, opts?: { expectedType?: string }): boolean;
+  isPermanentlyRemoved?(id: string): boolean;
+  getPermanentlyRemovedIds?(): ReadonlySet<string>;
 }
 
 // StoreEvent is a closed discriminated union — narrowing on `type` types `payload`
@@ -383,7 +400,8 @@ interface BoardStore {
 // for single changes); a legacy `id` is also carried for backward compatibility.
 type StoreEvent =
   | { type: "shape:added"; payload: { id: string; ids: string[] } }
-  | { type: "shape:removed"; payload: { id: string; ids: string[] } }
+  // permanent: true (and the shape just before it went) on a permanent removal
+  | { type: "shape:removed"; payload: { id: string; ids: string[]; permanent?: true; shape?: ShapeData } }
   | { type: "shape:updated"; payload: ShapeChange & { ids: string[] } }
   | { type: "selection:changed"; payload?: { ids: string[] } }
   | { type: "tool:changed"; payload: { id: string } }

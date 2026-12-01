@@ -257,6 +257,72 @@ const packages = [
 			},
 		],
 	},
+	{
+		name: "@edv4h/usketch-permissions-casl",
+		summary:
+			"Connects CASL to the permission port (`PermissionProvider` / `ServerPermissionResolver` in @edv4h/usketch-shared). A permission name is asked as a CASL action on a subject (`page.edit` is `edit` on `page`), and the rules are plain JSON, so the server and the browser judge with the same rules.",
+		reference: "https://www.npmjs.com/package/@edv4h/usketch-permissions-casl",
+		install: "pnpm add @edv4h/usketch-permissions-casl",
+		exports: [
+			{
+				name: "createCaslPermissionProvider",
+				kind: "function",
+				signature: "(options?) => CaslPermissionProvider",
+				description: "Browser `PermissionProvider` that answers from CASL rules; `update(rules)` swaps them and the HUD and read-only follow.",
+			},
+			{
+				name: "createCaslServerResolver",
+				kind: "function",
+				signature: "(options) => CaslServerResolver",
+				description: "Server side — builds a person's rules with `loadRules`, judges with them and returns them to send to the browser.",
+			},
+			{
+				name: "toCaslTarget",
+				kind: "function",
+				signature: "(permission) => CaslTarget",
+				description: "Maps a permission name (`page.edit`, `<plugin id>:<op>`) to its CASL action and subject.",
+			},
+		],
+	},
+	{
+		name: "@edv4h/usketch-presence-motion",
+		summary:
+			"The `activity.motion` awareness value from presence activity: one value that describes a cursor tour across shapes, with its receiver-side playback and sender-side builders. No dependencies and no React, so a server or a bot can use it too.",
+		reference: "https://www.npmjs.com/package/@edv4h/usketch-presence-motion",
+		install: "pnpm add @edv4h/usketch-presence-motion",
+		exports: [
+			{
+				name: "normalizeMotion",
+				kind: "function",
+				signature: "(raw) => ActivityMotion | null",
+				description: "Receiver side — validate a motion from untrusted peer data.",
+			},
+			{
+				name: "sampleMotion",
+				kind: "function",
+				signature: "(motion, elapsed) => ActivityFrame",
+				description: "Receiver side — the frame at a time; play it on a createMotionClock() clock.",
+			},
+			{
+				name: "buildMotion",
+				kind: "function",
+				signature: "(opts) => ActivityMotion | null",
+				description: "Sender side — the motion through stops made with visitShapes(shapes).",
+			},
+			{
+				name: "motionStopTimes",
+				kind: "function",
+				signature: "(stops, opts?) => number[]",
+				description: "Sender side — when the cursor reaches each stop, to make each change as it gets there.",
+			},
+			{
+				name: "ActivityMotion",
+				kind: "type",
+				signature: "interface",
+				description: "The motion value sent as `activity.motion`.",
+			},
+		],
+	},
 ] as const;
 ---
 
