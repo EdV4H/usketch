@@ -4,7 +4,7 @@
 （柄・動くエフェクトなど）を敷くプラグイン。背景を**どこに保存するか**（ボードごと・ページごと・
 人ごと…）はホストが決め、`BackdropSource` で渡す。
 
-グリッド・ドット（`@edv4h/usketch-plugin-bg-grid` / `bg-dots`）とは別のレイヤーなので、
+グリッド・ドット（`@edv4h/usketch-plugin-bg-grid` / `@edv4h/usketch-plugin-bg-dots`）とは別のレイヤーなので、
 両方を重ねて使える（暗い背景の上でグリッドを明るい線にするには、それらの `bg:set-style` を使う）。
 
 ## 使い方
