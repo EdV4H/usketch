@@ -1,5 +1,19 @@
 # @edv4h/usketch-plugin-tool-select
 
+## 3.9.1
+
+### Patch Changes
+
+- 96cc840: fix(tool-select): emit `shape:clicked` so a connector's label can be edited by double-click.
+  
+  `@edv4h/usketch-plugin-shape-connector` has listened for `shape:clicked` since the label editor was added, but nothing ever emitted it, so the inline label editor never opened. The select tool now emits `{ shapeId }` when it is pressed on a shape, and `CoreEventMap` declares the event.
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-core@2.9.3
+  - @edv4h/usketch-store@3.16.1
+  - @edv4h/usketch-tool-helpers@0.10.2
+
 ## 3.9.0
 
 ### Minor Changes

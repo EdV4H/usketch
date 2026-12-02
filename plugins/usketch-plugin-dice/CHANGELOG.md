@@ -1,5 +1,16 @@
 # @edv4h/usketch-plugin-dice
 
+## 0.2.1
+
+### Patch Changes
+
+- 7cbe17f: 画面中央のワールド座標を、手書きの `getScreenSize` + `screenToWorld` ではなく共通の `screenCenterWorld` で求めるようにした（dice のトレイ追加位置、start-position の「今の表示をスタート位置に」）。挙動の変化なし。
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-store@3.16.1
+  - @edv4h/usketch-shape-utils@2.4.16
+
 ## 0.2.0
 
 ### Minor Changes

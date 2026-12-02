@@ -1,5 +1,14 @@
 # @edv4h/usketch-tool-helpers
 
+## 0.10.2
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-store@3.16.1
+
 ## 0.10.1
 
 ### Patch Changes

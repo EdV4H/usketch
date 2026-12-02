@@ -1,5 +1,14 @@
 # @edv4h/usketch-plugin-canvas-filter
 
+## 3.2.11
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-store@3.16.1
+
 ## 3.2.10
 
 ### Patch Changes

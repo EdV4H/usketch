@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-debug-hud
 
+## 3.6.5
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+
 ## 3.6.4
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @edv4h/usketch-session-gather
 
+## 0.5.8
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-plugin-session@0.4.8
+
 ## 0.5.7
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-character
 
+## 0.12.10
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+
 ## 0.12.9
 
 ### Patch Changes

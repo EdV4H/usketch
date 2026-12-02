@@ -1,5 +1,13 @@
 # @edv4h/usketch-gpu-renderer
 
+## 2.1.29
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+
 ## 2.1.28
 
 ### Patch Changes

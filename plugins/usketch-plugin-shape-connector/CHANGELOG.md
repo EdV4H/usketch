@@ -1,5 +1,24 @@
 # @edv4h/usketch-plugin-shape-connector
 
+## 3.6.0
+
+### Minor Changes
+
+- 82320fe: feat(shape-connector): add a connector line style (solid / dashed / dotted).
+  
+  `ConnectorShapeData.lineStyle` (`"solid" | "dashed" | "dotted"`, unset = solid) draws the line with a stroke dash pattern that scales with the stroke width; arrow heads stay solid. The `connector:line-style` action sets it on the selected connector (undoable via `createBatchUpdateShapesCommand`), and `LineStyle` is exported from both packages.
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+- Updated dependencies [82320fe]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-connector-anchor@0.6.0
+  - @edv4h/usketch-canvas-engine@1.8.9
+  - @edv4h/usketch-core@2.9.3
+  - @edv4h/usketch-store@3.16.1
+
 ## 3.5.10
 
 ### Patch Changes

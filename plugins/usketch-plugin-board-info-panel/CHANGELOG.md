@@ -1,5 +1,15 @@
 # @edv4h/usketch-plugin-board-info-panel
 
+## 3.1.1
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-canvas-engine@1.8.9
+  - @edv4h/usketch-plugin-side-panel@2.0.36
+
 ## 3.1.0
 
 ### Minor Changes

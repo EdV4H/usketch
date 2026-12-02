@@ -1,5 +1,19 @@
 # @edv4h/usketch-plugin-markdown-to-shape
 
+## 0.3.0
+
+### Minor Changes
+
+- b22ed31: Export the "Markdown を図形に分解" operation as plain functions: `explodeMarkdownShape({ store, registry, shapes, commands? }, id)` replaces a markdown shape with its decomposition as one undoable step (returns the new shapes), and `selectedMarkdownShapeId(store)` finds the single selected markdown shape. The Control HUD action now just calls them, so a host can run the same conversion without the HUD. The action's behaviour is unchanged.
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+- Updated dependencies [82320fe]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-connector-anchor@0.6.0
+
 ## 0.2.27
 
 ### Patch Changes

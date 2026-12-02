@@ -1,5 +1,19 @@
 # @edv4h/usketch-plugin-domain-design
 
+## 1.1.36
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+- Updated dependencies [82320fe]
+  - @edv4h/usketch-shared@4.35.0
+  - @edv4h/usketch-connector-anchor@0.6.0
+  - @edv4h/usketch-canvas-engine@1.8.9
+  - @edv4h/usketch-core@2.9.3
+  - @edv4h/usketch-store@3.16.1
+  - @edv4h/usketch-shape-utils@2.4.16
+
 ## 1.1.35
 
 ### Patch Changes

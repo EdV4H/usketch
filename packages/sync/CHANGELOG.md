@@ -1,5 +1,13 @@
 # @edv4h/usketch-sync
 
+## 1.8.1
+
+### Patch Changes
+
+- Updated dependencies [ecf7938]
+- Updated dependencies [96cc840]
+  - @edv4h/usketch-shared@4.35.0
+
 ## 1.8.0
 
 ### Minor Changes
