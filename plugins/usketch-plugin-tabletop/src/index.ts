@@ -30,6 +30,8 @@ export {
 } from "./seat.js";
 export { createTabletopApi, getTabletopApi, type TabletopApi, tabletopService } from "./service.js";
 export {
+	addGameTable,
+	addTablePlayer,
 	type CreateTableShapeParams,
 	createTableShape,
 	createTableWithSeats,
@@ -60,6 +62,7 @@ export {
 	TABLE_FORMS,
 	TABLE_TYPE,
 	type TableForm,
+	type TableOpsDeps,
 	type TabletopTableMeta,
 	tableOutline,
 	tableOutlineLocal,

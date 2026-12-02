@@ -1,12 +1,21 @@
 import {
 	type BoardStore,
+	type CommandRegistry,
 	DEFAULT_STYLE,
 	generateId,
 	type ShapeData,
 	safeRotation,
 	wrapDeg,
+	zIndexBetween,
 } from "@edv4h/usketch-shared";
-import { createSeatShape, DEFAULT_SEAT_SIZE, isSeat } from "./seat.js";
+import { createAddShapeCommand, createAddShapesCommand } from "@edv4h/usketch-store";
+import {
+	createSeatShape,
+	DEFAULT_SEAT_SIZE,
+	isSeat,
+	listSeatShapes,
+	nextSeatLabel,
+} from "./seat.js";
 import { VIEW_CAMERAS, type ViewCamera } from "./view.js";
 import type { ViewRect } from "./view-camera.js";
 
@@ -595,4 +604,60 @@ export function createTableWithSeats(
 		createSeatShape({ ...at, label: labels[i], parentId: table.id }),
 	);
 	return [table, ...seats];
+}
+
+/** What {@link addGameTable} and {@link addTablePlayer} work on. */
+export interface TableOpsDeps {
+	store: BoardStore;
+	/** Run the change as one undoable command. Omitted: applied directly. */
+	commands?: CommandRegistry;
+}
+
+/**
+ * Add a game table of {@link DEFAULT_TABLE_SIZE} centred on `center` (world), behind
+ * every top-level shape (it is what things are put on), with a player at each end
+ * facing the other, and select it. One command, so undo / redo takes the players
+ * along. Returns the table.
+ */
+export function addGameTable(deps: TableOpsDeps, center: Point): ShapeData | undefined {
+	const { store } = deps;
+	const back = store.getShapesSorted().find((s) => !s.parentId)?.zIndex;
+	const taken = listSeatShapes(store);
+	const first = nextSeatLabel(taken, "Player");
+	const second = nextSeatLabel([...taken, { meta: { label: first } }], "Player");
+	const shapes = createTableWithSeats(
+		{
+			x: center.x - DEFAULT_TABLE_SIZE.width / 2,
+			y: center.y - DEFAULT_TABLE_SIZE.height / 2,
+			zIndex: zIndexBetween(null, back ?? null),
+		},
+		[first, second],
+	);
+	const [table] = shapes;
+	if (!table) return undefined;
+	const command = createAddShapesCommand(store, shapes);
+	if (deps.commands) deps.commands.execute(command);
+	else command.execute();
+	store.setSelection([table.id]);
+	return table;
+}
+
+/**
+ * Add a player (named after the board's last "Player N") to table `tableId`, where
+ * there is the most room ({@link roomiestSeatPlacement}), as one undoable step.
+ * Returns the seat; undefined (nothing changed) when `tableId` is not a table.
+ */
+export function addTablePlayer(deps: TableOpsDeps, tableId: string): ShapeData | undefined {
+	const { store } = deps;
+	const at = roomiestSeatPlacement(store, tableId);
+	if (!at) return undefined;
+	const seat = createSeatShape({
+		...at,
+		label: nextSeatLabel(listSeatShapes(store), "Player"),
+		parentId: tableId,
+	});
+	const command = createAddShapeCommand(store, seat);
+	if (deps.commands) deps.commands.execute(command);
+	else command.execute();
+	return seat;
 }
