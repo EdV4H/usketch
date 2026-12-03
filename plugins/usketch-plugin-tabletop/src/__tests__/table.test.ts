@@ -1,3 +1,4 @@
+import { createCommandRegistry } from "@edv4h/usketch-core";
 import { createBoardStore } from "@edv4h/usketch-store";
 import { describe, expect, it } from "vitest";
 import {
@@ -10,6 +11,8 @@ import {
 	setSeatLabel,
 } from "../seat.js";
 import {
+	addGameTable,
+	addTablePlayer,
 	createTableShape,
 	createTableWithSeats,
 	findSeat,
@@ -360,5 +363,57 @@ describe("seat shape", () => {
 		const seats = ["Player 1", "Player 3", "Dealer"].map((label) => ({ meta: { label } }));
 		expect(nextSeatLabel(seats, "Player")).toBe("Player 2");
 		expect(nextSeatLabel([], "Seat")).toBe("Seat 1");
+	});
+});
+
+describe("addGameTable / addTablePlayer", () => {
+	it("adds a table centred on the point, behind top-level shapes, with two players, as one undo step", () => {
+		const store = createBoardStore();
+		const commands = createCommandRegistry();
+		store.addShape(createZoneShape({ id: "z", x: 0, y: 0 }));
+		const table = addGameTable({ store, commands }, { x: 500, y: 300 });
+		if (!table) throw new Error("no table");
+		expect(table.x + table.width / 2).toBe(500);
+		expect(table.y + table.height / 2).toBe(300);
+		expect(store.getSelection()).toEqual(new Set([table.id]));
+		expect(store.getShapesSorted()[0]?.id).toBe(table.id);
+		expect(seatsAtTable(store, table.id).map((s) => readSeatMeta(s).label)).toEqual([
+			"Player 1",
+			"Player 2",
+		]);
+		commands.undo();
+		expect(listTables(store)).toEqual([]);
+		expect(listSeatShapes(store)).toEqual([]);
+		commands.redo();
+		expect(seatsAtTable(store, table.id)).toHaveLength(2);
+	});
+
+	it("names a new table's players after the ones already on the board", () => {
+		const store = createBoardStore();
+		addGameTable({ store }, { x: 0, y: 0 });
+		const second = addGameTable({ store }, { x: 3000, y: 0 });
+		if (!second) throw new Error("no table");
+		expect(seatsAtTable(store, second.id).map((s) => readSeatMeta(s).label)).toEqual([
+			"Player 3",
+			"Player 4",
+		]);
+	});
+
+	it("adds a player where there is room, undoably, and does nothing off a table", () => {
+		const store = createBoardStore();
+		const commands = createCommandRegistry();
+		const table = addGameTable({ store }, { x: 0, y: 0 });
+		if (!table) throw new Error("no table");
+		const at = roomiestSeatPlacement(store, table.id);
+		const seat = addTablePlayer({ store, commands }, table.id);
+		expect(seat).toMatchObject({ x: at?.x, y: at?.y, parentId: table.id });
+		expect(readSeatMeta(seat ?? {}).label).toBe("Player 3");
+		expect(seatsAtTable(store, table.id)).toHaveLength(3);
+		commands.undo();
+		expect(seatsAtTable(store, table.id)).toHaveLength(2);
+		store.addShape(createZoneShape({ id: "z", x: 0, y: 0 }));
+		expect(addTablePlayer({ store }, "z")).toBeUndefined();
+		expect(addTablePlayer({ store }, "missing")).toBeUndefined();
+		expect(listSeatShapes(store)).toHaveLength(2);
 	});
 });

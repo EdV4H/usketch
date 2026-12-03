@@ -6,16 +6,12 @@ import {
 	PERMISSIONS,
 	type PluginContext,
 	type ShapeData,
+	screenCenterWorld,
 	type ToolContext,
 	type UsketchPlugin,
 	withRotation,
-	zIndexBetween,
 } from "@edv4h/usketch-shared";
-import {
-	createAddShapeCommand,
-	createAddShapesCommand,
-	createBatchUpdateShapesCommand,
-} from "@edv4h/usketch-store";
+import { createAddShapeCommand, createBatchUpdateShapesCommand } from "@edv4h/usketch-store";
 import type { ReactElement } from "react";
 import { arrangeZone, type ZoneArrangeOptions } from "./arrange.js";
 import { setupAttachWatch, type TurnFace, type ZoneAttachEvent } from "./attach-watch.js";
@@ -34,16 +30,15 @@ import {
 } from "./seat.js";
 import { createTabletopApi, tabletopService } from "./service.js";
 import {
+	addGameTable,
+	addTablePlayer,
 	createTableShape,
-	createTableWithSeats,
-	DEFAULT_TABLE_SIZE,
 	isOnTable,
 	isTable,
 	layoutTable,
 	MAX_TABLE_SIDES,
 	MIN_TABLE_SIDES,
 	readTableMeta,
-	roomiestSeatPlacement,
 	setTableCamera,
 	setTableForm,
 	spreadSeatUpdates,
@@ -468,26 +463,7 @@ export function createTabletopPlugin(opts: CreateTabletopPluginOptions = {}): Us
 								label: "Add game table",
 								group: "Tabletop",
 								run: () => {
-									// In the middle of the screen, behind everything (it is what things are put
-									// on), with a player at each end facing the other. One command, so undo /
-									// redo takes the players along.
-									const area = screenViewRect(ctx.store.getViewport(), getScreenSize());
-									const back = ctx.store.getShapesSorted().find((s) => !s.parentId)?.zIndex;
-									const taken = listSeatShapes(ctx.store);
-									const first = nextSeatLabel(taken, "Player");
-									const second = nextSeatLabel([...taken, { meta: { label: first } }], "Player");
-									const shapes = createTableWithSeats(
-										{
-											x: area.x + area.width / 2 - DEFAULT_TABLE_SIZE.width / 2,
-											y: area.y + area.height / 2 - DEFAULT_TABLE_SIZE.height / 2,
-											zIndex: zIndexBetween(null, back ?? null),
-										},
-										[first, second],
-									);
-									const [table] = shapes;
-									if (!table) return;
-									ctx.commands.execute(createAddShapesCommand(ctx.store, shapes));
-									ctx.store.setSelection([table.id]);
+									addGameTable(ctx, screenCenterWorld(ctx.store));
 								},
 							}),
 							ctx.actions.register({
@@ -498,15 +474,7 @@ export function createTabletopPlugin(opts: CreateTabletopPluginOptions = {}): Us
 								isEnabled: () => selectedTable() !== undefined,
 								run: () => {
 									const id = selectedTable();
-									if (!id) return;
-									const at = roomiestSeatPlacement(ctx.store, id);
-									if (!at) return;
-									const seat = createSeatShape({
-										...at,
-										label: nextSeatLabel(listSeatShapes(ctx.store), "Player"),
-										parentId: id,
-									});
-									ctx.commands.execute(createAddShapeCommand(ctx.store, seat));
+									if (id) addTablePlayer(ctx, id);
 								},
 							}),
 							ctx.actions.register({
