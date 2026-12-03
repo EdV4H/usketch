@@ -10,7 +10,6 @@ import {
 	type UsketchPlugin,
 	withRotation,
 } from "@edv4h/usketch-shared";
-import { createAddShapeCommand, createAddShapesCommand } from "@edv4h/usketch-store";
 import type { ReactElement } from "react";
 import { createDiceShape, DICE_TYPE, diceCenter, isDice, readDiceMeta } from "./dice-shape.js";
 import { setupFlick } from "./flick.js";
@@ -22,7 +21,6 @@ import {
 	canRollSelection,
 	type DiceDecider,
 	rollDice,
-	rollDiceWith,
 	rollSelection,
 	secureRandom,
 	throwDice,
@@ -33,7 +31,7 @@ import {
 	type DiceRoller,
 	type DiceRollStore,
 } from "./roll-store.js";
-import { createDiceApi, createTrayWithDice, diceService, spotOnTray } from "./service.js";
+import { addDiceTray, addDie, createDiceApi, type DiceOpsDeps, diceService } from "./service.js";
 import { createDiceSpecs, type DiceSpec } from "./spec.js";
 import {
 	createTrayShape,
@@ -288,6 +286,7 @@ export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlu
 				}
 				return undefined;
 			};
+			const ops: DiceOpsDeps = { store: ctx.store, specs, commands: ctx.commands, random };
 			const offActions = [
 				ctx.actions.register({
 					id: "dice:add-tray",
@@ -296,19 +295,12 @@ export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlu
 					group: "Dice",
 					run: () => {
 						const c = screenCenterWorld(ctx.store);
-						const shapes = createTrayWithDice(
-							{
-								x: c.x - DEFAULT_TRAY_SIZE.width / 2,
-								y: c.y - DEFAULT_TRAY_SIZE.height / 2,
-								kinds: trayKinds,
-								specs,
-							},
-							random,
-						);
-						const [tray] = shapes;
-						if (!tray) return;
-						ctx.commands.execute(createAddShapesCommand(ctx.store, shapes));
-						ctx.store.setSelection([tray.id]);
+						const [tray] = addDiceTray(ops, {
+							x: c.x - DEFAULT_TRAY_SIZE.width / 2,
+							y: c.y - DEFAULT_TRAY_SIZE.height / 2,
+							kinds: trayKinds,
+						});
+						if (tray) ctx.store.setSelection([tray.id]);
 					},
 				}),
 				ctx.actions.register({
@@ -336,15 +328,8 @@ export function createDicePlugin(opts: CreateDicePluginOptions = {}): UsketchPlu
 					isEnabled: () => selectedTray() !== undefined,
 					run: async ({ kind }) => {
 						const tray = selectedTray();
-						const spec = typeof kind === "string" ? specs.get(kind) : undefined;
-						if (!tray || !spec) return;
-						const at = spotOnTray(tray, spec, random);
-						const die = createDiceShape({ cx: at.x, cy: at.y, spec, parentId: tray.id });
-						// Adding is undoable; the drop that follows is a roll (outside undo).
-						ctx.commands.execute(createAddShapeCommand(ctx.store, die));
-						await rollDiceWith(ctx.store, [{ id: die.id, how: { kind: "drop" } }]).catch(
-							reportRollError,
-						);
+						if (!tray || typeof kind !== "string") return;
+						await addDie(ops, kind, { trayId: tray.id }).catch(reportRollError);
 					},
 				}),
 			];

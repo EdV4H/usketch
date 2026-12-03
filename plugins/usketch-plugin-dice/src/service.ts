@@ -1,9 +1,12 @@
 import {
 	type BoardStore,
+	type Command,
+	type CommandRegistry,
 	defineService,
 	type ServiceRegistry,
 	type ShapeData,
 } from "@edv4h/usketch-shared";
+import { createAddShapeCommand, createAddShapesCommand } from "@edv4h/usketch-store";
 import { createDiceShape, diceSize } from "./dice-shape.js";
 import {
 	diceEnvOf,
@@ -57,15 +60,71 @@ export function spotOnTray(
 	};
 }
 
+/** What {@link addDiceTray} and {@link addDie} work on. */
+export interface DiceOpsDeps {
+	store: BoardStore;
+	specs: DiceSpecs;
+	/** Run the add as one undoable command. Omitted: the shapes are added directly (not undoable). */
+	commands?: CommandRegistry;
+	/** In [0, 1). Default: the platform's secure generator. */
+	random?: () => number;
+}
+
+function run(deps: DiceOpsDeps, command: Command): void {
+	if (deps.commands) deps.commands.execute(command);
+	else command.execute();
+}
+
+/**
+ * Add a tray with dice of `kinds` in it ({@link createTrayWithDice}) as one step,
+ * so undo takes them together. Returns `[tray, ...dice]`.
+ */
+export function addDiceTray(
+	deps: DiceOpsDeps,
+	params: CreateTrayShapeParams & { kinds: readonly string[] },
+): ShapeData[] {
+	const shapes = createTrayWithDice({ ...params, specs: deps.specs }, deps.random);
+	run(deps, createAddShapesCommand(deps.store, shapes));
+	return shapes;
+}
+
+/**
+ * Add a die of `kind` and drop it in: into `trayId`'s tray (somewhere on its floor),
+ * or at a point. Adding is undoable when `deps.commands` is given; the drop is a roll
+ * (outside undo). Resolves once it has been dropped; `undefined` (nothing added) for
+ * an unknown kind or a shape that isn't a tray.
+ */
+export async function addDie(
+	deps: DiceOpsDeps,
+	kind: string,
+	at: { trayId: string } | { cx: number; cy: number },
+): Promise<ShapeData | undefined> {
+	const { store } = deps;
+	const spec = deps.specs.get(kind);
+	if (!spec) return undefined;
+	const tray = "trayId" in at ? store.getShape(at.trayId) : undefined;
+	if ("trayId" in at && !isTray(tray)) return undefined;
+	const c = tray
+		? spotOnTray(tray, spec, deps.random)
+		: "cx" in at
+			? { x: at.cx, y: at.cy }
+			: undefined;
+	if (!c) return undefined;
+	const die = createDiceShape({ cx: c.x, cy: c.y, spec, parentId: tray?.id });
+	run(deps, createAddShapeCommand(store, die));
+	await rollDiceWith(store, [{ id: die.id, how: { kind: "drop" } }]);
+	return store.getShape(die.id);
+}
+
 /** The dice plugin's host-facing operations (store-bound). */
 export interface DiceApi {
 	/** Kinds of dice this board knows (the standard ones and the host's). */
 	kinds(): readonly string[];
 	spec(kind: string): DiceSpec | undefined;
-	/** Add a tray with dice in it (not undoable; wrap `createTrayWithDice` in an add command for undo). */
+	/** Add a tray with dice in it (not undoable; call `addDiceTray` with `commands` for undo). */
 	addTray(params: CreateTrayShapeParams & { kinds?: readonly string[] }): ShapeData[];
 	/**
-	 * Add a die and drop it in (not undoable). Into `trayId`'s tray, or at a point.
+	 * Add a die and drop it in (not undoable; `addDie` with `commands` for undo). Into `trayId`'s tray, or at a point.
 	 * Resolves once it has been dropped; `undefined` for an unknown kind or a shape that isn't a tray.
 	 */
 	addDie(
@@ -95,33 +154,12 @@ export function createDiceApi(
 	defaultKinds: readonly string[],
 ): DiceApi {
 	const env = () => diceEnvOf(store);
+	const deps = (): DiceOpsDeps => ({ store, specs, random: env()?.random });
 	return {
 		kinds: () => specs.kinds(),
 		spec: (kind) => specs.get(kind),
-		addTray(params) {
-			const shapes = createTrayWithDice(
-				{ ...params, kinds: params.kinds ?? defaultKinds, specs },
-				env()?.random,
-			);
-			for (const s of shapes) store.addShape(s);
-			return shapes;
-		},
-		async addDie(kind, at) {
-			const spec = specs.get(kind);
-			if (!spec) return undefined;
-			const tray = "trayId" in at ? store.getShape(at.trayId) : undefined;
-			if ("trayId" in at && !isTray(tray)) return undefined;
-			const c = tray
-				? spotOnTray(tray, spec, env()?.random)
-				: "cx" in at
-					? { x: at.cx, y: at.cy }
-					: undefined;
-			if (!c) return undefined;
-			const die = createDiceShape({ cx: c.x, cy: c.y, spec, parentId: tray?.id });
-			store.addShape(die);
-			await rollDiceWith(store, [{ id: die.id, how: { kind: "drop" } }]);
-			return store.getShape(die.id);
-		},
+		addTray: (params) => addDiceTray(deps(), { ...params, kinds: params.kinds ?? defaultKinds }),
+		addDie: (kind, at) => addDie(deps(), kind, at),
 		roll: (ids) => rollDice(store, ids),
 		rollTray: (id) => rollTray(store, id),
 		throw: (ids, velocity) => throwDice(store, ids, velocity),

@@ -89,9 +89,12 @@ export {
 	readRoll,
 } from "./roll-store.js";
 export {
+	addDiceTray,
+	addDie,
 	createDiceApi,
 	createTrayWithDice,
 	type DiceApi,
+	type DiceOpsDeps,
 	diceService,
 	getDiceApi,
 	spotOnTray,
