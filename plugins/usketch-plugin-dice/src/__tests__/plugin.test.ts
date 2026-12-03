@@ -15,8 +15,8 @@ import { orientationShowing, readFace } from "../hull.js";
 import { createDicePlugin, DICE_SETTLED_EVENT, type DiceSettledEvent } from "../plugin.js";
 import { isDiceRolling, rollTray, trayDice } from "../roll.js";
 import { createMemoryRollStore } from "../roll-store.js";
-import { getDiceApi } from "../service.js";
-import { STANDARD_DICE } from "../spec.js";
+import { addDiceTray, addDie, getDiceApi } from "../service.js";
+import { createDiceSpecs, STANDARD_DICE } from "../spec.js";
 import { isOnTrayFloor, TRAY_TYPE } from "../tray-shape.js";
 
 function seeded(seed: number) {
@@ -348,5 +348,36 @@ describe("createDicePlugin", () => {
 			ctx.shapes.get(TRAY_TYPE)?.renderForExport?.(store.getShape(tray.id) as ShapeData),
 		);
 		expect(out.text.join("")).toBe("tray -");
+	});
+});
+
+describe("addDiceTray / addDie", () => {
+	it("add a tray with dice and a die in it as undoable steps when given commands", async () => {
+		const { store, ctx } = harness();
+		const deps = { store, specs: createDiceSpecs(), commands: ctx.commands, random: seeded(1) };
+		const [tray, ...inside] = addDiceTray(deps, { x: 0, y: 0, kinds: ["d6", "d20"] });
+		if (!tray) throw new Error("no tray");
+		expect(inside.map((d) => readDiceMeta(d).kind)).toEqual(["d6", "d20"]);
+		expect(store.getShapes().size).toBe(3);
+		const die = await addDie(deps, "d8", { trayId: tray.id });
+		expect(die?.parentId).toBe(tray.id);
+		expect(store.getShapes().size).toBe(4);
+		ctx.commands.undo();
+		expect(store.getShapes().size).toBe(3);
+		ctx.commands.undo();
+		expect(store.getShapes().size).toBe(0);
+	});
+
+	it("add directly without commands, and add nothing for an unknown kind or a non-tray", async () => {
+		const { store, ctx } = harness();
+		const deps = { store, specs: createDiceSpecs() };
+		const [tray] = addDiceTray(deps, { x: 0, y: 0, kinds: ["d6"] });
+		if (!tray) throw new Error("no tray");
+		expect(store.getShapes().size).toBe(2);
+		expect(ctx.commands.canUndo()).toBe(false);
+		expect(await addDie(deps, "d7", { trayId: tray.id })).toBeUndefined();
+		const [die] = dice(store);
+		expect(await addDie(deps, "d6", { trayId: die?.id ?? "" })).toBeUndefined();
+		expect(store.getShapes().size).toBe(2);
 	});
 });
