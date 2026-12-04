@@ -64,11 +64,12 @@ export function renderFrame(shape: ShapeData, skins?: FrameSkinRegistry) {
  * skin registry, so a skin registered after the frame was drawn shows up.
  */
 function FrameBody({ data, skins }: { data: FrameShapeData; skins?: FrameSkinRegistry }) {
-	const subscribe = useCallback(
-		(listener: () => void) => skins?.subscribe(listener) ?? (() => {}),
-		[skins],
-	);
 	const skinId = data.frameSkin?.id;
+	// Only a frame that names a skin listens to the registry.
+	const subscribe = useCallback(
+		(listener: () => void) => (skinId !== undefined && skins?.subscribe(listener)) || (() => {}),
+		[skins, skinId],
+	);
 	const skin = useSyncExternalStore(subscribe, () =>
 		skinId === undefined ? undefined : skins?.get(skinId),
 	);

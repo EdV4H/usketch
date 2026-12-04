@@ -18,6 +18,13 @@ function boxStyle(box: FrameSkinBox): CSSProperties {
 	};
 }
 
+/**
+ * World units each edge reaches under its corners, and each tile over the next one.
+ * Pieces meeting at fractional pixels otherwise leave hairline seams (the anti-aliased
+ * edges of two boxes don't add up to a full pixel), most visible on a turned frame.
+ */
+const SEAM_BLEED = 1;
+
 const FILL: CSSProperties = {
 	display: "block",
 	width: "100%",
@@ -61,37 +68,50 @@ export function FrameSkinView({ skin, shape }: { skin: FrameSkin; shape: FrameSh
 				opacity: shape.style.opacity,
 			}}
 		>
-			{layout.edges.map((edge) => (
-				<div key={edge.position} style={{ ...boxStyle(edge.box), overflow: "hidden" }}>
-					{edge.tiles.map((tile, i) => {
-						const tileWidth = edge.along === "x" ? tile.length : edge.box.width;
-						const tileHeight = edge.along === "x" ? edge.box.height : tile.length;
-						return (
-							<div
-								// biome-ignore lint/suspicious/noArrayIndexKey: tiles are positional
-								key={i}
-								style={{
-									position: "absolute",
-									left: edge.along === "x" ? tile.offset : 0,
-									top: edge.along === "x" ? 0 : tile.offset,
-									width: tileWidth,
-									height: tileHeight,
-								}}
-							>
-								<Piece
-									piece={edge.piece}
-									width={tileWidth}
-									height={tileHeight}
-									position={edge.position}
-									index={i}
-									count={edge.tiles.length}
-									shape={shape}
-								/>
-							</div>
-						);
-					})}
-				</div>
-			))}
+			{layout.edges.map((edge) => {
+				const bleed = Math.min(SEAM_BLEED, layout.thickness / 8);
+				// The edge box, longer by `bleed` at both ends (under the corners).
+				const box =
+					edge.along === "x"
+						? { ...edge.box, width: edge.box.width + 2 * bleed }
+						: { ...edge.box, height: edge.box.height + 2 * bleed };
+				return (
+					<div key={edge.position} style={{ ...boxStyle(box), overflow: "hidden" }}>
+						{edge.tiles.map((tile, i) => {
+							// Each tile reaches `bleed` over the next one (the last one: to the end of
+							// the longer box); the first also reaches back to its start.
+							const start = i === 0 ? Math.min(0, bleed + tile.offset) : bleed + tile.offset;
+							const end = 2 * bleed + tile.offset + tile.length;
+							const length = end - start;
+							const tileWidth = edge.along === "x" ? length : edge.box.width;
+							const tileHeight = edge.along === "x" ? edge.box.height : length;
+							return (
+								<div
+									// biome-ignore lint/suspicious/noArrayIndexKey: tiles are positional
+									key={i}
+									style={{
+										position: "absolute",
+										left: edge.along === "x" ? start : 0,
+										top: edge.along === "x" ? 0 : start,
+										width: tileWidth,
+										height: tileHeight,
+									}}
+								>
+									<Piece
+										piece={edge.piece}
+										width={tileWidth}
+										height={tileHeight}
+										position={edge.position}
+										index={i}
+										count={edge.tiles.length}
+										shape={shape}
+									/>
+								</div>
+							);
+						})}
+					</div>
+				);
+			})}
 			{layout.corners.map((corner) => (
 				<div key={corner.position} style={boxStyle(corner.box)}>
 					<Piece
