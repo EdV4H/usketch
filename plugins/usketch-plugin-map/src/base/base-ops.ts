@@ -181,9 +181,30 @@ export function resolveBaseMap(store: BoardStore, tile: number): { id: string; c
 	return { id: bm.id, created: true };
 }
 
+/** Last `getBaseMap` answer per store, valid while `getShapes()` returns the same map. */
+const baseMapCache = new WeakMap<
+	BoardStore,
+	{ shapes: ReturnType<BoardStore["getShapes"]>; base: BaseMapShapeData | undefined }
+>();
+
+/**
+ * The board's base-map, or undefined. Memoised on the `getShapes()` map, so the
+ * per-frame callers (icon layer, HUD base list, territory, enter banner) scan the
+ * shapes once per board change instead of on every pan / hover / selection change.
+ */
 export function getBaseMap(store: BoardStore): BaseMapShapeData | undefined {
-	for (const [, s] of store.getShapes()) if (isBaseMap(s)) return s;
-	return undefined;
+	const shapes = store.getShapes();
+	const hit = baseMapCache.get(store);
+	if (hit && hit.shapes === shapes) return hit.base;
+	let base: BaseMapShapeData | undefined;
+	for (const [, s] of shapes) {
+		if (isBaseMap(s)) {
+			base = s;
+			break;
+		}
+	}
+	baseMapCache.set(store, { shapes, base });
+	return base;
 }
 
 /** Create a new base (name + colour, default radius); returns its id. Undoable. */
