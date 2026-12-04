@@ -1,20 +1,28 @@
 import type { BoundingBox, Point, ShapeData } from "@edv4h/usketch-shared";
+import { useCallback, useSyncExternalStore } from "react";
 import { TITLE_HEIGHT } from "../constants.js";
 import { setEditingFrameTitle } from "../frame-title-editor.js";
+import type { FrameSkinRegistry } from "../skin/frame-skin-registry.js";
+import { FrameSkinView } from "../skin/frame-skin-view.js";
 import type { FrameShapeData } from "../types.js";
 
 export { TITLE_HEIGHT };
 
-export function renderFrame(shape: ShapeData) {
+/**
+ * Draws a frame. With `skins`, a frame whose `frameSkin` names a registered skin draws
+ * that skin on its edges and corners instead of its plain border.
+ */
+export function renderFrame(shape: ShapeData, skins?: FrameSkinRegistry) {
 	const data = shape as FrameShapeData;
 	const title = data.frameTitle ?? "Frame";
-	const bgColor = data.style.fill === "transparent" ? "#f8f8f8" : data.style.fill;
 
 	// Position/size is handled by ShapeWrapper (position: absolute; left/top/width/height).
 	// Render content at (0,0) within the wrapper — no position styling needed.
 	return (
 		<>
-			{/* Title bar — positioned above the frame via negative margin.
+			{/* Title bar — placed just above the frame, out of flow. (A negative
+			    top margin would collapse through the wrapper when the GPU 3D view
+			    copies it with `position: relative`, shifting the whole picture up.)
 			    Interactive so a double-click starts inline rename (single clicks
 			    still bubble to the canvas for selection/drag). */}
 			{/* biome-ignore lint/a11y/noStaticElementInteractions: canvas title, double-click to rename */}
@@ -25,7 +33,9 @@ export function renderFrame(shape: ShapeData) {
 					setEditingFrameTitle(data.id);
 				}}
 				style={{
-					marginTop: -TITLE_HEIGHT,
+					position: "absolute",
+					left: 0,
+					top: -TITLE_HEIGHT,
 					height: TITLE_HEIGHT,
 					display: "flex",
 					alignItems: "center",
@@ -44,19 +54,40 @@ export function renderFrame(shape: ShapeData) {
 			>
 				{title}
 			</div>
-			{/* Frame body */}
+			<FrameBody data={data} skins={skins} />
+		</>
+	);
+}
+
+/**
+ * The frame's body: its fill, and either its plain border or its skin. Subscribes to the
+ * skin registry, so a skin registered after the frame was drawn shows up.
+ */
+function FrameBody({ data, skins }: { data: FrameShapeData; skins?: FrameSkinRegistry }) {
+	const subscribe = useCallback(
+		(listener: () => void) => skins?.subscribe(listener) ?? (() => {}),
+		[skins],
+	);
+	const skinId = data.frameSkin?.id;
+	const skin = useSyncExternalStore(subscribe, () =>
+		skinId === undefined ? undefined : skins?.get(skinId),
+	);
+	const bgColor = data.style.fill === "transparent" ? "#f8f8f8" : data.style.fill;
+	return (
+		<>
 			<div
 				style={{
 					width: "100%",
 					height: "100%",
 					backgroundColor: bgColor,
 					opacity: data.style.opacity,
-					border: `${data.style.strokeWidth}px solid ${data.style.stroke}`,
-					borderRadius: 4,
+					border: skin ? undefined : `${data.style.strokeWidth}px solid ${data.style.stroke}`,
+					borderRadius: skin ? undefined : 4,
 					boxSizing: "border-box",
 					pointerEvents: "none",
 				}}
 			/>
+			{skin && <FrameSkinView skin={skin} shape={data} />}
 		</>
 	);
 }

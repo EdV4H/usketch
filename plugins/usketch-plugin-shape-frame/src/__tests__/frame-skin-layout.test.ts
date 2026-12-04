@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import { layoutEdgeTiles, layoutFrameSkin, MAX_TILES_PER_EDGE } from "../skin/frame-skin-layout.js";
+import type { FrameSkin } from "../skin/frame-skin-types.js";
+
+const corner = { src: "corner.svg" };
+const edge = { src: "edge.svg" };
+const skin: FrameSkin = { id: "s", label: "S", thickness: 10, corner, edge };
+
+describe("layoutEdgeTiles", () => {
+	it("stretch: one tile over the whole edge", () => {
+		expect(layoutEdgeTiles(95, 10, "stretch")).toEqual([{ offset: 0, length: 95 }]);
+	});
+
+	it("round: whole tiles, resized so none is cut", () => {
+		const tiles = layoutEdgeTiles(95, 10, "round");
+		expect(tiles).toHaveLength(10);
+		expect(tiles[0]).toEqual({ offset: 0, length: 9.5 });
+		const last = tiles[tiles.length - 1];
+		expect(last.offset + last.length).toBeCloseTo(95);
+	});
+
+	it("round: at least one tile on an edge shorter than a tile", () => {
+		expect(layoutEdgeTiles(3, 10, "round")).toEqual([{ offset: 0, length: 3 }]);
+	});
+
+	it("repeat: tiles keep their length, centred, cut equally at both ends", () => {
+		const tiles = layoutEdgeTiles(95, 10, "repeat");
+		expect(tiles).toHaveLength(10);
+		for (const tile of tiles) expect(tile.length).toBe(10);
+		expect(tiles[0].offset).toBeCloseTo(-2.5);
+		const last = tiles[tiles.length - 1];
+		expect(last.offset + last.length).toBeCloseTo(97.5);
+	});
+
+	it("caps the tile count on a long edge", () => {
+		expect(layoutEdgeTiles(100_000, 1, "round")).toHaveLength(MAX_TILES_PER_EDGE);
+		expect(layoutEdgeTiles(100_000, 1, "repeat")).toHaveLength(MAX_TILES_PER_EDGE);
+	});
+
+	it("no tiles on an empty edge", () => {
+		expect(layoutEdgeTiles(0, 10, "round")).toEqual([]);
+	});
+});
+
+describe("layoutFrameSkin", () => {
+	it("turns the top-left corner and the top edge into place", () => {
+		const layout = layoutFrameSkin(skin, 200, 100);
+		expect(layout.thickness).toBe(10);
+		expect(layout.corners.map((c) => [c.position, c.box.rotation, c.box.cx, c.box.cy])).toEqual([
+			["tl", 0, 5, 5],
+			["tr", 90, 195, 5],
+			["br", 180, 195, 95],
+			["bl", 270, 5, 95],
+		]);
+		expect(
+			layout.edges.map((e) => [e.position, e.box.rotation, e.box.width, e.box.height, e.along]),
+		).toEqual([
+			["top", 0, 180, 10, "x"],
+			["right", 90, 80, 10, "x"],
+			["bottom", 180, 180, 10, "x"],
+			["left", 270, 80, 10, "x"],
+		]);
+		// The right edge's box, turned 90° about its centre, covers x 190…200, y 10…90.
+		const right = layout.edges[1].box;
+		expect([right.cx, right.cy]).toEqual([195, 50]);
+		for (const c of layout.corners) expect(c.piece).toBe(corner);
+		for (const e of layout.edges) expect(e.piece).toBe(edge);
+	});
+
+	it("draws overrides as they appear (not turned)", () => {
+		const br = { src: "br.svg" };
+		const left = { src: "left.svg" };
+		const layout = layoutFrameSkin({ ...skin, corners: { br }, edges: { left } }, 200, 100);
+		const brPlaced = layout.corners.find((c) => c.position === "br");
+		expect(brPlaced?.piece).toBe(br);
+		expect(brPlaced?.box.rotation).toBe(0);
+		const leftPlaced = layout.edges.find((e) => e.position === "left");
+		expect(leftPlaced?.piece).toBe(left);
+		expect(leftPlaced?.box).toEqual({ cx: 5, cy: 50, width: 10, height: 80, rotation: 0 });
+		expect(leftPlaced?.along).toBe("y");
+	});
+
+	it("scales thickness and tile length", () => {
+		const layout = layoutFrameSkin({ ...skin, tileLength: 20, edgeFit: "repeat" }, 400, 200, 2);
+		expect(layout.thickness).toBe(20);
+		expect(layout.edges[0].tiles[0].length).toBe(40);
+	});
+
+	it("keeps the edges at most half the short side", () => {
+		const layout = layoutFrameSkin({ ...skin, thickness: 80 }, 200, 100);
+		expect(layout.thickness).toBe(50);
+		// The vertical sides have no length left.
+		expect(layout.edges.map((e) => e.position)).toEqual(["top", "bottom"]);
+	});
+
+	it("defaults to round tiles of the thickness", () => {
+		const tiles = layoutFrameSkin(skin, 125, 100).edges[0].tiles;
+		// 105 / 10 → 11 tiles (rounded), each 105 / 11.
+		expect(tiles).toHaveLength(11);
+		expect(tiles[0].length).toBeCloseTo(105 / 11);
+	});
+
+	it("draws nothing on an empty frame", () => {
+		expect(layoutFrameSkin(skin, 0, 0)).toEqual({ thickness: 0, corners: [], edges: [] });
+	});
+});

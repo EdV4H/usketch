@@ -124,6 +124,7 @@ import { createMarkdownAdaptersPlugin } from "../plugins/markdown-adapters.js";
 import { createPresencePanelPlugin } from "../plugins/presence-panel.js";
 import { createSyncStatusPanelPlugin } from "../plugins/sync-status-panel.js";
 import { createViewportLodControlPlugin } from "../plugins/viewport-lod-control.js";
+import { DEMO_FRAME_SKINS } from "./demo-frame-skins.js";
 import { type HostWiring, localUserId, localUserName } from "./host-wiring.js";
 import { stockTerritoryStyle } from "./map-territory-style.js";
 import { createPageAccessPlugin } from "./page-access-plugin.js";
@@ -253,7 +254,11 @@ export const PLUGIN_CATALOG: readonly CatalogEntry[] = [
 				},
 			}),
 	},
-	{ id: "shape-frame", label: "フレーム", create: () => createFramePlugin() },
+	{
+		id: "shape-frame",
+		label: "フレーム",
+		create: () => createFramePlugin({ skins: DEMO_FRAME_SKINS }),
+	},
 	{
 		id: "shape-connector",
 		label: "コネクタ",
