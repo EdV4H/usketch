@@ -15,6 +15,10 @@ import {
 	renderFrame,
 	resizeFrame,
 } from "./shapes/frame.js";
+import { createFrameSkinRegistry } from "./skin/frame-skin-registry.js";
+import { createFrameSkinApi, frameSkinService } from "./skin/frame-skin-service.js";
+import type { FrameSkin } from "./skin/frame-skin-types.js";
+import { registerFrameSkinHud } from "./skin/register-frame-skin-hud.js";
 import type { FrameShapeData } from "./types.js";
 
 /**
@@ -85,20 +89,29 @@ export interface FramePluginOptions {
 	 * creates nothing (only a drag creates a frame).
 	 */
 	clickToPlace?: boolean;
+	/**
+	 * Skins (edge and corner decorations) frames can use from the start. More can be
+	 * added later through the frame skin service (`getFrameSkinApi(services).registerSkin`).
+	 */
+	skins?: readonly FrameSkin[];
 }
 
 export function createFramePlugin(options: FramePluginOptions = {}): UsketchPlugin {
-	const { clickToPlace = false } = options;
+	const { clickToPlace = false, skins: initialSkins = [] } = options;
 	return {
 		id: "usketch-plugin-shape-frame",
 		name: "フレーム",
 
 		setup(ctx: PluginContext) {
+			// Skins this board's frames can use (edge / corner decorations).
+			const skins = createFrameSkinRegistry();
+			for (const skin of initialSkins) skins.register(skin);
+
 			// Register the "frame" shape type
 			ctx.shapes.register("frame", {
 				// Fills its box: may also be a block in 3D (stand / box / float).
 				view3d: { modes: SHAPE_VIEW_3D_MODES },
-				render: renderFrame,
+				render: (shape) => renderFrame(shape, skins),
 				getBounds: getBoundsFrame,
 				hitTest: withRotation(hitTestFrame),
 				resize: resizeFrame,
@@ -221,7 +234,15 @@ export function createFramePlugin(options: FramePluginOptions = {}): UsketchPlug
 				render: (renderCtx) => <FrameTitleEditor ctx={ctx} viewport={renderCtx.viewport} />,
 			});
 
+			const unprovideSkinService = frameSkinService.provide(
+				ctx.services,
+				createFrameSkinApi(ctx.store, ctx.commands, skins),
+			);
+			const unregisterSkinHud = registerFrameSkinHud(ctx, skins);
+
 			return () => {
+				unregisterSkinHud();
+				unprovideSkinService();
 				setEditingFrameTitle(null);
 			};
 		},

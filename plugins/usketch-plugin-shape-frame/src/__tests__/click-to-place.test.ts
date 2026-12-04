@@ -2,6 +2,7 @@ import {
 	createActionRegistry,
 	createCommandRegistry,
 	createEventBus,
+	createServiceRegistry,
 	createShapeRegistry,
 	createToolRegistry,
 } from "@edv4h/usketch-core";
@@ -20,6 +21,8 @@ function harness(opts?: FramePluginOptions) {
 		commands: createCommandRegistry(),
 		events: createEventBus(),
 		layers: { register: () => () => {} },
+		services: createServiceRegistry(),
+		hud: { registerSettings: () => () => {} },
 	} as unknown as PluginContext;
 	createFramePlugin(opts).setup(ctx);
 	const tool = ctx.tools.get("frame-draw");
