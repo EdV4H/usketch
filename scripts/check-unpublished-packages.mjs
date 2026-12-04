@@ -64,9 +64,9 @@ const lines = [
 	...missing.map((n) => `- \`${n}\``),
 	"",
 	"Trusted Publishing can only publish a package that already exists on npm.",
-	"Publish each one once by hand, then run",
-	`\`scripts/setup-npm-trusted-publishers.sh ${missing.join(" ")}\`,`,
-	"and re-run this check (docs/npm-trusted-publishing.md).",
+	"On your machine, run",
+	`\`scripts/first-publish.sh ${missing.join(" ")}\``,
+	"(first publish + trusted publisher), then re-run this check.",
 ];
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);
 console.error(lines.join("\n"));

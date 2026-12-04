@@ -50,7 +50,9 @@ the next 5 minutes"** so the rest of the bulk run proceeds without prompting.
   `--registry https://registry.npmjs.org/`.
 - **Unpublished package → 403.** Trust attaches to an existing package. A brand-new
   package can't be trust-configured until it exists on npmjs.org — do a one-time
-  first publish, then configure trust:
+  first publish, then configure trust.
+  **`scripts/first-publish.sh @edv4h/<pkg> [...]`** does all of it (build, pack,
+  publish, `npm trust`); only npm's browser / 2FA prompt is left to you. By hand:
   ```bash
   git fetch origin changeset-release/main && git checkout changeset-release/main
   pnpm --filter @edv4h/<pkg> build && (cd <pkg-dir> && pnpm pack)
