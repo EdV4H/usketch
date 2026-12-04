@@ -1,11 +1,12 @@
 import type { BoardStore, Command, CommandRegistry, ShapeData } from "@edv4h/usketch-shared";
 import { describe, expect, it } from "vitest";
-import type { BaseInfo } from "../base/base-map-shape.js";
+import { type BaseInfo, makeBaseMap } from "../base/base-map-shape.js";
 import {
 	baseIdAtWorld,
 	baseRegionAnchors,
 	baseRegions,
 	deleteBase,
+	getBaseMap,
 	setBaseIcon,
 	setBaseRadius,
 	setBeacon,
@@ -201,5 +202,37 @@ describe("setBaseIcon", () => {
 		const h = harness({ b1: { name: "B1", color: "#f00", radius: 5, icon: "port" } });
 		setBaseIcon(deps(h), "b1", "port");
 		expect(h.getLast()).toBeNull();
+	});
+});
+
+describe("getBaseMap", () => {
+	/** A shapes map that counts how often it is iterated (= scanned). */
+	class CountingMap extends Map<string, ShapeData> {
+		scans = 0;
+		override [Symbol.iterator]() {
+			this.scans++;
+			return super[Symbol.iterator]();
+		}
+	}
+	const rect = (id: string) =>
+		({ id, type: "rectangle", x: 0, y: 0, width: 1, height: 1 }) as ShapeData;
+
+	it("scans once per shapes map and again when the board changes", () => {
+		let shapes = new CountingMap([["r1", rect("r1")]]);
+		const store = { getShapes: () => shapes } as unknown as BoardStore;
+		// Pan / hover / selection keep the same map → one scan, then the cached answer.
+		expect(getBaseMap(store)).toBeUndefined();
+		expect(getBaseMap(store)).toBeUndefined();
+		expect(shapes.scans).toBe(1);
+
+		// The store copies the map on every shape change, so a new map is scanned again.
+		const bm = makeBaseMap(40);
+		shapes = new CountingMap([...shapes, [bm.id, bm]]);
+		expect(getBaseMap(store)).toBe(bm);
+		const next = { ...bm, bases: { b1: { name: "B1", color: "#f00", radius: 5 } } };
+		shapes = new CountingMap([...shapes, [bm.id, next]]);
+		expect(getBaseMap(store)).toBe(next);
+		expect(getBaseMap(store)).toBe(next);
+		expect(shapes.scans).toBe(1);
 	});
 });

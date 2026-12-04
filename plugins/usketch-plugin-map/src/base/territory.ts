@@ -17,7 +17,8 @@ import {
 	type TerrainSampler,
 } from "../base-terrain.js";
 import { isTileMap, seededTilemap, type TileMapShapeData } from "../tilemap-shape.js";
-import { type BaseInfo, type BaseMapShapeData, isBaseMap } from "./base-map-shape.js";
+import type { BaseInfo } from "./base-map-shape.js";
+import { getBaseMap } from "./base-ops.js";
 
 /** cellKey("c,r") → baseId. Same shape as the old OwnerMap so renderers reuse it. */
 export type Territory = Record<string, string>;
@@ -34,11 +35,6 @@ const EMPTY_HAND_PAINT: Record<string, true> = {};
 const cache = new WeakMap<Cells, Map<string, Territory>>();
 /** Results kept per `cells` object (see computeTerritory). */
 const MAX_SIGS_PER_CELLS = 8;
-
-function findBaseMap(store: BoardStore): BaseMapShapeData | undefined {
-	for (const [, s] of store.getShapes()) if (isBaseMap(s)) return s;
-	return undefined;
-}
 
 function findTilemap(store: BoardStore): TileMapShapeData | undefined {
 	for (const [, s] of store.getShapes()) if (isTileMap(s)) return s;
@@ -149,7 +145,7 @@ export function computeTerritory(
 	tile: number,
 	exclude: ReadonlySet<string>,
 ): Territory {
-	const base = findBaseMap(store);
+	const base = getBaseMap(store);
 	if (!base || Object.keys(base.bases).length === 0) return {};
 	// Source paint AND seed from the SAME tilemap so the effective-terrain sampler
 	// stays self-consistent (and matches the renderer). Prefer the deterministic

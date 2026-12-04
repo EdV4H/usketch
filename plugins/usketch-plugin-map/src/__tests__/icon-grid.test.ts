@@ -17,18 +17,25 @@ import { toolStateStore } from "../tool-state.js";
 const TILE = 40;
 
 function makeCtx(initial: ShapeData[] = []) {
-	const shapes = new Map<string, ShapeData>(initial.map((s) => [s.id, s]));
+	// Copy-on-write like the real board store: every change gives a new map, which
+	// memoised lookups (getBaseMap) key on.
+	let shapes = new Map<string, ShapeData>(initial.map((s) => [s.id, s]));
 	let last: Command | null = null;
 	const store = {
 		getShapes: () => shapes,
 		getShapesSorted: () => [...shapes.values()],
 		getShape: (id: string) => shapes.get(id),
-		addShape: (s: ShapeData) => shapes.set(s.id, s),
+		addShape: (s: ShapeData) => {
+			shapes = new Map(shapes).set(s.id, s);
+		},
 		updateShape: (id: string, patch: Partial<ShapeData>) => {
 			const s = shapes.get(id);
-			if (s) shapes.set(id, { ...s, ...patch });
+			if (s) shapes = new Map(shapes).set(id, { ...s, ...patch });
 		},
-		deleteShape: (id: string) => shapes.delete(id),
+		deleteShape: (id: string) => {
+			shapes = new Map(shapes);
+			shapes.delete(id);
+		},
 		setSelection: () => {},
 		getViewport: () => ({ x: 0, y: 0, zoom: 1 }),
 	} as unknown as BoardStore;
@@ -44,37 +51,37 @@ function makeCtx(initial: ShapeData[] = []) {
 		shapes: { get: () => undefined },
 		events: { emit: () => {} },
 	} as unknown as ToolContext;
-	return { shapes, ctx, getLast: () => last };
+	return { ctx, getLast: () => last };
 }
 
 const at = (x: number, y: number): CanvasPointerEvent =>
 	({ worldPoint: { x, y } }) as unknown as CanvasPointerEvent;
 
-const theTilemap = (shapes: Map<string, ShapeData>): TileMapShapeData | undefined =>
-	[...shapes.values()].find(isTileMap) as TileMapShapeData | undefined;
+const theTilemap = (store: BoardStore): TileMapShapeData | undefined =>
+	[...store.getShapes().values()].find(isTileMap) as TileMapShapeData | undefined;
 
 const tilemapWith = (icons: Record<string, string>, cells: Record<string, string> = {}) =>
 	({ ...makeTileMap(TILE), id: "tm", cells, icons }) as unknown as ShapeData;
 
 describe("map tool — icon grid (eraser)", () => {
 	it("erases the icon first (priority), leaving terrain", () => {
-		const { shapes, ctx } = makeCtx([tilemapWith({ "0,0": "town" }, { "0,0": "grass" })]);
+		const { ctx } = makeCtx([tilemapWith({ "0,0": "town" }, { "0,0": "grass" })]);
 		toolStateStore.set({ mode: "eraser" });
 		const tool = createMapToolDefinition(TILE);
 		tool.onPointerDown?.(ctx, at(20, 20));
 		tool.onPointerUp?.(ctx, at(20, 20));
-		const tm = theTilemap(shapes);
+		const tm = theTilemap(ctx.store);
 		expect(tm?.icons?.["0,0"]).toBeUndefined(); // icon gone
 		expect(tm?.cells?.["0,0"]).toBe("grass"); // terrain kept
 	});
 
 	it("erases the terrain cell when there's no icon on it", () => {
-		const { shapes, ctx } = makeCtx([tilemapWith({}, { "0,0": "grass" })]);
+		const { ctx } = makeCtx([tilemapWith({}, { "0,0": "grass" })]);
 		toolStateStore.set({ mode: "eraser" });
 		const tool = createMapToolDefinition(TILE);
 		tool.onPointerDown?.(ctx, at(20, 20));
 		tool.onPointerUp?.(ctx, at(20, 20));
-		expect(theTilemap(shapes)?.cells?.["0,0"]).toBeUndefined();
+		expect(theTilemap(ctx.store)?.cells?.["0,0"]).toBeUndefined();
 	});
 });
 
