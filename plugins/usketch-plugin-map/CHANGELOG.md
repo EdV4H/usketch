@@ -1,5 +1,11 @@
 # @edv4h/usketch-plugin-map
 
+## 0.17.12
+
+### Patch Changes
+
+- fd67baa: perf(map): 拠点マップ（base-map）の検索を図形の Map ごとに 1 回にする。パン・ホバー・選択のたびに拠点アイコン層と HUD が全図形を走査しなくなる
+
 ## 0.17.11
 
 ### Patch Changes

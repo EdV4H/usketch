@@ -1,5 +1,11 @@
 # @edv4h/usketch-plugin-dice
 
+## 0.3.0
+
+### Minor Changes
+
+- 89a01e6: 「Add dice tray」「Add a die」の操作ロジックを HUD の run から純関数 `addDiceTray` / `addDie`（`{ store, specs, commands?, random? }` を受け取る）に出して export。HUD のアクションとサービス（`DiceApi.addTray` / `addDie`）は同じ関数を呼ぶ。挙動は変わらない。
+
 ## 0.2.1
 
 ### Patch Changes
