@@ -3207,7 +3207,7 @@ importers:
         version: 19.3.1
       xstate:
         specifier: ^5.18.0
-        version: 5.33.4
+        version: 5.33.5
       zod:
         specifier: ^4.0.0
         version: 4.6.7
@@ -8882,8 +8882,8 @@ packages:
   xmlchars@2.2.0:
     resolution: {integrity: sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==}
 
-  xstate@5.33.4:
-    resolution: {integrity: sha512-eGNMu3BNqU0Z85P+ouYG5OCZqIABU+QsW6vUieFt9p9gOGs3C+BL10Exg7XdRPSXPQKlP6XoYpYf93r9VmW8mQ==}
+  xstate@5.33.5:
+    resolution: {integrity: sha512-i6lL5nZqAUo98TfvOsRETUJS9tlXfcmDuNuyZyNCIR8jIdVorqoMcce5pGyWwA6g2aagtWobCrMsNbd93xgjhg==}
 
   xxhash-wasm@1.1.0:
     resolution: {integrity: sha512-147y/6YNh+tlp6nd/2pWq38i9h6mz/EuQ6njIrmW8D1BS5nCqs0P6DG+m6zTGnNz5I+uhZ0SHxBs9BsPrwcKDA==}
@@ -9652,7 +9652,7 @@ snapshots:
 
   '@edv4h/croupier-core@0.1.0':
     dependencies:
-      xstate: 5.33.4
+      xstate: 5.33.5
 
   '@edv4h/croupier-plugin-values-card@0.1.0':
     dependencies:
@@ -14597,7 +14597,7 @@ snapshots:
 
   xmlchars@2.2.0: {}
 
-  xstate@5.33.4: {}
+  xstate@5.33.5: {}
 
   xxhash-wasm@1.1.0: {}
 
