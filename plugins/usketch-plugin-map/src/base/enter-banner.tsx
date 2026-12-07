@@ -47,25 +47,34 @@ export function EnterBanner({
 		}
 	}, [inBaseMode]);
 
+	// Track "where I stand" only while in base mode: outside it nothing is shown,
+	// so skip the per-store-change territory lookup (every pan frame) entirely.
 	useEffect(() => {
+		if (!inBaseMode) return;
+		/** The base under the viewport centre (the local user "stands on" it). */
+		const locate = (): { id: string | null; info: BaseInfo | null } => {
+			const base = getBaseMap(store);
+			if (!base) return { id: null, info: null };
+			const center = screenCenterWorld(store);
+			const territory = computeTerritory(
+				store,
+				tile,
+				new Set(baseStateStore.get().excludeTerrains),
+			);
+			const id = baseIdAtWorld(territory, center.x, center.y, tile);
+			return { id, info: id ? (base.bases[id] ?? null) : null };
+		};
+		// Entering base mode shows where you stand without an entry banner: a banner
+		// is only for crossing into a base while in the mode.
+		const initial = locate();
+		prevRef.current = initial.id;
+		setCurrent(initial.info);
 		const update = () => {
 			cancelAnimationFrame(rafRef.current);
 			rafRef.current = requestAnimationFrame(() => {
-				const base = getBaseMap(store);
-				let id: string | null = null;
-				if (base) {
-					// The local user "stands on" the world point at the screen centre.
-					const center = screenCenterWorld(store);
-					const territory = computeTerritory(
-						store,
-						tile,
-						new Set(baseStateStore.get().excludeTerrains),
-					);
-					id = baseIdAtWorld(territory, center.x, center.y, tile);
-				}
+				const { id, info } = locate();
 				if (id === prevRef.current) return;
 				prevRef.current = id;
-				const info = id && base ? (base.bases[id] ?? null) : null;
 				setCurrent(info);
 				if (info) {
 					setBanner(info);
@@ -75,14 +84,13 @@ export function EnterBanner({
 				}
 			});
 		};
-		update();
 		const u = store.subscribe(update);
 		return () => {
 			u();
 			cancelAnimationFrame(rafRef.current);
 			clearTimeout(timerRef.current);
 		};
-	}, [store, tile]);
+	}, [store, tile, inBaseMode]);
 
 	if (!inBaseMode || (!current && !banner)) return null;
 	const content = render({ current, entered: banner, enteredKey: bannerKey });
