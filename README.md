@@ -34,9 +34,9 @@ pnpm dev
 ## 主な機能
 
 ### 描画・編集
-- **Shape plugins**: rect, ellipse, text, sticky, freedraw, image, frame, connector, group, portal, counter, wireframe, community-region, board-portal, markdown, embed, card, domain-design（DDD 図）, pdf-import（PDF の全ページ展開）, tabletop（ボードゲームの台・席・置き場とプレイヤー視点）, dice（転がるサイコロとサイコロトレー）
+- **Shape plugins**: rect, ellipse, text, sticky, freedraw（交わった線の記録・切りそろえ・グループ化）, image, frame（辺と角のスキン）, connector（実線・破線・点線）, group, portal, counter, wireframe, community-region, board-portal, markdown, embed, card, domain-design（DDD 図）, pdf-import（PDF の全ページ展開）, tabletop（ボードゲームの台・席・置き場とプレイヤー視点）, dice（転がるサイコロとサイコロトレー）
 - **Tool plugins**: select（XState 駆動の移動・リサイズ・回転）, pan, map（RPG/ワールドマップの地形ペイント）
-- **Background**: grid, dots
+- **Background**: grid, dots（線・ドットの色をホストから変えられる）, bg-layer（グリッドの下に敷く単色・画像・ホストが足した柄）
 - **3D ビュー**: mode7（Canvas を奥へ傾ける擬似 3D 表示。傾けたまま Shape を選んで動かせる）、elevation（標高の地形。無限生成・ブラシ・3D ではメッシュ）、shape-3d（Shape を地面から立ち上げる・当たり判定）、character（操作キャラ + 追従カメラ・ジャンプ）。描画は CSS 3D レンダラーと、実験中の GPU 3D レンダラー
 - **Snap & smart guides**（リサイズ時の正方形・同じサイズへのスナップも）、Undo/Redo（コマンドパターン）、図形の永久削除（Undo・同期・版の復元でも戻らない）
 - **キー割り当て**: プラグイン間のキーの重なりを `ctx.keymap` で検知・解消し、key-settings の HUD パネルで全プラグインのキーを付け替え

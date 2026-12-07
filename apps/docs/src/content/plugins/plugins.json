@@ -20,7 +20,7 @@
 		"name": "Free Draw",
 		"category": "shape",
 		"glyph": "draw",
-		"summary": "Pressure-sensitive ink path with perfect-freehand.",
+		"summary": "Pressure-sensitive ink path with perfect-freehand. Strokes of the same pen that cross mid-line can be recorded, trimmed at the crossing or grouped (crossingJoin).",
 		"install": "pnpm add @edv4h/usketch-plugin-shape-freedraw"
 	},
 	{
@@ -36,7 +36,7 @@
 		"name": "Frame",
 		"category": "shape",
 		"glyph": "frame",
-		"summary": "Frames that group shapes — used for slides & export.",
+		"summary": "Frames that group shapes — used for slides & export. Registered skins (SVG pieces or render functions) can decorate their edges and corners.",
 		"install": "pnpm add @edv4h/usketch-plugin-shape-frame"
 	},
 	{
@@ -44,7 +44,7 @@
 		"name": "Connector",
 		"category": "shape",
 		"glyph": "conn",
-		"summary": "Arrows that auto-route between attached shapes.",
+		"summary": "Arrows that auto-route between attached shapes, drawn solid, dashed or dotted.",
 		"install": "pnpm add @edv4h/usketch-plugin-shape-connector"
 	},
 	{
@@ -116,7 +116,7 @@
 		"name": "Grid",
 		"category": "bg",
 		"glyph": "grid",
-		"summary": "Infinite grid background with zoom‑aware density.",
+		"summary": "Infinite grid background with zoom‑aware density; hosts can change the line color and opacity.",
 		"install": "pnpm add @edv4h/usketch-plugin-bg-grid"
 	},
 	{
@@ -124,8 +124,16 @@
 		"name": "Dots",
 		"category": "bg",
 		"glyph": "dots",
-		"summary": "Dot pattern background, crisp at every zoom.",
+		"summary": "Dot pattern background, crisp at every zoom; hosts can change the dot color and opacity.",
 		"install": "pnpm add @edv4h/usketch-plugin-bg-dots"
+	},
+	{
+		"id": "bg-layer",
+		"name": "Backdrop",
+		"category": "bg",
+		"glyph": "BG",
+		"summary": "A board backdrop drawn under the grid and dots: a solid color, an image, or patterns and effects the host registers, fixed to the screen or moving with the board.",
+		"install": "pnpm add @edv4h/usketch-plugin-bg-layer"
 	},
 	{
 		"id": "ai-copilot",
