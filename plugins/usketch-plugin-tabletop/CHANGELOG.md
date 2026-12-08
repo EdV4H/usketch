@@ -1,5 +1,11 @@
 # @edv4h/usketch-plugin-tabletop
 
+## 0.7.0
+
+### Minor Changes
+
+- 8ece530: 「Add game table」「Add player」の操作を HUD の `run` から出し、`addGameTable(deps, center)` / `addTablePlayer(deps, tableId)` として公開しました（`deps` は `{ store, commands? }`）。HUD アクションの挙動は変わりません。
+
 ## 0.6.1
 
 ### Patch Changes
