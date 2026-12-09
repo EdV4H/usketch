@@ -587,8 +587,8 @@ export type ThumbDirty = Rect[] | "all";
 
 /**
  * store イベントで中身が変わりうる矩形を `dirty` に足す。サムネは frame と矩形が重なる
- * shape を描くので、更新は変更前・後の両方、追加は追加後の矩形。削除（消えた shape の
- * 位置が分からない）と z-index 初期化は全サムネ。
+ * shape を描くので、更新は変更前・後の両方、追加は追加後、完全削除は消える直前の矩形。
+ * それ以外の削除（消えた shape の位置が分からない）と z-index 初期化は全サムネ。
  */
 export function addThumbDirty(dirty: ThumbDirty, event: StoreEvent, store: BoardStore): ThumbDirty {
 	if (dirty === "all") return dirty;
@@ -602,6 +602,11 @@ export function addThumbDirty(dirty: ThumbDirty, event: StoreEvent, store: Board
 			if (!shape) return "all";
 			dirty.push(shape);
 		}
+		return dirty;
+	}
+	// 完全削除は消える直前の shape を載せてくるので、その矩形だけで足りる。
+	if (event.type === "shape:removed" && event.payload.shape) {
+		dirty.push(event.payload.shape);
 		return dirty;
 	}
 	return "all";

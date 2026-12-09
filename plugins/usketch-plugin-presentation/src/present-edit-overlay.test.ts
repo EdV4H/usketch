@@ -53,4 +53,15 @@ describe("slide thumbnail revisions", () => {
 			["b", 1],
 		]);
 	});
+
+	it("bumps only the slides under a permanently removed shape (its rect comes with the event)", () => {
+		const store = createBoardStore();
+		store.addShape(box("s", 1010));
+		let dirty: ThumbDirty = [];
+		store.onMutation((e) => {
+			dirty = addThumbDirty(dirty, e, store);
+		});
+		store.removeShapePermanently?.("s");
+		expect([...bumpThumbRevs(new Map(), slides, dirty)]).toEqual([["b", 1]]);
+	});
 });
