@@ -15,7 +15,7 @@ import type { PageMeta } from "@edv4h/usketch-sync";
  *
  * 名前は 2026-11-22 に決めたもの（#1558）。1 エントリ足せばプリセットが増える。
  */
-export type PresetId = "whiteboard" | "map" | "map-terrain" | "boardgame";
+export type PresetId = "whiteboard" | "presentation" | "map" | "map-terrain" | "boardgame";
 
 export interface PagePreset {
 	id: PresetId;
@@ -121,6 +121,34 @@ export const PAGE_PRESETS: Readonly<Record<PresetId, PagePreset>> = {
 			"portal",
 			"shape-embed",
 			"presentation",
+		],
+	},
+	// 発表用: スライド（フレーム）を作り、中の Shape にアニメーションを付けて → で見せる。
+	presentation: {
+		id: "presentation",
+		label: "プレゼン",
+		plugins: [
+			"edge-pan",
+			"shape-basic",
+			"shape-group",
+			"shape-frame",
+			"shape-connector",
+			"shape-freedraw",
+			"shape-text",
+			"shape-markdown",
+			"shape-sticky",
+			"shape-image",
+			"snap",
+			"presentation",
+			"animation",
+			"laser",
+			"spotlight",
+			"follow-me",
+			"presence-cursor",
+			"side-panel",
+			"comments",
+			"history",
+			"export",
 		],
 	},
 	// タイルの地形（海に陸を塗る）を歩くマップ。ボードへのゲートを置ける。

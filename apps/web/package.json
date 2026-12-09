@@ -64,6 +64,7 @@
 		"@edv4h/usketch-plugin-presence-cursor": "workspace:*",
 		"@edv4h/usketch-plugin-presence-enhanced": "workspace:*",
 		"@edv4h/usketch-plugin-presentation": "workspace:*",
+		"@edv4h/usketch-plugin-animation": "workspace:*",
 		"@edv4h/usketch-plugin-reactions": "workspace:*",
 		"@edv4h/usketch-plugin-scatter": "workspace:*",
 		"@edv4h/usketch-plugin-session": "workspace:*",

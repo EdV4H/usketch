@@ -1,0 +1,95 @@
+// Host-facing API on the `ctx.services` seam (reference: the map plugin's map-service).
+// Thin delegation to the plain operations and the player.
+import {
+	type BoardStore,
+	type Command,
+	type CommandRegistry,
+	defineService,
+	type ServiceRegistry,
+	type ShapeData,
+} from "@edv4h/usketch-shared";
+import {
+	applyPreset,
+	type ClipTiming,
+	clearAnimation,
+	moveClipOrder,
+	type PresetOptions,
+	setClipTiming,
+} from "./animation-ops.js";
+import type { AnimationPlayer, PlayerState } from "./player.js";
+import type { AnimationPreset, PresetRegistry } from "./presets.js";
+import { type IsSlide, type SlideTimeline, slideOf } from "./timeline.js";
+import type { ShapeAnimation } from "./types.js";
+import { readAnimation } from "./validate.js";
+
+export interface AnimationApi {
+	/** A shape's animation (validated), or null. */
+	get(id: string): ShapeAnimation | null;
+	/** The slide a shape plays in (null when it isn't in one). */
+	slideOf(id: string): ShapeData | null;
+	/** A slide's steps and clips. */
+	timeline(slideId: string): SlideTimeline | null;
+	/** Give shapes a preset's effect (see `applyPreset`). Returns whether anything changed. */
+	applyPreset(
+		ids: Iterable<string>,
+		presetId: string,
+		opts?: Omit<PresetOptions, "isSlide">,
+	): boolean;
+	setTiming(ids: Iterable<string>, timing: ClipTiming): boolean;
+	moveOrder(id: string, direction: -1 | 1): boolean;
+	clear(ids: Iterable<string>): boolean;
+	presets(): AnimationPreset[];
+	registerPreset(preset: AnimationPreset): () => void;
+	/** Play a slide's animations on this screen (edit-time preview). */
+	preview(slideId: string): void;
+	/** Show a step of a slide, as a presentation does. */
+	showStep(slideId: string, step: number, opts?: { animate?: boolean }): void;
+	stop(): void;
+	getState(): PlayerState | null;
+	subscribe(listener: () => void): () => void;
+}
+
+export const animationService = defineService<AnimationApi>("usketch-plugin-animation");
+
+export function createAnimationApi(deps: {
+	store: BoardStore;
+	commands: CommandRegistry;
+	player: AnimationPlayer;
+	presets: PresetRegistry;
+	isSlide: IsSlide;
+}): AnimationApi {
+	const { store, commands, player, presets, isSlide } = deps;
+	const run = (cmd: Command | null): boolean => {
+		if (!cmd) return false;
+		commands.execute(cmd);
+		return true;
+	};
+	return {
+		get: (id) => readAnimation(store.getShape(id)),
+		slideOf: (id) => {
+			const shape = store.getShape(id);
+			return shape ? slideOf(store.getShapes(), shape, isSlide) : null;
+		},
+		timeline: (slideId) => player.timeline(slideId),
+		applyPreset: (ids, presetId, opts) => {
+			const preset = presets.get(presetId);
+			return preset ? run(applyPreset(store, ids, preset, { ...opts, isSlide })) : false;
+		},
+		setTiming: (ids, timing) => run(setClipTiming(store, ids, timing, presets)),
+		moveOrder: (id, direction) => run(moveClipOrder(store, id, direction, isSlide)),
+		clear: (ids) => run(clearAnimation(store, ids)),
+		presets: () => presets.list(),
+		registerPreset: (preset) => presets.register(preset),
+		preview: (slideId) => player.preview(slideId),
+		showStep: (slideId, step, opts) =>
+			player.showStep(slideId, step, { animate: opts?.animate ?? true }),
+		stop: () => player.reset(),
+		getState: () => player.getState(),
+		subscribe: (listener) => player.subscribe(listener),
+	};
+}
+
+/** Host accessor: `getAnimationApi(app.services)?.preview(slideId)`. */
+export function getAnimationApi(services: ServiceRegistry): AnimationApi | undefined {
+	return animationService.get(services);
+}

@@ -5,6 +5,7 @@ import {
 	type BoardStore,
 	boardHeight,
 	type CommandRegistry,
+	createRenderOverrideRegistry,
 	createShapeSolids,
 	type EventBus,
 	type ExternalContentRegistry,
@@ -17,6 +18,7 @@ import {
 	type PluginInfoRegistry,
 	type PluginTeardown,
 	type RenderMode,
+	type RenderOverrideRegistry,
 	type SelectionForeground,
 	type SelectionForegroundRegistry,
 	type SelectionHandleRegistry,
@@ -92,6 +94,8 @@ export interface AppInstance {
 	height: BoardHeightApi;
 	/** What the viewer may do (`CreateAppOptions.permissions`, allow-all by default); the plugins' `ctx.permissions`. */
 	permissions: PermissionProvider;
+	/** Render-only overrides plugins set (`ctx.renderOverrides`); the canvas draws them. Optional until the next major. */
+	renderOverrides?: RenderOverrideRegistry;
 	plugins: readonly UsketchPlugin[];
 	destroy(): void;
 }
@@ -156,6 +160,7 @@ export async function createApp(options: CreateAppOptions): Promise<AppInstance>
 	const actions = createActionRegistry();
 	const hud = createHudRegistry();
 	const services = createServiceRegistry();
+	const renderOverrides = createRenderOverrideRegistry();
 	const height = boardHeight(services);
 	// The solids 3D shapes make (`view3d.collision`): a solid provider on the board's height.
 	const shapeSolids = createShapeSolids({
@@ -221,6 +226,7 @@ export async function createApp(options: CreateAppOptions): Promise<AppInstance>
 		services,
 		height,
 		permissions,
+		renderOverrides,
 	};
 
 	// Bridge store mutations to EventBus
@@ -352,6 +358,7 @@ export async function createApp(options: CreateAppOptions): Promise<AppInstance>
 		services,
 		height,
 		permissions,
+		renderOverrides,
 		plugins: pluginRegistry.getAll(),
 		destroy() {
 			if (destroyed) return;

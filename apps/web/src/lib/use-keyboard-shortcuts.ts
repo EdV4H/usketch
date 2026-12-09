@@ -5,13 +5,17 @@ import { useEffect } from "react";
  * ツールショートカットとキーボードショートカット（どちらも app.keymap に登録済み）を
  * 処理するhook。
  * app.tsx と community.tsx で共通利用。
- * `disabled=true` でショートカット全般を停止 (例: 発表モード中)。
+ * `disabled=true` でショートカット全般を停止 (例: 発表モード中)。ただし発表のページ送り
+ * （← → Home End。presentation プラグインが ctx.shortcuts に登録している）だけは通す。
  */
+const PRESENT_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End"]);
+
 export function useKeyboardShortcuts(app: AppInstance | null, disabled = false) {
 	useEffect(() => {
-		if (!app || disabled) return;
+		if (!app) return;
 
 		const handleKeyDown = (e: KeyboardEvent) => {
+			if (disabled && !PRESENT_KEYS.has(e.key)) return;
 			const tag = (e.target as HTMLElement)?.tagName;
 			const isInput =
 				tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable;

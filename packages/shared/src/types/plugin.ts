@@ -1,6 +1,7 @@
 import type { ComponentType, ReactElement } from "react";
 import type { BoardHeightApi } from "../board-height.js";
 import type { Permission, PermissionProvider } from "../permissions.js";
+import type { RenderOverrideRegistry } from "../render-overrides.js";
 import type { ShapeTypeView3d } from "../shape-view-3d.js";
 import type { View3dPatch, View3dState } from "../view-3d-state.js";
 import type { BoundingBox, Point, Viewport } from "./geometry.js";
@@ -1638,6 +1639,12 @@ export interface PluginContext {
 	 * read it through `permissionsOf(ctx)`.
 	 */
 	permissions?: PermissionProvider;
+	/**
+	 * Draw shapes differently this frame without writing the store (animation and the
+	 * like); see `RenderOverrideRegistry`. Optional until the next major (a context from
+	 * an older core has none).
+	 */
+	renderOverrides?: RenderOverrideRegistry;
 }
 
 /**

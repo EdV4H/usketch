@@ -4,7 +4,7 @@ import type {
 	PluginContext,
 	UsketchPlugin,
 } from "@edv4h/usketch-shared";
-import { PERMISSIONS } from "@edv4h/usketch-shared";
+import { PERMISSIONS, slideStepService } from "@edv4h/usketch-shared";
 import { useEffect, useState } from "react";
 import { OpenSlideDeckRegistry } from "./open-slide/deck-registry.js";
 import { OpenSlideEditState } from "./open-slide/edit-state.js";
@@ -136,16 +136,59 @@ export function createPresentationPlugin(opts: PresentationPluginOptions): Usket
 			const navIsSlide: IsSlide | undefined = deckRegistry
 				? (s) => isOpenSlideShape(s) || baseIsSlide(s)
 				: isSlide;
-			const getStepCount: GetStepCount | undefined = deckRegistry
-				? (s) =>
-						isOpenSlideShape(s) ? (deckRegistry.getPageCount(s.deckId) ?? s.pageCount ?? 1) : 1
-				: undefined;
+			// open-slide のデッキはページ数がステップ数。
+			const baseStepCount = (s: Parameters<GetStepCount>[0]): number => {
+				if (!deckRegistry || !isOpenSlideShape(s)) return 1;
+				const n = Math.floor(deckRegistry.getPageCount(s.deckId) ?? s.pageCount ?? 1);
+				return Number.isFinite(n) && n > 1 ? n : 1;
+			};
+			// スライドの中にステップを足すプラグイン（アニメーション等）。順番に関係なく使えるよう、
+			// 毎回 services から引く。
+			const stepProvider = () => slideStepService.get(ctx.services);
+			const extraSteps = (s: Parameters<GetStepCount>[0]): number => {
+				const n = Math.floor(stepProvider()?.stepCount(s) ?? 0);
+				return Number.isFinite(n) && n > 0 ? n : 0;
+			};
+			const getStepCount: GetStepCount = (s) => baseStepCount(s) + extraSteps(s);
 			let nav: SlideNavigator | null = new SlideNavigator(ctx.store, getViewportSize, {
 				isSlide: navIsSlide,
 				fitPadding,
 				getStepCount,
 			});
 			const navRef = nav;
+
+			// 発表中の位置をステップのプロバイダーに伝える。1 つ進んだとき（スライドに前から
+			// 入ったときを含む）だけ動きを再生し、戻る・飛ぶときは終わりの状態にする。
+			let lastShown: { index: number; slideId: string; step: number } | null = null;
+			const syncSlideSteps = () => {
+				const provider = stepProvider();
+				if (getMode() !== "present") {
+					if (lastShown) {
+						lastShown = null;
+						provider?.reset();
+					}
+					return;
+				}
+				const index = navRef.getCurrentIndex();
+				const slide = navRef.getSlides()[index];
+				if (!slide) return;
+				const step = Math.max(0, navRef.getCurrentStep() - (baseStepCount(slide) - 1));
+				const prev = lastShown;
+				if (prev && prev.slideId === slide.id && prev.step === step) return;
+				const animate = !prev
+					? step === 0
+					: prev.slideId === slide.id
+						? step === prev.step + 1
+						: step === 0 && index > prev.index;
+				lastShown = { index, slideId: slide.id, step };
+				provider?.showStep(slide, step, { animate });
+			};
+			unregisters.push(navRef.onChange(syncSlideSteps));
+			unregisters.push(subscribeMode(syncSlideSteps));
+			unregisters.push(() => {
+				if (lastShown) stepProvider()?.reset();
+				lastShown = null;
+			});
 			// 前のページから戻ってきたときは、そのページの最後のスライドから始める。
 			// 一度使ったら（発表を抜けて入り直したら）先頭から。
 			let startAt: PresentStart = takePresentStart();

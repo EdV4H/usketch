@@ -1,0 +1,115 @@
+import { createCommandRegistry } from "@edv4h/usketch-core";
+import { createRenderOverrideRegistry } from "@edv4h/usketch-shared";
+import { createBoardStore } from "@edv4h/usketch-store";
+import { describe, expect, it } from "vitest";
+import { createAnimationApi } from "../animation-service.js";
+import { AnimationPlayer } from "../player.js";
+import { PresetRegistry } from "../presets.js";
+import { defaultIsSlide } from "../timeline.js";
+import { frame, rect } from "./fixtures.js";
+
+function setup() {
+	const store = createBoardStore();
+	store.addShape(frame("s", 0, 0));
+	store.addShape(rect("a", 10, 10, { parentId: "s" }));
+	store.addShape(rect("b", 10, 100, { parentId: "s" }));
+	const commands = createCommandRegistry();
+	const overrides = createRenderOverrideRegistry();
+	let now = 0;
+	const frames: Array<() => void> = [];
+	const player = new AnimationPlayer({
+		store,
+		overrides,
+		now: () => now,
+		raf: (cb) => frames.push(cb),
+		cancelRaf: () => {},
+		reducedMotion: () => false,
+	});
+	const presets = new PresetRegistry();
+	const api = createAnimationApi({ store, commands, player, presets, isSlide: defaultIsSlide });
+	const advance = (ms: number) => {
+		now += ms;
+		const pending = frames.splice(0);
+		for (const f of pending) f();
+	};
+	return { store, commands, overrides, api, advance, player };
+}
+
+describe("editing", () => {
+	it("adds clips at the end of the slide's order, replaces on re-apply, undoes", () => {
+		const { api, commands } = setup();
+		expect(api.applyPreset(["a"], "fade-in")).toBe(true);
+		expect(api.applyPreset(["b"], "slide-in", { direction: "left" })).toBe(true);
+		const tl = api.timeline("s");
+		expect(tl?.clips.map((c) => c.shapeId)).toEqual(["a", "b"]);
+		expect(tl?.stepCount).toBe(2);
+
+		// Re-applying keeps the order and the clip id.
+		const before = api.get("a")?.clips[0];
+		api.applyPreset(["a"], "pop-in");
+		const after = api.get("a")?.clips[0];
+		expect(after?.id).toBe(before?.id);
+		expect(after?.trigger.order).toBe(before?.trigger.order);
+		expect(after?.preset).toBe("pop-in");
+
+		commands.undo();
+		expect(api.get("a")?.clips[0]?.preset).toBe("fade-in");
+	});
+
+	it("changes start / length / delay and the order", () => {
+		const { api } = setup();
+		api.applyPreset(["a"], "fade-in");
+		api.applyPreset(["b"], "fade-in");
+		api.setTiming(["b"], { start: "with", duration: 1000, delay: 200 });
+		const b = api.get("b")?.clips[0];
+		expect(b?.trigger.start).toBe("with");
+		expect(b?.trigger.delay).toBe(200);
+		expect(b?.duration).toBe(1000);
+		expect(b?.tracks.opacity?.at(-1)?.t).toBe(1000);
+		expect(api.timeline("s")?.stepCount).toBe(1);
+
+		expect(api.moveOrder("b", -1)).toBe(true);
+		expect(api.timeline("s")?.clips.map((c) => c.shapeId)).toEqual(["b", "a"]);
+		expect(api.moveOrder("b", -1)).toBe(false);
+
+		expect(api.clear(["a", "b"])).toBe(true);
+		expect(api.timeline("s")?.clips).toEqual([]);
+	});
+
+	it("doesn't animate slides themselves", () => {
+		const { api } = setup();
+		expect(api.applyPreset(["s"], "fade-in")).toBe(false);
+	});
+});
+
+describe("player", () => {
+	it("hides entrances on step 0, plays a step frame by frame, then holds the end", () => {
+		const { api, overrides, advance } = setup();
+		api.applyPreset(["a"], "fade-in", { duration: 1000 });
+		api.showStep("s", 0, { animate: false });
+		expect(overrides.get().get("a")).toEqual({ hidden: true });
+
+		api.showStep("s", 1, { animate: true });
+		expect(api.getState()).toMatchObject({ step: 1, playing: true, stepCount: 1 });
+		advance(500);
+		const mid = overrides.get().get("a");
+		expect(mid?.opacity).toBeGreaterThan(0);
+		expect(mid?.opacity).toBeLessThan(1);
+		advance(600);
+		expect(api.getState()?.playing).toBe(false);
+		expect(overrides.get().size).toBe(0);
+
+		api.stop();
+		expect(api.getState()).toBeNull();
+		expect(overrides.get().size).toBe(0);
+	});
+
+	it("redraws a held step when the board changes", () => {
+		const { api, overrides, store } = setup();
+		api.applyPreset(["a", "b"], "fade-in");
+		api.showStep("s", 1, { animate: false });
+		expect(overrides.get().get("b")).toEqual({ hidden: true });
+		store.updateShape("b", { "x-animation": undefined });
+		expect(overrides.get().get("b")).toBeUndefined();
+	});
+});

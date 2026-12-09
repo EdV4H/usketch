@@ -211,7 +211,7 @@ export function App({
 			list: () => listPages(board.rootDoc),
 			current: () => activePageIdRef.current ?? null,
 			init: (name = "ページ 1") => initPagedBoard(board.rootDoc, { name }),
-			create: (name: string) => createPage(board.rootDoc, { name }),
+			create: (name: string, preset?: string) => createPage(board.rootDoc, { name, preset }),
 			switchTo: (pageId: string) => switchPageRef.current(pageId),
 			loaded: () => board.pageDocs.loadedPageIds(),
 			// 最後に開き終えたページと、そこまでの時間（ms）
