@@ -1,5 +1,5 @@
-// Draws a frame's skin: its corner and edge pieces, placed by `layoutFrameSkin`, inside
-// the frame's box. Plain DOM (`<img>` / the pieces' own DOM), so the CSS 3D view shows
+// Draws a frame's skin: its corner and edge pieces, placed by `layoutFrameSkin` on the
+// frame's box (inside it, on its edge or around it, by the skin's `placement`). Plain DOM (`<img>` / the pieces' own DOM), so the CSS 3D view shows
 // it as is and the GPU 3D view copies it into the frame's picture.
 import type { CSSProperties, ReactNode } from "react";
 import type { FrameShapeData } from "../types.js";
