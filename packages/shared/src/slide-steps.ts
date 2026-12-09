@@ -17,6 +17,13 @@ export interface SlideStepProvider {
 	showStep(slide: ShapeData, step: number, opts: { animate: boolean }): void;
 	/** The presentation ended: draw everything as it is in the board again. */
 	reset(): void;
+	/**
+	 * The stops to walk instead of the presentation's own slides, in order (e.g. camera
+	 * shapes), or null to keep the presentation's. Optional.
+	 */
+	slides?(): readonly ShapeData[] | null;
+	/** Padding to fit `slide` with (px), or undefined for the presentation's own. Optional. */
+	fitPadding?(slide: ShapeData): number | undefined;
 }
 
 /** Only one provider at a time (re-providing replaces). */

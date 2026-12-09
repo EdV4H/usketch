@@ -1331,6 +1331,9 @@ importers:
 
   plugins/usketch-plugin-animation:
     dependencies:
+      '@edv4h/usketch-shape-utils':
+        specifier: workspace:*
+        version: link:../../packages/usketch-shape-utils
       '@edv4h/usketch-shared':
         specifier: workspace:*
         version: link:../../packages/shared

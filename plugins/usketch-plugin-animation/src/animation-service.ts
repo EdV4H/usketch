@@ -16,8 +16,10 @@ import {
 	type PresetOptions,
 	setClipTiming,
 } from "./animation-ops.js";
+import { addCamera, setCameraAspect } from "./camera.js";
 import type { DeckTransport, DeckTransportState } from "./deck-player.js";
 import type { DeckTimeline } from "./deck-timeline.js";
+import { sceneIdOf } from "./page-model.js";
 import type { AnimationPlayer, PlayerState } from "./player.js";
 import type { AnimationPreset, PresetRegistry } from "./presets.js";
 import { type IsSlide, type SlideTimeline, slideOf } from "./timeline.js";
@@ -29,6 +31,12 @@ export interface AnimationApi {
 	get(id: string): ShapeAnimation | null;
 	/** The slide a shape plays in (null when it isn't in one). */
 	slideOf(id: string): ShapeData | null;
+	/** The scene a shape animates in: a camera's id, a slide's id, or PAGE_SCENE_ID. */
+	sceneOf(id: string): string | null;
+	/** Add a camera framing what this screen shows now, as the page's last stop. Returns its id. */
+	addCamera(opts?: { aspect?: number }): string | null;
+	/** Lock cameras to a width / height ratio. */
+	setCameraAspect(ids: Iterable<string>, aspect: number): boolean;
 	/** A slide's steps and clips. */
 	timeline(slideId: string): SlideTimeline | null;
 	/** Give shapes a preset's effect (see `applyPreset`). Returns whether anything changed. */
@@ -89,6 +97,24 @@ export function createAnimationApi(deps: {
 			const shape = store.getShape(id);
 			return shape ? slideOf(store.getShapes(), shape, isSlide) : null;
 		},
+		sceneOf: (id) => {
+			const shape = store.getShape(id);
+			return shape ? sceneIdOf(store.getShapes(), shape, isSlide) : null;
+		},
+		addCamera: (opts) => {
+			const screen = {
+				width: typeof window !== "undefined" ? window.innerWidth : 1280,
+				height: typeof window !== "undefined" ? window.innerHeight : 800,
+			};
+			const { command, id } = addCamera(store, store.getViewport(), screen, {
+				aspect: opts?.aspect,
+				isSlide,
+			});
+			commands.execute(command);
+			store.setSelection([id]);
+			return id;
+		},
+		setCameraAspect: (ids, aspect) => run(setCameraAspect(store, ids, aspect)),
 		timeline: (slideId) => player.timeline(slideId),
 		applyPreset: (ids, presetId, opts) => {
 			const preset = presets.get(presetId);

@@ -2,6 +2,7 @@
 // each step after the first waiting for a click (▼). Pure and never stored — it is
 // rebuilt from the slides' own timelines (which come from the shapes' `x-animation`).
 import type { ShapeData } from "@edv4h/usketch-shared";
+import { pageModel } from "./page-model.js";
 import {
 	buildSceneTimeline,
 	buildSlideTimeline,
@@ -29,7 +30,7 @@ export interface DeckClip extends ScheduledClip {
 }
 
 export interface DeckSlide {
-	/** The slide's id, or PAGE_SCENE_ID for the shapes in no slide (shown first, no camera move). */
+	/** The scene: a camera's id, a slide's id, or PAGE_SCENE_ID (shapes in no slide; first, no camera move). */
 	slideId: string;
 	index: number;
 	/** Absolute start of the slide (its camera move begins here). */
@@ -60,7 +61,7 @@ export interface DeckOptions {
 export const DECK_CAMERA_MS = 600;
 export const DECK_MIN_STEP_MS = 300;
 
-/** The deck's slides in presentation order (as the presentation plugin orders them: back to front). */
+/** The deck's slides in presentation order (as the presentation plugin orders them: back to front). Unused with cameras. */
 export function deckSlides(
 	shapesSorted: readonly ShapeData[],
 	isSlide: IsSlide = defaultIsSlide,
@@ -79,15 +80,33 @@ export function buildDeckTimeline(
 	const out: DeckSlide[] = [];
 	const clicks: number[] = [];
 	let t = 0;
-	const scenes: { id: string; timeline: SlideTimeline }[] = [];
-	const page = buildSceneTimeline(shapes, PAGE_SCENE_ID, isSlide);
-	if (page.clips.length > 0) scenes.push({ id: PAGE_SCENE_ID, timeline: page });
-	for (const slide of slides) {
-		scenes.push({ id: slide.id, timeline: buildSlideTimeline(shapes, slide, isSlide) });
+	const scenes: { id: string; timeline: SlideTimeline; move: number }[] = [];
+	const model = pageModel(shapes, isSlide);
+	if (model.mode === "camera") {
+		// One timeline: each camera is a stop, its clip's duration the camera move.
+		for (const sc of model.scenes) {
+			scenes.push({
+				id: sc.id,
+				timeline: buildSceneTimeline(shapes, sc.id, isSlide),
+				move: sc.camera?.clip.duration ?? cameraMs,
+			});
+		}
+	} else {
+		const page = buildSceneTimeline(shapes, PAGE_SCENE_ID, isSlide);
+		if (page.clips.length > 0) scenes.push({ id: PAGE_SCENE_ID, timeline: page, move: 0 });
+		for (const slide of slides) {
+			scenes.push({
+				id: slide.id,
+				timeline: buildSlideTimeline(shapes, slide, isSlide),
+				move: cameraMs,
+			});
+		}
 	}
-	scenes.forEach(({ id, timeline }, index) => {
+	scenes.forEach(({ id, timeline, move }, index) => {
 		const start = t;
-		const contentStart = start + (id === PAGE_SCENE_ID ? 0 : cameraMs);
+		const contentStart = start + move;
+		// Going on to the next slide / camera is a → too.
+		if (index > 0) clicks.push(start);
 		const steps: DeckStep[] = [];
 		let cursor = contentStart;
 		for (let k = 0; k <= timeline.stepCount; k++) {

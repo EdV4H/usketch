@@ -4,14 +4,22 @@
 import { PERMISSIONS, type PluginContext, type ShapeData } from "@edv4h/usketch-shared";
 import { useSyncExternalStore } from "react";
 import type { AnimationApi } from "./animation-service.js";
+import { aspectLabel, CAMERA_ASPECTS, cameraAspect, cameraMoveMs } from "./camera.js";
 import { DECK_TIMELINE_PANEL_ID, DeckTimelinePanel } from "./deck-timeline-panel.js";
+import { isCamera } from "./page-model.js";
 import { DIRECTIONS, type PresetRegistry, type SlideDirection } from "./presets.js";
 import { shapeLabel } from "./shape-label.js";
 import { type IsSlide, PAGE_SCENE_ID } from "./timeline.js";
-import type { ClipStart } from "./types.js";
+import type { ClipKind, ClipStart } from "./types.js";
 
 const NONE = "";
-const KIND_LABEL = { entrance: "登場", emphasis: "強調", exit: "退場" } as const;
+const KIND_LABEL: Record<ClipKind, string> = {
+	entrance: "登場",
+	emphasis: "強調",
+	exit: "退場",
+	custom: "カスタム",
+	camera: "カメラ",
+};
 const START_OPTIONS: { value: ClipStart; label: string }[] = [
 	{ value: "click", label: "クリック時（→）" },
 	{ value: "with", label: "直前と同時" },
@@ -42,7 +50,7 @@ export function registerAnimationHud(
 			const s = ctx.store.getShape(id);
 			if (!s) continue;
 			if (isSlide(s)) return s.id;
-			return api.slideOf(id)?.id ?? PAGE_SCENE_ID;
+			return api.sceneOf(id) ?? PAGE_SCENE_ID;
 		}
 		return null;
 	};
@@ -176,6 +184,57 @@ export function registerAnimationHud(
 			title: "アニメの順番",
 			order: 10,
 			render: () => <SlideOrderPanel ctx={ctx} api={api} targetScene={targetScene} />,
+		}),
+	);
+
+	// Cameras: add one framing this screen; the selected one's aspect and move time.
+	const selectedCameras = (): ShapeData[] =>
+		[...ctx.store.getSelection()]
+			.map((id) => ctx.store.getShape(id))
+			.filter((s): s is ShapeData => isCamera(s));
+	offs.push(
+		ctx.actions.register({
+			id: "animation:add-camera",
+			label: "カメラを追加（今の画面）",
+			group: "アニメーション",
+			requires: PERMISSIONS.pageEdit,
+			run: () => {
+				api.addCamera();
+			},
+		}),
+	);
+	offs.push(
+		ctx.hud.registerSettings({
+			id: "usketch-plugin-animation:camera",
+			label: "カメラ（選択中）",
+			requires: PERMISSIONS.pageEdit,
+			fields: [
+				{
+					name: "aspect",
+					label: "縦横比",
+					type: "enum",
+					options: CAMERA_ASPECTS.map((a) => ({ value: a.value, label: a.label })),
+				},
+				{ name: "move", label: "移動の長さ（秒）", type: "number", min: 0, max: 10, step: 0.1 },
+			],
+			get: (name) => {
+				const cam = selectedCameras()[0];
+				if (!cam) return undefined;
+				if (name === "aspect") return aspectLabel(cameraAspect(cam));
+				if (name === "move") return (cameraMoveMs(cam) ?? 0) / 1000;
+				return undefined;
+			},
+			set: (name, value) => {
+				const ids = selectedCameras().map((c) => c.id);
+				if (ids.length === 0) return;
+				if (name === "aspect") {
+					const ratio = CAMERA_ASPECTS.find((a) => a.value === value)?.ratio;
+					if (ratio) api.setCameraAspect(ids, ratio);
+				} else if (name === "move") {
+					api.setTiming(ids, { duration: Number(value) * 1000 });
+				}
+			},
+			subscribe: (listener) => ctx.store.subscribe(listener),
 		}),
 	);
 

@@ -8,9 +8,9 @@ import type {
 	ShapeRenderOverride,
 } from "@edv4h/usketch-shared";
 import { toRenderOverrides, valuesAt } from "./overrides.js";
+import { isCamera } from "./page-model.js";
 import {
 	buildSceneTimeline,
-	buildSlideTimeline,
 	defaultIsSlide,
 	type IsSlide,
 	PAGE_SCENE_ID,
@@ -103,14 +103,8 @@ export class AnimationPlayer {
 		if (this.cache?.shapes !== shapes) this.cache = { shapes, bySlide: new Map() };
 		const cached = this.cache.bySlide.get(slideId);
 		if (cached) return cached;
-		let tl: SlideTimeline;
-		if (slideId === PAGE_SCENE_ID) {
-			tl = buildSceneTimeline(shapes, PAGE_SCENE_ID, this.isSlide);
-		} else {
-			const slide = shapes.get(slideId);
-			if (!slide) return null;
-			tl = buildSlideTimeline(shapes, slide, this.isSlide);
-		}
+		if (slideId !== PAGE_SCENE_ID && !shapes.has(slideId)) return null;
+		const tl = buildSceneTimeline(shapes, slideId, this.isSlide);
 		this.cache.bySlide.set(slideId, tl);
 		return tl;
 	}
@@ -249,9 +243,14 @@ export class AnimationPlayer {
 		const s = this.state;
 		if (!s) return;
 		const tl = this.timeline(s.slideId);
+		const shapes = this.store.getShapes();
 		const overrides: Map<string, ShapeRenderOverride> = tl
-			? toRenderOverrides(this.store.getShapes(), valuesAt(tl, { step: s.step, elapsed }))
+			? toRenderOverrides(shapes, valuesAt(tl, { step: s.step, elapsed }))
 			: new Map();
+		// Cameras only say where the view goes; they aren't part of the picture.
+		for (const shape of shapes.values()) {
+			if (isCamera(shape)) overrides.set(shape.id, { hidden: true });
+		}
 		this.overrides?.set(this.source, overrides.size > 0 ? overrides : null);
 	}
 

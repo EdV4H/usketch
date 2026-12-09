@@ -154,6 +154,9 @@ export function createPresentationPlugin(opts: PresentationPluginOptions): Usket
 				isSlide: navIsSlide,
 				fitPadding,
 				getStepCount,
+				// アニメーションのカメラ等、プロバイダーが止まる場所を持つならそれを歩く。
+				listSlides: () => stepProvider()?.slides?.() ?? null,
+				getFitPadding: (slide) => stepProvider()?.fitPadding?.(slide),
 			});
 			const navRef = nav;
 

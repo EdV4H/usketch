@@ -10,8 +10,15 @@ import {
 	zIndexBetween,
 } from "@edv4h/usketch-shared";
 import { createBatchUpdateShapesCommand } from "@edv4h/usketch-store";
+import {
+	defaultIsSlide,
+	type IsSlide,
+	isCamera,
+	pageModel,
+	sceneClips,
+	sceneIdOf,
+} from "./page-model.js";
 import type { AnimationPreset, SlideDirection } from "./presets.js";
-import { defaultIsSlide, type IsSlide, sceneClips, sceneIdOf } from "./timeline.js";
 import { ANIMATION_KEY, type AnimationClip, type ClipStart, type ShapeAnimation } from "./types.js";
 import { MAX_CLIP_MS, MAX_DELAY_MS, readAnimation } from "./validate.js";
 
@@ -29,31 +36,51 @@ function update(shape: ShapeData, next: ShapeAnimation | null): Update {
 	};
 }
 
-/** The shapes among `ids`, slides excluded, in z-order (so new clips are ordered back to front). */
+/** The shapes among `ids`, slides and cameras excluded, in z-order (so new clips are ordered back to front). */
 function targetShapes(store: BoardStore, ids: Iterable<string>, isSlide: IsSlide): ShapeData[] {
 	const out: ShapeData[] = [];
 	for (const id of ids) {
 		const s = store.getShape(id);
-		if (s && !isSlide(s)) out.push(s);
+		if (s && !isSlide(s) && !isCamera(s)) out.push(s);
 	}
 	return out.sort((a, b) => compareZIndex(a.zIndex, b.zIndex));
 }
 
-/** An order key after every clip of `shape`'s scene (its slide, or the page when it is in none). */
-function orderAtEnd(
+/**
+ * An order key at the end of `shape`'s scene: after every clip in it (and `extra`,
+ * keys handed out in the same batch), and — with cameras — before the next camera.
+ */
+export function orderAtEnd(
 	shapes: ReadonlyMap<string, ShapeData>,
 	shape: ShapeData,
 	isSlide: IsSlide,
-	extra: readonly string[],
+	extra: readonly string[] = [],
 ): string {
-	const keys = sceneClips(shapes, sceneIdOf(shapes, shape, isSlide), isSlide).map(
-		(c) => c.clip.trigger.order,
-	);
-	const last = [...keys, ...extra].sort().at(-1) ?? null;
+	const model = pageModel(shapes, isSlide);
+	const sceneId = sceneIdOf(shapes, shape, isSlide);
+	const at = model.scenes.findIndex((s) => s.id === sceneId);
+	const scene = model.scenes[at];
+	// A scene not there yet (a new camera): the very end of the page.
+	const next =
+		model.mode === "camera" && at >= 0
+			? model.scenes[at + 1]?.camera?.clip.trigger.order
+			: undefined;
+	const own = scene
+		? [
+				...(scene.camera ? [scene.camera.clip.trigger.order] : []),
+				...scene.clips.map((c) => c.clip.trigger.order),
+			]
+		: model.all.map((c) => c.clip.trigger.order);
+	const keys = [...own, ...extra.filter((k) => next === undefined || k < next)];
+	const last = keys.sort().at(-1) ?? null;
 	try {
-		return zIndexBetween(last, null);
+		return zIndexBetween(last, next ?? null);
 	} catch {
-		return zIndexBetween(null, null); // a malformed key from a peer: start a fresh one
+		try {
+			return zIndexBetween(last, null);
+		} catch {
+			return zIndexBetween(null, null); // a malformed key from a peer: start a fresh one
+		}
 	}
 }
 
@@ -211,7 +238,13 @@ export function moveClipOrder(
 	const anim = readAnimation(shape);
 	const first = anim?.clips[0];
 	if (!shape || !anim || !first) return null;
-	const list = sceneClips(shapes, sceneIdOf(shapes, shape, isSlide), isSlide);
+	// With cameras the page is one list (a clip can move past a camera, and a camera
+	// itself moves among the clips); otherwise within its slide.
+	const model = pageModel(shapes, isSlide);
+	const list =
+		model.mode === "camera"
+			? model.all
+			: sceneClips(shapes, sceneIdOf(shapes, shape, isSlide), isSlide);
 	const at = list.findIndex((c) => c.shapeId === shapeId && c.clip.id === first.id);
 	if (at < 0) return null;
 	const target = at + direction;

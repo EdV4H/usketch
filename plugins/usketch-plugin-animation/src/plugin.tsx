@@ -7,11 +7,14 @@ import {
 } from "@edv4h/usketch-shared";
 import { useMemo, useSyncExternalStore } from "react";
 import { type AnimationApi, animationService, createAnimationApi } from "./animation-service.js";
+import { createCameraShapeDefinition } from "./camera.js";
 import { DeckTransport } from "./deck-player.js";
+import { isCamera, pageModel } from "./page-model.js";
 import { AnimationPlayer } from "./player.js";
 import { type AnimationPreset, BUILTIN_PRESETS, PresetRegistry } from "./presets.js";
 import { registerAnimationHud } from "./register-animation-hud.js";
 import { defaultIsSlide, type IsSlide, PAGE_SCENE_ID } from "./timeline.js";
+import { CAMERA_SHAPE_TYPE } from "./types.js";
 
 export const ANIMATION_PLUGIN_ID = "usketch-plugin-animation";
 
@@ -53,13 +56,31 @@ export function createAnimationPlugin(opts: AnimationPluginOptions = {}): Usketc
 			const offs: Array<() => void> = [];
 			offs.push(animationService.provide(ctx.services, api));
 			// The presentation asks us for the slide's extra steps and tells us where it is.
+			// With cameras on the page, the presentation walks the cameras (in their order)
+			// instead of its slides, and shows each exactly (no padding).
+			const cameras = (): ShapeData[] | null => {
+				const model = pageModel(ctx.store.getShapes(), isSlide);
+				if (model.mode !== "camera") return null;
+				return model.scenes
+					.map((sc) => ctx.store.getShape(sc.id))
+					.filter((s): s is ShapeData => !!s);
+			};
 			offs.push(
 				slideStepService.provide(ctx.services, {
 					stepCount: (slide) => player.timeline(slide.id)?.stepCount ?? 0,
 					showStep: (slide, step, o) => player.showStep(slide.id, step, { animate: o.animate }),
 					reset: () => player.reset(),
+					slides: cameras,
+					fitPadding: (slide) => (isCamera(slide) ? 0 : undefined),
 				}),
 			);
+			// Camera numbers for their tabs (1-based, in stop order).
+			const cameraLabel = (id: string): string | null => {
+				const list = cameras();
+				const i = list ? list.findIndex((c) => c.id === id) : -1;
+				return i >= 0 ? String(i + 1) : null;
+			};
+			ctx.shapes.register(CAMERA_SHAPE_TYPE, createCameraShapeDefinition(cameraLabel));
 			offs.push(registerAnimationHud(ctx, api, presets, isSlide));
 
 			if (opts.stepBadges !== false) {
@@ -99,20 +120,26 @@ function StepBadges({
 	// Only redone when the shapes change, not on every pan / zoom frame.
 	const badges = useMemo(() => {
 		const out: { key: string; shape: ShapeData; label: string }[] = [];
-		const scenes = [PAGE_SCENE_ID, ...rc.shapesSorted.filter((s) => isSlide(s)).map((s) => s.id)];
-		for (const sceneId of scenes) {
+		const model = pageModel(rc.shapes, isSlide);
+		const scenes =
+			model.mode === "camera"
+				? model.scenes.map((sc) => sc.id)
+				: [PAGE_SCENE_ID, ...rc.shapesSorted.filter((s) => isSlide(s)).map((s) => s.id)];
+		scenes.forEach((sceneId, sceneIndex) => {
 			const tl = api.timeline(sceneId);
-			if (!tl) continue;
+			if (!tl) return;
+			// With cameras: "camera·step" (steps restart at each camera).
+			const prefix = model.mode === "camera" ? `${sceneIndex + 1}·` : "";
 			const firstByShape = new Map<string, string>();
 			for (const c of tl.clips) {
 				if (firstByShape.has(c.shapeId)) continue;
-				firstByShape.set(c.shapeId, c.step === 0 ? "自動" : String(c.step));
+				firstByShape.set(c.shapeId, `${prefix}${c.step === 0 ? "自動" : String(c.step)}`);
 			}
 			for (const [id, label] of firstByShape) {
 				const shape = rc.shapes.get(id);
 				if (shape) out.push({ key: id, shape, label });
 			}
-		}
+		});
 		return out;
 	}, [rc.shapesSorted, rc.shapes, api, isSlide]);
 	if (state || badges.length === 0) return null;

@@ -30,7 +30,7 @@ describe("deck timeline", () => {
 			[2400, 2400],
 			[2400, 2700],
 		]);
-		expect(deck.clicks).toEqual([1000, 2400]);
+		expect(deck.clicks).toEqual([1000, 1800, 2400]);
 		expect(deck.duration).toBe(3000);
 		const cc = d2?.clips[0];
 		expect([cc?.at, cc?.until]).toEqual([2500, 2700]);

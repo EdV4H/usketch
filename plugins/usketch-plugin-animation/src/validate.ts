@@ -20,7 +20,7 @@ export const MAX_DELAY_MS = 60_000;
 
 const EASES: readonly EaseName[] = ["linear", "ease-in", "ease-out", "ease-in-out", "back-out"];
 const STARTS: readonly ClipStart[] = ["click", "with", "after"];
-const KINDS: readonly ClipKind[] = ["entrance", "emphasis", "exit", "custom"];
+const KINDS: readonly ClipKind[] = ["entrance", "emphasis", "exit", "custom", "camera"];
 
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));

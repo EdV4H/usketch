@@ -9,6 +9,7 @@ import {
 	deckPositionAt,
 	deckSlides,
 } from "./deck-timeline.js";
+import { isCamera } from "./page-model.js";
 import type { AnimationPlayer } from "./player.js";
 import { defaultIsSlide, type IsSlide, PAGE_SCENE_ID } from "./timeline.js";
 
@@ -84,7 +85,8 @@ export class DeckTransport {
 				this.store.fitToBounds(
 					{ x: slide.x, y: slide.y, width: slide.width, height: slide.height },
 					viewportSize(),
-					48,
+					// A camera is exactly what the screen shows.
+					isCamera(slide) ? 0 : 48,
 				));
 		// Someone else took the player over (presentation, slide preview): let go.
 		this.unsubscribePlayer = this.player.subscribe(() => {

@@ -13,6 +13,7 @@ import type React from "react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AnimationApi } from "./animation-service.js";
 import type { DeckClip, DeckSlide, DeckTimeline } from "./deck-timeline.js";
+import { isCamera } from "./page-model.js";
 import { shapeLabel } from "./shape-label.js";
 import { PAGE_SCENE_ID } from "./timeline.js";
 import type { ClipKind } from "./types.js";
@@ -30,6 +31,7 @@ const KIND_COLOR: Record<ClipKind, string> = {
 	emphasis: "#f59e0b",
 	exit: "#ef4444",
 	custom: "#a78bfa",
+	camera: "#f43f5e",
 };
 
 interface Row {
@@ -55,7 +57,8 @@ function formatTime(ms: number): string {
 
 function slideTitle(slide: ShapeData | undefined, number: number): string {
 	const name = (slide as { name?: unknown } | undefined)?.name;
-	return `${number}. ${typeof name === "string" && name.trim() ? name.trim().slice(0, 12) : "スライド"}`;
+	const fallback = isCamera(slide) ? "カメラ" : "スライド";
+	return `${number}. ${typeof name === "string" && name.trim() ? name.trim().slice(0, 12) : fallback}`;
 }
 
 function buildRows(deck: DeckTimeline, openSlideId: string | null, ctx: PluginContext): Row[] {
@@ -68,7 +71,12 @@ function buildRows(deck: DeckTimeline, openSlideId: string | null, ctx: PluginCo
 			key: slide.slideId,
 			slide,
 			shapeId: null,
-			label: isPage ? "ページ全体" : slideTitle(ctx.store.getShape(slide.slideId), number),
+			label: isPage
+				? "ページ全体"
+				: `${isCamera(ctx.store.getShape(slide.slideId)) ? "📷 " : ""}${slideTitle(
+						ctx.store.getShape(slide.slideId),
+						number,
+					)}`,
 			clips: slide.clips,
 		});
 		if (slide.slideId !== openSlideId) continue;

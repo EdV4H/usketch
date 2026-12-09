@@ -54,8 +54,15 @@ export interface StepTrigger {
 	delay?: number;
 }
 
-/** Just a label for UIs (colours, grouping). Playback only reads the tracks. */
-export type ClipKind = "entrance" | "emphasis" | "exit" | "custom";
+/**
+ * Just a label for UIs (colours, grouping) — playback only reads the tracks — except
+ * "camera": a camera shape's own clip, a stop the presentation moves the view to
+ * (its duration is the camera move; it has no tracks).
+ */
+export type ClipKind = "entrance" | "emphasis" | "exit" | "custom" | "camera";
+
+/** Shape type of a camera: a box (of a fixed aspect ratio) the screen shows at a stop. */
+export const CAMERA_SHAPE_TYPE = "camera";
 
 export interface AnimationClip {
 	id: string;
