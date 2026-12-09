@@ -28,6 +28,7 @@ export type {
 	FrameSkin,
 	FrameSkinPiece,
 	FrameSkinPieceProps,
+	FrameSkinPlacement,
 	FrameSkinRef,
 } from "./skin/frame-skin-types.js";
 export type { FrameShapeData } from "./types.js";

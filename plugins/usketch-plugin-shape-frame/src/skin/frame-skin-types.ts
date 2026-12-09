@@ -15,6 +15,17 @@ export type FrameSide = "top" | "right" | "bottom" | "left";
  */
 export type FrameEdgeFit = "stretch" | "repeat" | "round";
 
+/**
+ * Where a skin's edges sit against the frame's box.
+ * - `inside`: within the box, from its edge inward (the box keeps its size on screen).
+ * - `center`: on the box's edge, half outside and half inside (like a thick border line).
+ * - `outside`: around the box, from its edge outward (the whole inside stays free).
+ *
+ * The skin is drawn only: the frame's bounds and hit area stay its box, so a skin that
+ * reaches outside it is not selectable there and is not part of its bounds.
+ */
+export type FrameSkinPlacement = "inside" | "center" | "outside";
+
 /** What a piece's render function is given. */
 export interface FrameSkinPieceProps {
 	/** Size of the box the piece fills, in world units (before it is turned into place). */
@@ -72,6 +83,8 @@ export interface FrameSkin {
 	edgeFit?: FrameEdgeFit;
 	/** Length of one edge tile along its side, at scale 1 (`repeat` / `round`). Default `thickness`. */
 	tileLength?: number;
+	/** Where the edges sit against the frame's box. Default `"inside"`. */
+	placement?: FrameSkinPlacement;
 }
 
 /** The skin a frame uses, stored on the frame (`FrameShapeData.frameSkin`). */
