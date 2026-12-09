@@ -101,6 +101,66 @@ describe("layoutFrameSkin", () => {
 	});
 
 	it("draws nothing on an empty frame", () => {
-		expect(layoutFrameSkin(skin, 0, 0)).toEqual({ thickness: 0, corners: [], edges: [] });
+		expect(layoutFrameSkin(skin, 0, 0)).toEqual({
+			thickness: 0,
+			outset: 0,
+			corners: [],
+			edges: [],
+		});
+	});
+
+	it("inside by default: no outset", () => {
+		expect(layoutFrameSkin(skin, 200, 100).outset).toBe(0);
+	});
+
+	it("center: the ring straddles the box's edge", () => {
+		const layout = layoutFrameSkin({ ...skin, placement: "center" }, 200, 100);
+		expect(layout.outset).toBe(5);
+		// Corners are centred on the box's corners.
+		expect(layout.corners.map((c) => [c.position, c.box.cx, c.box.cy])).toEqual([
+			["tl", 0, 0],
+			["tr", 200, 0],
+			["br", 200, 100],
+			["bl", 0, 100],
+		]);
+		// Edges are centred on the box's sides and run between the corners.
+		expect(layout.edges.map((e) => [e.position, e.box.cx, e.box.cy, e.box.width])).toEqual([
+			["top", 100, 0, 190],
+			["right", 200, 50, 90],
+			["bottom", 100, 100, 190],
+			["left", 0, 50, 90],
+		]);
+	});
+
+	it("outside: the ring goes around the box", () => {
+		const layout = layoutFrameSkin({ ...skin, placement: "outside" }, 200, 100);
+		expect(layout.outset).toBe(10);
+		expect(layout.corners.map((c) => [c.position, c.box.cx, c.box.cy])).toEqual([
+			["tl", -5, -5],
+			["tr", 205, -5],
+			["br", 205, 105],
+			["bl", -5, 105],
+		]);
+		const top = layout.edges.find((e) => e.position === "top");
+		expect(top?.box).toEqual({ cx: 100, cy: -5, width: 200, height: 10, rotation: 0 });
+		const left = layout.edges.find((e) => e.position === "left");
+		expect([left?.box.cx, left?.box.cy, left?.box.width]).toEqual([-5, 50, 100]);
+	});
+
+	it("center: the inner half of the edge takes at most half the short side", () => {
+		const layout = layoutFrameSkin({ ...skin, placement: "center", thickness: 300 }, 200, 100);
+		expect(layout.thickness).toBe(100);
+		expect(layout.outset).toBe(50);
+	});
+
+	it("outside: keeps the full width on a small frame", () => {
+		const layout = layoutFrameSkin({ ...skin, placement: "outside", thickness: 80 }, 40, 20);
+		expect(layout.thickness).toBe(80);
+		expect(layout.edges.map((e) => [e.position, e.tiles.length > 0])).toEqual([
+			["top", true],
+			["right", true],
+			["bottom", true],
+			["left", true],
+		]);
 	});
 });

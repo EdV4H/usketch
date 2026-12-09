@@ -6,6 +6,7 @@ import type {
 	FrameSide,
 	FrameSkin,
 	FrameSkinPiece,
+	FrameSkinPlacement,
 } from "./frame-skin-types.js";
 
 /** Most tiles one edge is cut into; a longer edge gets longer tiles. */
@@ -45,11 +46,19 @@ export interface FrameSkinEdgePlacement {
 }
 
 export interface FrameSkinLayout {
-	/** The edge width used (world units): the skin's, scaled, and at most half the frame's short side. */
+	/**
+	 * The edge width used (world units): the skin's, scaled, and no wider than leaves the
+	 * inside of the frame (at most half its short side inside, its short side on the edge).
+	 */
 	thickness: number;
+	/** How far the skin reaches outside the frame's box (world units): 0 when `inside`. */
+	outset: number;
 	corners: FrameSkinCornerPlacement[];
 	edges: FrameSkinEdgePlacement[];
 }
+
+/** Share of the edge width that lies outside the frame's box, by placement. */
+const OUTSIDE_SHARE: Record<FrameSkinPlacement, number> = { inside: 0, center: 0.5, outside: 1 };
 
 const CORNER_TURN: Record<FrameCorner, number> = { tl: 0, tr: 90, br: 180, bl: 270 };
 const SIDE_TURN: Record<FrameSide, number> = { top: 0, right: 90, bottom: 180, left: 270 };
@@ -88,9 +97,11 @@ export function layoutEdgeTiles(
 /**
  * Where `skin`'s pieces go on a `width` × `height` frame at `scale`. Pure.
  *
- * Corners are `t` × `t` squares (`t` = thickness × scale, at most half the short side).
- * Edges run between the corners. Pieces without an override are the top-left corner /
- * top edge turned into place; overrides are drawn as they appear.
+ * Corners are `t` × `t` squares (`t` = thickness × scale). Edges run between the corners.
+ * Pieces without an override are the top-left corner / top edge turned into place;
+ * overrides are drawn as they appear. `skin.placement` moves the whole ring outward by
+ * `outset` (half the edge width for `center`, all of it for `outside`), so the pieces may
+ * have negative coordinates or reach past `width` / `height`.
  */
 export function layoutFrameSkin(
 	skin: FrameSkin,
@@ -101,15 +112,28 @@ export function layoutFrameSkin(
 	const s = positive(scale, 1);
 	const w = Math.max(0, width);
 	const h = Math.max(0, height);
-	const t = Math.min(positive(skin.thickness, 1) * s, w / 2, h / 2);
-	const layout: FrameSkinLayout = { thickness: t, corners: [], edges: [] };
+	const share = OUTSIDE_SHARE[skin.placement ?? "inside"] ?? 0;
+	// The part of the edge inside the box, `t · (1 − share)`, may take at most half its
+	// short side; an `outside` skin takes none of it, so any width fits.
+	const inner = 1 - share;
+	const cap = inner > 0 ? Math.min(w, h) / 2 / inner : Number.POSITIVE_INFINITY;
+	const t = Math.min(positive(skin.thickness, 1) * s, cap);
+	const outset = t > 0 ? t * share : 0;
+	const layout: FrameSkinLayout = { thickness: t, outset, corners: [], edges: [] };
 	if (!(t > 0)) return layout;
 
+	// The ring's outer box: the frame's box grown by `outset` on every side.
+	const left = -outset;
+	const top = -outset;
+	const right = w + outset;
+	const bottom = h + outset;
+	const ringWidth = right - left;
+	const ringHeight = bottom - top;
 	const cornerCentre: Record<FrameCorner, [number, number]> = {
-		tl: [t / 2, t / 2],
-		tr: [w - t / 2, t / 2],
-		br: [w - t / 2, h - t / 2],
-		bl: [t / 2, h - t / 2],
+		tl: [left + t / 2, top + t / 2],
+		tr: [right - t / 2, top + t / 2],
+		br: [right - t / 2, bottom - t / 2],
+		bl: [left + t / 2, bottom - t / 2],
 	};
 	for (const position of ["tl", "tr", "br", "bl"] as const) {
 		const own = position === "tl" ? undefined : skin.corners?.[position];
@@ -124,10 +148,10 @@ export function layoutFrameSkin(
 	const fit = skin.edgeFit ?? "round";
 	const tileLength = positive(skin.tileLength, positive(skin.thickness, 1)) * s;
 	const sides: { position: FrameSide; cx: number; cy: number; length: number }[] = [
-		{ position: "top", cx: w / 2, cy: t / 2, length: w - 2 * t },
-		{ position: "right", cx: w - t / 2, cy: h / 2, length: h - 2 * t },
-		{ position: "bottom", cx: w / 2, cy: h - t / 2, length: w - 2 * t },
-		{ position: "left", cx: t / 2, cy: h / 2, length: h - 2 * t },
+		{ position: "top", cx: w / 2, cy: top + t / 2, length: ringWidth - 2 * t },
+		{ position: "right", cx: right - t / 2, cy: h / 2, length: ringHeight - 2 * t },
+		{ position: "bottom", cx: w / 2, cy: bottom - t / 2, length: ringWidth - 2 * t },
+		{ position: "left", cx: left + t / 2, cy: h / 2, length: ringHeight - 2 * t },
 	];
 	for (const { position, cx, cy, length } of sides) {
 		if (!(length > 0)) continue;
