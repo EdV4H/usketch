@@ -16,6 +16,8 @@ import {
 	type PresetOptions,
 	setClipTiming,
 } from "./animation-ops.js";
+import type { DeckTransport, DeckTransportState } from "./deck-player.js";
+import type { DeckTimeline } from "./deck-timeline.js";
 import type { AnimationPlayer, PlayerState } from "./player.js";
 import type { AnimationPreset, PresetRegistry } from "./presets.js";
 import { type IsSlide, type SlideTimeline, slideOf } from "./timeline.js";
@@ -47,6 +49,22 @@ export interface AnimationApi {
 	stop(): void;
 	getState(): PlayerState | null;
 	subscribe(listener: () => void): () => void;
+	/** The whole presentation on one time axis (for the timeline panel), played on this screen. */
+	deck: DeckApi;
+}
+
+export interface DeckApi {
+	timeline(): DeckTimeline;
+	/** Show the board at `time` ms on the deck's axis. */
+	seek(time: number): void;
+	play(): void;
+	pause(): void;
+	/** Back to the start, showing the board as it is. */
+	stop(): void;
+	/** Whether playing stops at each ▼ (a step that waits for a click). */
+	setStopAtClicks(on: boolean): void;
+	getState(): DeckTransportState;
+	subscribe(listener: () => void): () => void;
 }
 
 export const animationService = defineService<AnimationApi>("usketch-plugin-animation");
@@ -57,8 +75,9 @@ export function createAnimationApi(deps: {
 	player: AnimationPlayer;
 	presets: PresetRegistry;
 	isSlide: IsSlide;
+	transport: DeckTransport;
 }): AnimationApi {
-	const { store, commands, player, presets, isSlide } = deps;
+	const { store, commands, player, presets, isSlide, transport } = deps;
 	const run = (cmd: Command | null): boolean => {
 		if (!cmd) return false;
 		commands.execute(cmd);
@@ -86,6 +105,16 @@ export function createAnimationApi(deps: {
 		stop: () => player.reset(),
 		getState: () => player.getState(),
 		subscribe: (listener) => player.subscribe(listener),
+		deck: {
+			timeline: () => transport.deck(),
+			seek: (time) => transport.seek(time),
+			play: () => transport.play(),
+			pause: () => transport.pause(),
+			stop: () => transport.stop(),
+			setStopAtClicks: (on) => transport.setStopAtClicks(on),
+			getState: () => transport.getState(),
+			subscribe: (listener) => transport.subscribe(listener),
+		},
 	};
 }
 

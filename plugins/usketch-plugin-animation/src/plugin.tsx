@@ -7,6 +7,7 @@ import {
 } from "@edv4h/usketch-shared";
 import { useMemo, useSyncExternalStore } from "react";
 import { type AnimationApi, animationService, createAnimationApi } from "./animation-service.js";
+import { DeckTransport } from "./deck-player.js";
 import { AnimationPlayer } from "./player.js";
 import { type AnimationPreset, BUILTIN_PRESETS, PresetRegistry } from "./presets.js";
 import { registerAnimationHud } from "./register-animation-hud.js";
@@ -40,12 +41,14 @@ export function createAnimationPlugin(opts: AnimationPluginOptions = {}): Usketc
 				overrides: ctx.renderOverrides,
 				isSlide,
 			});
+			const transport = new DeckTransport({ store: ctx.store, player, isSlide });
 			const api = createAnimationApi({
 				store: ctx.store,
 				commands: ctx.commands,
 				player,
 				presets,
 				isSlide,
+				transport,
 			});
 			const offs: Array<() => void> = [];
 			offs.push(animationService.provide(ctx.services, api));
@@ -72,6 +75,7 @@ export function createAnimationPlugin(opts: AnimationPluginOptions = {}): Usketc
 
 			return () => {
 				for (const off of offs.splice(0).reverse()) off();
+				transport.destroy();
 				player.destroy();
 			};
 		},

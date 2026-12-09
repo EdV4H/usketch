@@ -10,8 +10,20 @@ export {
 	type AnimationApi,
 	animationService,
 	createAnimationApi,
+	type DeckApi,
 	getAnimationApi,
 } from "./animation-service.js";
+export { DeckTransport, type DeckTransportState } from "./deck-player.js";
+export {
+	buildDeckTimeline,
+	type DeckClip,
+	type DeckPosition,
+	type DeckSlide,
+	type DeckStep,
+	type DeckTimeline,
+	deckPositionAt,
+	deckSlides,
+} from "./deck-timeline.js";
 export { type PlayPosition, toRenderOverrides, valuesAt } from "./overrides.js";
 export { AnimationPlayer, type PlayerMode, type PlayerState } from "./player.js";
 export {

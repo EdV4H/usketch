@@ -4,7 +4,9 @@
 import { PERMISSIONS, type PluginContext, type ShapeData } from "@edv4h/usketch-shared";
 import { useSyncExternalStore } from "react";
 import type { AnimationApi } from "./animation-service.js";
+import { DECK_TIMELINE_PANEL_ID, DeckTimelinePanel } from "./deck-timeline-panel.js";
 import { DIRECTIONS, type PresetRegistry, type SlideDirection } from "./presets.js";
+import { shapeLabel } from "./shape-label.js";
 import type { IsSlide } from "./timeline.js";
 import type { ClipStart } from "./types.js";
 
@@ -175,6 +177,26 @@ export function registerAnimationHud(
 		}),
 	);
 
+	offs.push(
+		ctx.hud.registerPanel({
+			id: DECK_TIMELINE_PANEL_ID,
+			title: "発表のタイムライン",
+			placement: "side",
+			order: 20,
+			icon: () => <span aria-hidden>⏱</span>,
+			render: () => <DeckTimelinePanel ctx={ctx} api={api} openSlide={targetSlide} />,
+		}),
+	);
+	offs.push(
+		ctx.actions.register({
+			id: "animation:open-timeline",
+			label: "発表のタイムラインを開く",
+			group: "アニメーション",
+			run: () => ctx.hud.openSidePanel?.(DECK_TIMELINE_PANEL_ID),
+			isEnabled: () => typeof ctx.hud.openSidePanel === "function",
+		}),
+	);
+
 	return () => {
 		for (const off of offs.splice(0)) off();
 	};
@@ -194,13 +216,6 @@ const rowStyle = {
 	textAlign: "left" as const,
 	width: "100%",
 };
-
-function shapeLabel(s: ShapeData | undefined): string {
-	if (!s) return "?";
-	const text = (s as { text?: unknown; name?: unknown; frameTitle?: unknown }).text;
-	if (typeof text === "string" && text.trim()) return text.trim().slice(0, 16);
-	return s.type;
-}
 
 /** The selected slide's clips in play order, grouped by step. Click a row to select its shape. */
 function SlideOrderPanel({

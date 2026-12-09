@@ -15,7 +15,8 @@ import {
 	type SlideTimeline,
 } from "./timeline.js";
 
-export type PlayerMode = "present" | "preview";
+/** present: driven by the presentation; preview: a slide played on this screen; scrub: held at a moment (timeline). */
+export type PlayerMode = "present" | "preview" | "scrub";
 
 export interface PlayerState {
 	mode: PlayerMode;
@@ -48,7 +49,7 @@ function defaultReducedMotion(): boolean {
 }
 
 export class AnimationPlayer {
-	private state: (PlayerState & { startedAt: number }) | null = null;
+	private state: (PlayerState & { startedAt: number; held: number }) | null = null;
 	private rafId: number | null = null;
 	private previewTimer: ReturnType<typeof setTimeout> | null = null;
 	private readonly listeners = new Set<() => void>();
@@ -89,7 +90,7 @@ export class AnimationPlayer {
 		// Someone edits the board while it's shown: redraw the current position.
 		this.unsubscribeStore = this.store.subscribe(() => {
 			if (this.state && !this.state.playing && this.cache?.shapes !== this.store.getShapes()) {
-				this.render(Number.POSITIVE_INFINITY);
+				this.render(this.state.held);
 			}
 		});
 	}
@@ -135,12 +136,35 @@ export class AnimationPlayer {
 			playing: animate,
 			stepCount: tl.stepCount,
 			startedAt: this.now(),
+			held: Number.POSITIVE_INFINITY,
 		};
 		if (animate) this.loop();
 		else {
 			this.stopLoop();
 			this.render(Number.POSITIVE_INFINITY);
 		}
+		this.emit();
+	}
+
+	/** Hold `slide` at `elapsed` ms into `step`, without playing (scrubbing a timeline). */
+	showAt(slideId: string, step: number, elapsed: number, mode: PlayerMode = "scrub"): void {
+		this.clearPreviewTimer();
+		this.stopLoop();
+		const tl = this.timeline(slideId);
+		if (!tl) {
+			this.reset();
+			return;
+		}
+		this.state = {
+			mode,
+			slideId,
+			step: Math.max(0, Math.min(step, tl.stepCount)),
+			playing: false,
+			stepCount: tl.stepCount,
+			startedAt: this.now(),
+			held: Math.max(0, elapsed),
+		};
+		this.render(this.state.held);
 		this.emit();
 	}
 
@@ -226,6 +250,19 @@ export class AnimationPlayer {
 
 	private emit(): void {
 		const s = this.state;
+		const prev = this.snapshot;
+		if (
+			s &&
+			prev &&
+			prev.mode === s.mode &&
+			prev.slideId === s.slideId &&
+			prev.step === s.step &&
+			prev.playing === s.playing &&
+			prev.stepCount === s.stepCount
+		) {
+			return;
+		}
+		if (!s && !prev) return;
 		this.snapshot = s
 			? {
 					mode: s.mode,

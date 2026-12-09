@@ -3,6 +3,7 @@ import { createRenderOverrideRegistry } from "@edv4h/usketch-shared";
 import { createBoardStore } from "@edv4h/usketch-store";
 import { describe, expect, it } from "vitest";
 import { createAnimationApi } from "../animation-service.js";
+import { DeckTransport } from "../deck-player.js";
 import { AnimationPlayer } from "../player.js";
 import { PresetRegistry } from "../presets.js";
 import { defaultIsSlide } from "../timeline.js";
@@ -26,7 +27,22 @@ function setup() {
 		reducedMotion: () => false,
 	});
 	const presets = new PresetRegistry();
-	const api = createAnimationApi({ store, commands, player, presets, isSlide: defaultIsSlide });
+	const transport = new DeckTransport({
+		store,
+		player,
+		now: () => now,
+		raf: (cb) => frames.push(cb),
+		cancelRaf: () => {},
+		fit: () => {},
+	});
+	const api = createAnimationApi({
+		store,
+		commands,
+		player,
+		presets,
+		isSlide: defaultIsSlide,
+		transport,
+	});
 	const advance = (ms: number) => {
 		now += ms;
 		const pending = frames.splice(0);
@@ -123,5 +139,48 @@ describe("player", () => {
 		expect(overrides.get().get("b")).toEqual({ hidden: true });
 		store.updateShape("b", { "x-animation": undefined });
 		expect(overrides.get().get("b")).toBeUndefined();
+	});
+});
+
+describe("deck transport", () => {
+	it("scrubs, plays to the next ▼ and stops there, then lets go on stop", () => {
+		const { api, overrides, advance } = setup();
+		api.applyPreset(["a"], "fade-in", { duration: 1000 });
+		const deck = api.deck.timeline();
+		expect(deck.clicks.length).toBe(1);
+		const click = deck.clicks[0] as number;
+
+		api.deck.seek(0);
+		expect(api.deck.getState()).toMatchObject({ active: true, playing: false });
+		expect(overrides.get().get("a")).toEqual({ hidden: true });
+
+		api.deck.seek(click + 500);
+		const mid = overrides.get().get("a");
+		expect(mid?.opacity).toBeGreaterThan(0);
+		expect(mid?.opacity).toBeLessThan(1);
+
+		api.deck.seek(0);
+		api.deck.play();
+		advance(16);
+		advance(click);
+		expect(api.deck.getState()).toMatchObject({ waiting: true, playing: false, time: click });
+
+		api.deck.play();
+		advance(16);
+		advance(5000);
+		expect(api.deck.getState()).toMatchObject({ playing: false, time: deck.duration });
+		expect(overrides.get().size).toBe(0);
+
+		api.deck.stop();
+		expect(api.deck.getState()).toMatchObject({ active: false, time: 0 });
+		expect(api.getState()).toBeNull();
+	});
+
+	it("lets go when the presentation takes the player", () => {
+		const { api } = setup();
+		api.applyPreset(["a"], "fade-in");
+		api.deck.seek(100);
+		api.showStep("s", 1, { animate: false });
+		expect(api.deck.getState().active).toBe(false);
 	});
 });
