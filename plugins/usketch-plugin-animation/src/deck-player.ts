@@ -10,7 +10,7 @@ import {
 	deckSlides,
 } from "./deck-timeline.js";
 import type { AnimationPlayer } from "./player.js";
-import { defaultIsSlide, type IsSlide } from "./timeline.js";
+import { defaultIsSlide, type IsSlide, PAGE_SCENE_ID } from "./timeline.js";
 
 export interface DeckTransportState {
 	/** Play head on the deck's axis (ms). */
@@ -200,10 +200,38 @@ export class DeckTransport {
 		}
 		if (pos.slideId !== this.fittedSlide) {
 			this.fittedSlide = pos.slideId;
-			const slide = this.store.getShape(pos.slideId);
-			if (slide) this.fit(slide);
+			const target = this.sceneBounds(pos.slideId);
+			if (target) this.fit(target);
 		}
 		this.player.showAt(pos.slideId, pos.step, pos.elapsed, "scrub");
+	}
+
+	/** What the camera shows for a scene: the slide, or the box around the page scene's shapes. */
+	private sceneBounds(sceneId: string): ShapeData | null {
+		if (sceneId !== PAGE_SCENE_ID) return this.store.getShape(sceneId) ?? null;
+		const scene = this.deck().slides.find((s) => s.slideId === PAGE_SCENE_ID);
+		let box: { x0: number; y0: number; x1: number; y1: number } | null = null;
+		for (const c of scene?.clips ?? []) {
+			const s = this.store.getShape(c.shapeId);
+			if (!s) continue;
+			box = box
+				? {
+						x0: Math.min(box.x0, s.x),
+						y0: Math.min(box.y0, s.y),
+						x1: Math.max(box.x1, s.x + s.width),
+						y1: Math.max(box.y1, s.y + s.height),
+					}
+				: { x0: s.x, y0: s.y, x1: s.x + s.width, y1: s.y + s.height };
+		}
+		if (!box) return null;
+		return {
+			id: PAGE_SCENE_ID,
+			type: "page-scene",
+			x: box.x0,
+			y: box.y0,
+			width: box.x1 - box.x0,
+			height: box.y1 - box.y0,
+		} as ShapeData;
 	}
 
 	private update(patch: Partial<DeckTransportState>): void {

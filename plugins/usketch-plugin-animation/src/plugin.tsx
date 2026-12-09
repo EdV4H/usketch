@@ -11,7 +11,7 @@ import { DeckTransport } from "./deck-player.js";
 import { AnimationPlayer } from "./player.js";
 import { type AnimationPreset, BUILTIN_PRESETS, PresetRegistry } from "./presets.js";
 import { registerAnimationHud } from "./register-animation-hud.js";
-import { defaultIsSlide, type IsSlide } from "./timeline.js";
+import { defaultIsSlide, type IsSlide, PAGE_SCENE_ID } from "./timeline.js";
 
 export const ANIMATION_PLUGIN_ID = "usketch-plugin-animation";
 
@@ -99,9 +99,9 @@ function StepBadges({
 	// Only redone when the shapes change, not on every pan / zoom frame.
 	const badges = useMemo(() => {
 		const out: { key: string; shape: ShapeData; label: string }[] = [];
-		for (const s of rc.shapesSorted) {
-			if (!isSlide(s)) continue;
-			const tl = api.timeline(s.id);
+		const scenes = [PAGE_SCENE_ID, ...rc.shapesSorted.filter((s) => isSlide(s)).map((s) => s.id)];
+		for (const sceneId of scenes) {
+			const tl = api.timeline(sceneId);
 			if (!tl) continue;
 			const firstByShape = new Map<string, string>();
 			for (const c of tl.clips) {

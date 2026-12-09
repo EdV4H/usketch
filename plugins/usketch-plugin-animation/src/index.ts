@@ -40,11 +40,15 @@ export {
 } from "./presets.js";
 export { combineValues, cubicBezier, ease, sampleClip, sampleTrack } from "./sample.js";
 export {
+	buildSceneTimeline,
 	buildSlideTimeline,
 	defaultIsSlide,
 	type IsSlide,
+	PAGE_SCENE_ID,
 	type ScheduledClip,
 	type SlideTimeline,
+	sceneClips,
+	sceneIdOf,
 	slideClips,
 	slideOf,
 } from "./timeline.js";

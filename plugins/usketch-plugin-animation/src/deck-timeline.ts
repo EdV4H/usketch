@@ -3,9 +3,11 @@
 // rebuilt from the slides' own timelines (which come from the shapes' `x-animation`).
 import type { ShapeData } from "@edv4h/usketch-shared";
 import {
+	buildSceneTimeline,
 	buildSlideTimeline,
 	defaultIsSlide,
 	type IsSlide,
+	PAGE_SCENE_ID,
 	type ScheduledClip,
 	type SlideTimeline,
 } from "./timeline.js";
@@ -27,6 +29,7 @@ export interface DeckClip extends ScheduledClip {
 }
 
 export interface DeckSlide {
+	/** The slide's id, or PAGE_SCENE_ID for the shapes in no slide (shown first, no camera move). */
 	slideId: string;
 	index: number;
 	/** Absolute start of the slide (its camera move begins here). */
@@ -76,10 +79,15 @@ export function buildDeckTimeline(
 	const out: DeckSlide[] = [];
 	const clicks: number[] = [];
 	let t = 0;
-	slides.forEach((slide, index) => {
-		const timeline = buildSlideTimeline(shapes, slide, isSlide);
+	const scenes: { id: string; timeline: SlideTimeline }[] = [];
+	const page = buildSceneTimeline(shapes, PAGE_SCENE_ID, isSlide);
+	if (page.clips.length > 0) scenes.push({ id: PAGE_SCENE_ID, timeline: page });
+	for (const slide of slides) {
+		scenes.push({ id: slide.id, timeline: buildSlideTimeline(shapes, slide, isSlide) });
+	}
+	scenes.forEach(({ id, timeline }, index) => {
 		const start = t;
-		const contentStart = start + cameraMs;
+		const contentStart = start + (id === PAGE_SCENE_ID ? 0 : cameraMs);
 		const steps: DeckStep[] = [];
 		let cursor = contentStart;
 		for (let k = 0; k <= timeline.stepCount; k++) {
@@ -93,13 +101,13 @@ export function buildDeckTimeline(
 		const stepStart = (k: number) => steps[k]?.start ?? contentStart;
 		const clips = timeline.clips.map((c) => ({
 			...c,
-			slideId: slide.id,
+			slideId: id,
 			at: stepStart(c.step) + c.start,
 			until: stepStart(c.step) + c.end,
 		}));
 		// Leave a beat after the last step so the slide can be read before the next one.
 		const end = Math.max(cursor, contentStart) + minStep;
-		out.push({ slideId: slide.id, index, start, contentStart, end, steps, clips, timeline });
+		out.push({ slideId: id, index, start, contentStart, end, steps, clips, timeline });
 		t = end;
 	});
 	return { slides: out, duration: t, clicks };

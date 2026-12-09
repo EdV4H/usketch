@@ -4,6 +4,12 @@ import { compareZIndex, type ShapeData } from "@edv4h/usketch-shared";
 import type { AnimationClip } from "./types.js";
 import { readAnimation } from "./validate.js";
 
+/**
+ * Id of the page's own scene: shapes that are in no slide animate in it (they play from
+ * the timeline / preview, not from the presentation's →).
+ */
+export const PAGE_SCENE_ID = "__page__";
+
 /** Decides which shapes are slides. Default: frames. */
 export type IsSlide = (shape: ShapeData) => boolean;
 export const defaultIsSlide: IsSlide = (s) => s.type === "frame";
@@ -93,6 +99,35 @@ export function slideClips(
 	return out.sort(compareClipOrder);
 }
 
+/** The scene a shape animates in: its slide's id, or {@link PAGE_SCENE_ID} when it is in none. */
+export function sceneIdOf(
+	shapes: ReadonlyMap<string, ShapeData>,
+	shape: ShapeData,
+	isSlide: IsSlide = defaultIsSlide,
+): string {
+	return slideOf(shapes, shape, isSlide)?.id ?? PAGE_SCENE_ID;
+}
+
+/** Every animated shape's clips in a scene (a slide's id or {@link PAGE_SCENE_ID}), in order. */
+export function sceneClips(
+	shapes: ReadonlyMap<string, ShapeData>,
+	sceneId: string,
+	isSlide: IsSlide = defaultIsSlide,
+): { shapeId: string; clip: AnimationClip }[] {
+	if (sceneId !== PAGE_SCENE_ID) {
+		const slide = shapes.get(sceneId);
+		return slide ? slideClips(shapes, slide, isSlide) : [];
+	}
+	const out: { shapeId: string; clip: AnimationClip }[] = [];
+	for (const s of shapes.values()) {
+		if (isSlide(s)) continue;
+		const anim = readAnimation(s);
+		if (!anim || slideOf(shapes, s, isSlide)) continue;
+		for (const clip of anim.clips) out.push({ shapeId: s.id, clip });
+	}
+	return out.sort(compareClipOrder);
+}
+
 /**
  * Schedule a slide's clips into steps (PowerPoint's rules): "click" starts a new
  * step, "with" starts with the previous clip, "after" starts when the previous clip
@@ -103,11 +138,27 @@ export function buildSlideTimeline(
 	slide: ShapeData,
 	isSlide: IsSlide = defaultIsSlide,
 ): SlideTimeline {
+	return scheduleClips(slide.id, slideClips(shapes, slide, isSlide));
+}
+
+/** {@link buildSlideTimeline} for any scene, the page's own included. */
+export function buildSceneTimeline(
+	shapes: ReadonlyMap<string, ShapeData>,
+	sceneId: string,
+	isSlide: IsSlide = defaultIsSlide,
+): SlideTimeline {
+	return scheduleClips(sceneId, sceneClips(shapes, sceneId, isSlide));
+}
+
+function scheduleClips(
+	sceneId: string,
+	list: readonly { shapeId: string; clip: AnimationClip }[],
+): SlideTimeline {
 	const clips: ScheduledClip[] = [];
 	const stepDurations = [0];
 	let step = 0;
 	let prev: { start: number; end: number } | null = null;
-	for (const { shapeId, clip } of slideClips(shapes, slide, isSlide)) {
+	for (const { shapeId, clip } of list) {
 		let base: number;
 		if (clip.trigger.start === "click") {
 			step += 1;
@@ -124,5 +175,5 @@ export function buildSlideTimeline(
 		stepDurations[step] = Math.max(stepDurations[step] ?? 0, end);
 		prev = { start, end };
 	}
-	return { slideId: slide.id, clips, stepCount: step, stepDurations };
+	return { slideId: sceneId, clips, stepCount: step, stepDurations };
 }

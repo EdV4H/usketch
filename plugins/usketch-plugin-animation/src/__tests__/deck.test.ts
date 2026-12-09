@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildDeckTimeline, clickBetween, deckPositionAt } from "../deck-timeline.js";
+import { PAGE_SCENE_ID } from "../timeline.js";
 import { fadeIn, frame, mapOf, rect, withClips } from "./fixtures.js";
 
 const s1 = frame("s1", 0, 0);
@@ -52,5 +53,26 @@ describe("deck timeline", () => {
 	it("finds the next ▼ in a span", () => {
 		expect(clickBetween(deck, 900, 1100)).toBe(1000);
 		expect(clickBetween(deck, 1000, 1100)).toBeNull();
+	});
+});
+
+describe("the page's own scene", () => {
+	it("puts shapes in no slide first, without a camera move", () => {
+		const loose = withClips(rect("x", 5000, 5000), [fadeIn("cx", "a1", "click", 400)]);
+		const d = buildDeckTimeline(mapOf(s1, s2, a, b, c, loose), [s1, s2], {
+			cameraMs: 600,
+			minStepMs: 300,
+		});
+		const page = d.slides[0];
+		expect(page?.slideId).toBe(PAGE_SCENE_ID);
+		expect(page?.contentStart).toBe(0);
+		expect(page?.clips.map((x) => x.shapeId)).toEqual(["x"]);
+		expect(d.clicks[0]).toBe(0);
+		expect(d.slides[1]?.slideId).toBe("s1");
+		expect(deckPositionAt(d, 200)).toMatchObject({ slideId: PAGE_SCENE_ID, step: 1 });
+	});
+
+	it("has no page scene when every animated shape is in a slide", () => {
+		expect(deck.slides.map((s) => s.slideId)).toEqual(["s1", "s2"]);
 	});
 });

@@ -6,7 +6,7 @@ import { createAnimationApi } from "../animation-service.js";
 import { DeckTransport } from "../deck-player.js";
 import { AnimationPlayer } from "../player.js";
 import { PresetRegistry } from "../presets.js";
-import { defaultIsSlide } from "../timeline.js";
+import { defaultIsSlide, PAGE_SCENE_ID } from "../timeline.js";
 import { frame, rect } from "./fixtures.js";
 
 function setup() {
@@ -182,5 +182,23 @@ describe("deck transport", () => {
 		api.deck.seek(100);
 		api.showStep("s", 1, { animate: false });
 		expect(api.deck.getState().active).toBe(false);
+	});
+});
+
+describe("shapes in no slide", () => {
+	it("animate in the page's scene: ordered together, previewed and stepped", () => {
+		const { api, store, overrides } = setup();
+		store.addShape(rect("x", 5000, 5000));
+		store.addShape(rect("y", 5200, 5000));
+		api.applyPreset(["x"], "fade-in");
+		api.applyPreset(["y"], "fade-in");
+		const tl = api.timeline(PAGE_SCENE_ID);
+		expect(tl?.clips.map((c) => c.shapeId)).toEqual(["x", "y"]);
+		expect(tl?.stepCount).toBe(2);
+		expect(api.moveOrder("y", -1)).toBe(true);
+		expect(api.timeline(PAGE_SCENE_ID)?.clips.map((c) => c.shapeId)).toEqual(["y", "x"]);
+		api.showStep(PAGE_SCENE_ID, 1, { animate: false });
+		expect(overrides.get().get("x")).toEqual({ hidden: true });
+		expect(overrides.get().has("y")).toBe(false);
 	});
 });

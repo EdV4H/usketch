@@ -11,7 +11,7 @@ import {
 } from "@edv4h/usketch-shared";
 import { createBatchUpdateShapesCommand } from "@edv4h/usketch-store";
 import type { AnimationPreset, SlideDirection } from "./presets.js";
-import { compareClipOrder, defaultIsSlide, type IsSlide, slideClips, slideOf } from "./timeline.js";
+import { defaultIsSlide, type IsSlide, sceneClips, sceneIdOf } from "./timeline.js";
 import { ANIMATION_KEY, type AnimationClip, type ClipStart, type ShapeAnimation } from "./types.js";
 import { MAX_CLIP_MS, MAX_DELAY_MS, readAnimation } from "./validate.js";
 
@@ -39,17 +39,16 @@ function targetShapes(store: BoardStore, ids: Iterable<string>, isSlide: IsSlide
 	return out.sort((a, b) => compareZIndex(a.zIndex, b.zIndex));
 }
 
-/** An order key after every clip of `shape`'s slide (or after the shape's own clips when it has no slide). */
+/** An order key after every clip of `shape`'s scene (its slide, or the page when it is in none). */
 function orderAtEnd(
 	shapes: ReadonlyMap<string, ShapeData>,
 	shape: ShapeData,
 	isSlide: IsSlide,
 	extra: readonly string[],
 ): string {
-	const slide = slideOf(shapes, shape, isSlide);
-	const keys = slide
-		? slideClips(shapes, slide, isSlide).map((c) => c.clip.trigger.order)
-		: (readAnimation(shape)?.clips.map((c) => c.trigger.order) ?? []);
+	const keys = sceneClips(shapes, sceneIdOf(shapes, shape, isSlide), isSlide).map(
+		(c) => c.clip.trigger.order,
+	);
 	const last = [...keys, ...extra].sort().at(-1) ?? null;
 	try {
 		return zIndexBetween(last, null);
@@ -212,10 +211,7 @@ export function moveClipOrder(
 	const anim = readAnimation(shape);
 	const first = anim?.clips[0];
 	if (!shape || !anim || !first) return null;
-	const slide = slideOf(shapes, shape, isSlide);
-	const list = slide
-		? slideClips(shapes, slide, isSlide)
-		: anim.clips.map((clip) => ({ shapeId, clip })).sort(compareClipOrder);
+	const list = sceneClips(shapes, sceneIdOf(shapes, shape, isSlide), isSlide);
 	const at = list.findIndex((c) => c.shapeId === shapeId && c.clip.id === first.id);
 	if (at < 0) return null;
 	const target = at + direction;

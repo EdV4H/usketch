@@ -14,6 +14,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AnimationApi } from "./animation-service.js";
 import type { DeckClip, DeckSlide, DeckTimeline } from "./deck-timeline.js";
 import { shapeLabel } from "./shape-label.js";
+import { PAGE_SCENE_ID } from "./timeline.js";
 import type { ClipKind } from "./types.js";
 
 export const DECK_TIMELINE_PANEL_ID = "usketch-plugin-animation:deck-timeline";
@@ -52,19 +53,22 @@ function formatTime(ms: number): string {
 	return `${(ms / 1000).toFixed(1)}s`;
 }
 
-function slideTitle(slide: ShapeData | undefined, index: number): string {
+function slideTitle(slide: ShapeData | undefined, number: number): string {
 	const name = (slide as { name?: unknown } | undefined)?.name;
-	return `${index + 1}. ${typeof name === "string" && name.trim() ? name.trim().slice(0, 12) : "スライド"}`;
+	return `${number}. ${typeof name === "string" && name.trim() ? name.trim().slice(0, 12) : "スライド"}`;
 }
 
 function buildRows(deck: DeckTimeline, openSlideId: string | null, ctx: PluginContext): Row[] {
 	const rows: Row[] = [];
+	let number = 0;
 	for (const slide of deck.slides) {
+		const isPage = slide.slideId === PAGE_SCENE_ID;
+		if (!isPage) number += 1;
 		rows.push({
 			key: slide.slideId,
 			slide,
 			shapeId: null,
-			label: slideTitle(ctx.store.getShape(slide.slideId), slide.index),
+			label: isPage ? "ページ全体" : slideTitle(ctx.store.getShape(slide.slideId), number),
 			clips: slide.clips,
 		});
 		if (slide.slideId !== openSlideId) continue;
@@ -90,12 +94,12 @@ function buildRows(deck: DeckTimeline, openSlideId: string | null, ctx: PluginCo
 export function DeckTimelinePanel({
 	ctx,
 	api,
-	openSlide,
+	openScene,
 }: {
 	ctx: PluginContext;
 	api: AnimationApi;
-	/** The slide to expand (the selection's slide). */
-	openSlide: () => ShapeData | null;
+	/** The scene to expand (the selection's slide, or the page's own scene). */
+	openScene: () => string | null;
 }) {
 	const shapes = useSyncExternalStore(
 		(cb) => ctx.store.subscribe(cb),
@@ -124,7 +128,7 @@ export function DeckTimelinePanel({
 	if (deck.slides.length === 0) {
 		return (
 			<div style={{ opacity: 0.6, padding: 8 }}>
-				スライド（フレーム）を置くと、発表全体の流れがここに並びます
+				Shape にアニメーションを付けるか、スライド（フレーム）を置くと、流れがここに並びます
 			</div>
 		);
 	}
@@ -133,7 +137,7 @@ export function DeckTimelinePanel({
 		? deck.slides.find((s) => transport.time >= s.start && transport.time < s.end)
 		: undefined;
 	const openSlideId =
-		openSlide()?.id ??
+		openScene() ??
 		playheadSlide?.slideId ??
 		deck.slides.find((s) => s.clips.length > 0)?.slideId ??
 		null;
@@ -255,7 +259,8 @@ export function DeckTimelinePanel({
 					style={{ flex: 1 }}
 				/>
 				<span>
-					{deck.clicks.length} 回の → · {deck.slides.length} 枚
+					{deck.clicks.length} 回の → ·{" "}
+					{deck.slides.filter((x) => x.slideId !== PAGE_SCENE_ID).length} 枚
 				</span>
 			</div>
 			{transport.waiting && <div style={{ color: "#a5b4fc" }}>▼ クリック待ち。▶ で続けます</div>}

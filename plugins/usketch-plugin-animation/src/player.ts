@@ -9,9 +9,11 @@ import type {
 } from "@edv4h/usketch-shared";
 import { toRenderOverrides, valuesAt } from "./overrides.js";
 import {
+	buildSceneTimeline,
 	buildSlideTimeline,
 	defaultIsSlide,
 	type IsSlide,
+	PAGE_SCENE_ID,
 	type SlideTimeline,
 } from "./timeline.js";
 
@@ -95,15 +97,20 @@ export class AnimationPlayer {
 		});
 	}
 
-	/** The slide's timeline (cached while the shapes don't change). */
+	/** A scene's timeline — a slide's id or PAGE_SCENE_ID (cached while the shapes don't change). */
 	timeline(slideId: string): SlideTimeline | null {
 		const shapes = this.store.getShapes();
 		if (this.cache?.shapes !== shapes) this.cache = { shapes, bySlide: new Map() };
 		const cached = this.cache.bySlide.get(slideId);
 		if (cached) return cached;
-		const slide = shapes.get(slideId);
-		if (!slide) return null;
-		const tl = buildSlideTimeline(shapes, slide, this.isSlide);
+		let tl: SlideTimeline;
+		if (slideId === PAGE_SCENE_ID) {
+			tl = buildSceneTimeline(shapes, PAGE_SCENE_ID, this.isSlide);
+		} else {
+			const slide = shapes.get(slideId);
+			if (!slide) return null;
+			tl = buildSlideTimeline(shapes, slide, this.isSlide);
+		}
 		this.cache.bySlide.set(slideId, tl);
 		return tl;
 	}

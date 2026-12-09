@@ -7,7 +7,7 @@ import type { AnimationApi } from "./animation-service.js";
 import { DECK_TIMELINE_PANEL_ID, DeckTimelinePanel } from "./deck-timeline-panel.js";
 import { DIRECTIONS, type PresetRegistry, type SlideDirection } from "./presets.js";
 import { shapeLabel } from "./shape-label.js";
-import type { IsSlide } from "./timeline.js";
+import { type IsSlide, PAGE_SCENE_ID } from "./timeline.js";
 import type { ClipStart } from "./types.js";
 
 const NONE = "";
@@ -33,14 +33,16 @@ export function registerAnimationHud(
 		return s ? api.get(s.id)?.clips[0] : undefined;
 	};
 	const ids = () => selectedShapes().map((s) => s.id);
-	/** The slide to preview: the selected slide, or the slide of the selected shape. */
-	const targetSlide = (): ShapeData | null => {
+	/**
+	 * The scene to preview / list: the selected slide, the slide of the selected shape,
+	 * or the page's own scene for a selected shape that is in no slide.
+	 */
+	const targetScene = (): string | null => {
 		for (const id of ctx.store.getSelection()) {
 			const s = ctx.store.getShape(id);
 			if (!s) continue;
-			if (isSlide(s)) return s;
-			const slide = api.slideOf(id);
-			if (slide) return slide;
+			if (isSlide(s)) return s.id;
+			return api.slideOf(id)?.id ?? PAGE_SCENE_ID;
 		}
 		return null;
 	};
@@ -123,13 +125,13 @@ export function registerAnimationHud(
 	offs.push(
 		ctx.actions.register({
 			id: "animation:preview-slide",
-			label: "スライドのアニメをプレビュー",
+			label: "アニメをプレビュー（このスライド / ページ）",
 			group: "アニメーション",
 			run: () => {
-				const slide = targetSlide();
-				if (slide) api.preview(slide.id);
+				const scene = targetScene();
+				if (scene) api.preview(scene);
 			},
-			isEnabled: () => targetSlide() !== null,
+			isEnabled: () => targetScene() !== null,
 		}),
 	);
 	offs.push(
@@ -171,9 +173,9 @@ export function registerAnimationHud(
 	offs.push(
 		ctx.hud.registerPanel({
 			id: "usketch-plugin-animation:order",
-			title: "このスライドの順番",
+			title: "アニメの順番",
 			order: 10,
-			render: () => <SlideOrderPanel ctx={ctx} api={api} targetSlide={targetSlide} />,
+			render: () => <SlideOrderPanel ctx={ctx} api={api} targetScene={targetScene} />,
 		}),
 	);
 
@@ -184,7 +186,7 @@ export function registerAnimationHud(
 			placement: "side",
 			order: 20,
 			icon: () => <span aria-hidden>⏱</span>,
-			render: () => <DeckTimelinePanel ctx={ctx} api={api} openSlide={targetSlide} />,
+			render: () => <DeckTimelinePanel ctx={ctx} api={api} openScene={targetScene} />,
 		}),
 	);
 	offs.push(
@@ -217,15 +219,15 @@ const rowStyle = {
 	width: "100%",
 };
 
-/** The selected slide's clips in play order, grouped by step. Click a row to select its shape. */
+/** The selected scene's clips in play order, grouped by step. Click a row to select its shape. */
 function SlideOrderPanel({
 	ctx,
 	api,
-	targetSlide,
+	targetScene,
 }: {
 	ctx: PluginContext;
 	api: AnimationApi;
-	targetSlide: () => ShapeData | null;
+	targetScene: () => string | null;
 }) {
 	// Re-read on any store change (selection or shapes). The snapshot is the shapes map +
 	// selection, both kept by reference by the store until they change.
@@ -237,20 +239,22 @@ function SlideOrderPanel({
 		(cb) => ctx.store.subscribe(cb),
 		() => ctx.store.getSelection(),
 	);
-	const slide = targetSlide();
-	if (!slide) {
-		return (
-			<div style={{ opacity: 0.6 }}>スライド（フレーム）かその中の Shape を選ぶと順番が出ます</div>
-		);
+	const scene = targetScene();
+	if (!scene) {
+		return <div style={{ opacity: 0.6 }}>スライド（フレーム）か Shape を選ぶと順番が出ます</div>;
 	}
-	const tl = api.timeline(slide.id);
+	const tl = api.timeline(scene);
+	const title = scene === PAGE_SCENE_ID ? "ページ全体（フレームの外）" : null;
 	if (!tl || tl.clips.length === 0) {
-		return <div style={{ opacity: 0.6 }}>このスライドにはアニメーションがありません</div>;
+		return <div style={{ opacity: 0.6 }}>ここにはアニメーションがありません</div>;
 	}
 	const selection = ctx.store.getSelection();
 	return (
 		<div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-			<div style={{ opacity: 0.6 }}>{tl.stepCount} ステップ（→ の回数）</div>
+			<div style={{ opacity: 0.6 }}>
+				{title ? `${title} · ` : ""}
+				{tl.stepCount} ステップ（→ の回数）
+			</div>
 			{tl.clips.map((c) => {
 				const shape = ctx.store.getShape(c.shapeId);
 				const preset = c.clip.preset
