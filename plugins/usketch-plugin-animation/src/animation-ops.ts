@@ -89,7 +89,10 @@ export function applyPreset(
 	for (const shape of targetShapes(store, ids, isSlide)) {
 		const anim = readAnimation(shape);
 		const first = anim?.clips[0];
-		const duration = clampMs(opts.duration ?? first?.duration ?? preset.duration, MAX_CLIP_MS);
+		const duration = clampMs(
+			finiteOr(opts.duration, first?.duration ?? preset.duration),
+			MAX_CLIP_MS,
+		);
 		const direction = opts.direction ?? first?.direction ?? "down";
 		let clip: AnimationClip;
 		if (first) {
@@ -122,8 +125,14 @@ export function applyPreset(
 	return toCommand(store, updates);
 }
 
+/** Clamp to [0, max] whole ms. Non-finite input (NaN from a half-typed field, bad peer data) gives 0. */
 function clampMs(ms: number, max: number): number {
+	if (!Number.isFinite(ms)) return 0;
 	return Math.min(max, Math.max(0, Math.round(ms)));
+}
+
+function finiteOr(value: number | undefined, fallback: number): number {
+	return value !== undefined && Number.isFinite(value) ? value : fallback;
 }
 
 export interface ClipTiming {
@@ -152,12 +161,12 @@ export function setClipTiming(
 		if (!shape || !anim || !first) continue;
 		const clip: AnimationClip = { ...first, trigger: { ...first.trigger } };
 		if (timing.start) clip.trigger.start = timing.start;
-		if (timing.delay !== undefined) {
+		if (timing.delay !== undefined && Number.isFinite(timing.delay)) {
 			const d = clampMs(timing.delay, MAX_DELAY_MS);
 			if (d > 0) clip.trigger.delay = d;
 			else delete clip.trigger.delay;
 		}
-		if (timing.duration !== undefined) {
+		if (timing.duration !== undefined && Number.isFinite(timing.duration)) {
 			const duration = Math.max(1, clampMs(timing.duration, MAX_CLIP_MS));
 			const preset = clip.preset ? presets?.get(clip.preset) : undefined;
 			const k = first.duration > 0 ? duration / first.duration : 1;

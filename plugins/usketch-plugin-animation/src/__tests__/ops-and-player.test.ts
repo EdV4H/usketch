@@ -76,6 +76,18 @@ describe("editing", () => {
 		expect(api.timeline("s")?.clips).toEqual([]);
 	});
 
+	it("ignores non-finite lengths and delays", () => {
+		const { api } = setup();
+		api.applyPreset(["a"], "fade-in", { duration: Number.NaN });
+		const a = api.get("a")?.clips[0];
+		expect(a?.duration).toBe(500);
+		api.setTiming(["a"], { duration: Number.NaN, delay: Number.POSITIVE_INFINITY });
+		const after = api.get("a")?.clips[0];
+		expect(after?.duration).toBe(500);
+		expect(after?.trigger.delay).toBeUndefined();
+		expect(after?.tracks.opacity?.every((k) => Number.isFinite(k.t))).toBe(true);
+	});
+
 	it("doesn't animate slides themselves", () => {
 		const { api } = setup();
 		expect(api.applyPreset(["s"], "fade-in")).toBe(false);
