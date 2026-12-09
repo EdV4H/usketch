@@ -3,10 +3,11 @@ import type {
 	Command,
 	CommandRegistry,
 	ShapeData,
+	StoreEvent,
 	StoreEventType,
 } from "@edv4h/usketch-shared";
 import { computeMinimap, zIndexBetween } from "@edv4h/usketch-shared";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { SlideNavigator } from "./slide-navigator.js";
 
@@ -68,29 +69,38 @@ function computeStageRect(win: { width: number; height: number }): StageRect {
  * 通常のボード編集操作 (シェイプ選択・追加・移動) がそのまま使える。
  */
 export function PresentEditOverlay({ nav, store, commands, navigateToBoard }: Props) {
-	const [slides, setSlides] = useState<ShapeData[]>(nav.getSlides());
+	const [slides, setSlides] = useState<ShapeData[]>(() => nav.getSlides());
 	const [current, setCurrent] = useState(nav.getCurrentIndex());
 	const [stage, setStage] = useState<StageRect>(() =>
 		computeStageRect({ width: window.innerWidth, height: window.innerHeight }),
 	);
 	const lastFitRef = useRef<string>("");
-	// サムネ再描画用のリビジョン。shape が追加/更新/削除されたら bump。
-	// viewport・選択・ツールの変化ではサムネの中身は変わらないので bump しない
-	// （スライド移動の fitToBounds アニメーション中に毎フレーム全サムネを作り直さない）。
-	const [storeRev, setStoreRev] = useState(0);
+	// スライドごとのサムネのリビジョン。変化した shape の矩形（変更前・後）に重なる
+	// スライドだけ bump する。viewport・選択・ツールの変化ではサムネの中身は変わらないので
+	// bump しない（スライド移動の fitToBounds アニメーション中に毎フレーム全サムネを作り直さない）。
+	// 図形を 1 つドラッグしても、そのスライド以外のサムネは作り直さない。
+	const [thumbRevs, setThumbRevs] = useState<ReadonlyMap<string, number>>(() => new Map());
+	const slidesRef = useRef(slides);
+	slidesRef.current = slides;
 	useEffect(() => {
+		let dirty: ThumbDirty = [];
 		let scheduled = false;
 		const unsub = store.onMutation((event) => {
 			if (!THUMB_MUTATIONS.has(event.type)) return;
+			dirty = addThumbDirty(dirty, event, store);
 			if (scheduled) return;
 			scheduled = true;
 			requestAnimationFrame(() => {
 				scheduled = false;
-				setStoreRev((r) => r + 1);
+				const touched = dirty;
+				dirty = [];
+				setThumbRevs((prev) => bumpThumbRevs(prev, slidesRef.current, touched));
 			});
 		});
 		return unsub;
 	}, [store]);
+
+	const gotoIndex = useCallback((i: number) => nav.gotoIndex(i), [nav]);
 
 	useEffect(() => {
 		const unsub = nav.onChange((i) => {
@@ -202,9 +212,9 @@ export function PresentEditOverlay({ nav, store, commands, navigateToBoard }: Pr
 							slide={s}
 							index={i}
 							active={i === current}
-							onClick={() => nav.gotoIndex(i)}
+							onSelect={gotoIndex}
 							store={store}
-							storeRev={storeRev}
+							rev={thumbRevs.get(s.id) ?? 0}
 						/>
 					))}
 					<button
@@ -426,9 +436,11 @@ interface ThumbProps {
 	slide: ShapeData;
 	index: number;
 	active: boolean;
-	onClick: () => void;
+	/** クリックで `index` のスライドへ移る。メモ化を効かせるため参照を固定して渡す。 */
+	onSelect: (index: number) => void;
 	store: BoardStore;
-	storeRev: number;
+	/** このスライドの中身が変わるたびに増える（{@link bumpThumbRevs}）。 */
+	rev: number;
 }
 
 const THUMB_W = 200;
@@ -439,10 +451,17 @@ const THUMB_H = 112; // 16:9
  * `computeMinimap` でボード全体と同じ pipeline を共有し、frame bbox 内の
  * shape を minimap 矩形に畳んで SVG 化する。空スライドはグラデ背景にフォールバック。
  */
-function SlideThumb({ slide, index, active, onClick, store, storeRev }: ThumbProps) {
+const SlideThumb = memo(function SlideThumb({
+	slide,
+	index,
+	active,
+	onSelect,
+	store,
+	rev,
+}: ThumbProps) {
 	const title = getFrameLabel(slide);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: storeRev 経由で shape mutation に追随する
+	// biome-ignore lint/correctness/useExhaustiveDependencies: rev 経由で shape mutation に追随する
 	const thumb = useMemo(() => {
 		const frameBounds = {
 			x: slide.x,
@@ -450,8 +469,8 @@ function SlideThumb({ slide, index, active, onClick, store, storeRev }: ThumbPro
 			width: slide.width,
 			height: slide.height,
 		};
-		// storeRev を参照するだけで mutation 後に再計算されるようにする (実体は store から読む)
-		void storeRev;
+		// rev を参照するだけで mutation 後に再計算されるようにする (実体は store から読む)
+		void rev;
 		const all = store.getShapesSorted();
 		const inside: ShapeData[] = [];
 		for (const s of all) {
@@ -467,7 +486,7 @@ function SlideThumb({ slide, index, active, onClick, store, storeRev }: ThumbPro
 			padding: 0,
 			minSize: 1.5,
 		});
-	}, [slide.id, slide.x, slide.y, slide.width, slide.height, store, storeRev]);
+	}, [slide.id, slide.x, slide.y, slide.width, slide.height, store, rev]);
 
 	const isEmpty = thumb.rects.length === 0;
 
@@ -483,7 +502,7 @@ function SlideThumb({ slide, index, active, onClick, store, storeRev }: ThumbPro
 		>
 			<button
 				type="button"
-				onClick={onClick}
+				onClick={() => onSelect(index)}
 				style={{
 					appearance: "none",
 					border: "none",
@@ -560,12 +579,53 @@ function SlideThumb({ slide, index, active, onClick, store, storeRev }: ThumbPro
 			</button>
 		</div>
 	);
+});
+
+type Rect = { x: number; y: number; width: number; height: number };
+/** 次の rAF までに変化した shape の矩形。`"all"` は全サムネを作り直す（矩形が分からない変化）。 */
+export type ThumbDirty = Rect[] | "all";
+
+/**
+ * store イベントで中身が変わりうる矩形を `dirty` に足す。サムネは frame と矩形が重なる
+ * shape を描くので、更新は変更前・後の両方、追加は追加後の矩形。削除（消えた shape の
+ * 位置が分からない）と z-index 初期化は全サムネ。
+ */
+export function addThumbDirty(dirty: ThumbDirty, event: StoreEvent, store: BoardStore): ThumbDirty {
+	if (dirty === "all") return dirty;
+	if (event.type === "shape:updated") {
+		dirty.push(event.payload.before, event.payload.after);
+		return dirty;
+	}
+	if (event.type === "shape:added") {
+		for (const id of event.payload.ids) {
+			const shape = store.getShape(id);
+			if (!shape) return "all";
+			dirty.push(shape);
+		}
+		return dirty;
+	}
+	return "all";
 }
 
-function rectsIntersect(
-	a: { x: number; y: number; width: number; height: number },
-	b: { x: number; y: number; width: number; height: number },
-): boolean {
+/**
+ * `dirty` に重なるスライドのリビジョンを 1 つ進める。どれにも重ならなければ `prev` を
+ * そのまま返す（再レンダーしない）。
+ */
+export function bumpThumbRevs(
+	prev: ReadonlyMap<string, number>,
+	slides: readonly ShapeData[],
+	dirty: ThumbDirty,
+): ReadonlyMap<string, number> {
+	let next: Map<string, number> | null = null;
+	for (const slide of slides) {
+		if (dirty !== "all" && !dirty.some((r) => rectsIntersect(r, slide))) continue;
+		next ??= new Map(prev);
+		next.set(slide.id, (prev.get(slide.id) ?? 0) + 1);
+	}
+	return next ?? prev;
+}
+
+function rectsIntersect(a: Rect, b: Rect): boolean {
 	return !(
 		a.x + a.width <= b.x ||
 		b.x + b.width <= a.x ||
