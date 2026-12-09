@@ -44,7 +44,10 @@ describe("applyRenderOverrides", () => {
 	it("renderFxStyle only emits what changes the look", () => {
 		expect(renderFxStyle(undefined)).toEqual({});
 		expect(renderFxStyle({ opacity: 1, scale: 1 })).toEqual({});
-		expect(renderFxStyle({ opacity: 0.25, scale: 1.5 })).toEqual({ opacity: 0.25, scale: "scale(1.5)" });
+		expect(renderFxStyle({ opacity: 0.25, scale: 1.5 })).toEqual({
+			opacity: 0.25,
+			scale: "scale(1.5)",
+		});
 	});
 });
 
