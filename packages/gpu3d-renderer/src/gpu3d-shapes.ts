@@ -179,7 +179,9 @@ export class ShapePainter {
 		const due: { shape: ShapeData; scale: number; nearness: number }[] = [];
 		for (const shape of source.shapes) {
 			if (shape.hidden) continue;
-			if (!(shape.width > 0 && shape.height > 0)) continue;
+			// A line can be flat (a horizontal one has no height): only skip a shape
+			// with no size at all.
+			if (!(shape.width > 0 || shape.height > 0)) continue;
 			const def = source.registry.get(shape.type);
 			if (!def) continue;
 			const node = source.node(shape.id);

@@ -7,68 +7,29 @@ import {
 	sourceXY,
 	targetXY,
 } from "@edv4h/usketch-connector-anchor";
+import { arrowHeadPoints, arrowSizeFor, lineDashProps } from "@edv4h/usketch-shape-utils";
 import type { Point, ShapeData } from "@edv4h/usketch-shared";
 import { safeRotation } from "@edv4h/usketch-shared";
-import type { ConnectorShapeData, LineStyle } from "../types.js";
+import type { ConnectorShapeData } from "../types.js";
 
 export type { ArrowHead, LineStyle } from "../types.js";
 export type { PathType };
 export { getBoundsConnector, hitTestConnector };
 
-const ARROW_SIZE = 10;
 const LABEL_FONT_SIZE = 12;
 const LABEL_PADDING_X = 6;
 const LABEL_PADDING_Y = 3;
 
-// 矢じりの大きさは線の太さに追従させる。既定 strokeWidth=2 で従来の
-// ARROW_SIZE(=10) を維持し、太い線ほど頭も大きくなる。
-export function arrowSizeFor(strokeWidth: number): number {
-	const w = Number.isFinite(strokeWidth) && strokeWidth > 0 ? strokeWidth : 2;
-	return Math.max(ARROW_SIZE, w * 5);
-}
-
-// ── Line style ──
-
-/**
- * SVG `stroke-dasharray` / `stroke-linecap` for a line style. The pattern scales
- * with the stroke width so a thick line keeps a readable rhythm. Returns
- * `undefined` dash for a solid line (and for unknown values / bad widths).
- */
-export function lineDashProps(
-	lineStyle: LineStyle | undefined,
-	strokeWidth: number,
-): { strokeDasharray?: string; strokeLinecap?: "round" } {
-	const w = Number.isFinite(strokeWidth) && strokeWidth > 0 ? strokeWidth : 2;
-	if (lineStyle === "dashed") return { strokeDasharray: `${w * 4} ${w * 3}` };
-	// Zero-length dashes with round caps draw dots; the gap keeps them apart.
-	if (lineStyle === "dotted") return { strokeDasharray: `0 ${w * 2.5}`, strokeLinecap: "round" };
-	return {};
-}
+// The arrow head size and dash pattern are shared with the basic `line` shape
+// (`@edv4h/usketch-shape-utils`); re-exported here for existing importers.
+export { arrowSizeFor, lineDashProps };
 
 // ── Arrow head rendering ──
 
-function renderArrowHead(
-	tip: Point,
-	from: Point,
-	color: string,
-	size: number = ARROW_SIZE,
-): React.ReactElement {
-	const dx = tip.x - from.x;
-	const dy = tip.y - from.y;
-	const len = Math.hypot(dx, dy);
-	if (len === 0) return <g />;
-
-	const ux = dx / len;
-	const uy = dy / len;
-	const px = -uy;
-	const py = ux;
-
-	const p1x = tip.x - ux * size + px * size * 0.4;
-	const p1y = tip.y - uy * size + py * size * 0.4;
-	const p2x = tip.x - ux * size - px * size * 0.4;
-	const p2y = tip.y - uy * size - py * size * 0.4;
-
-	return <polygon points={`${tip.x},${tip.y} ${p1x},${p1y} ${p2x},${p2y}`} fill={color} />;
+function renderArrowHead(tip: Point, from: Point, color: string, size: number): React.ReactElement {
+	const pts = arrowHeadPoints(tip, from, size);
+	if (!pts) return <g />;
+	return <polygon points={pts.map((p) => `${p.x},${p.y}`).join(" ")} fill={color} />;
 }
 
 // ── Label rendering ──

@@ -19,4 +19,13 @@ export {
 	overlapsAny,
 } from "./free-position.js";
 export { aabbHitTest, ellipseHitTest, lineHitTest, pointInPolygon } from "./hit-test.js";
+export {
+	type ArrowHead,
+	arrowHeadPoints,
+	arrowSizeFor,
+	hasEndArrow,
+	hasStartArrow,
+	type LineStyle,
+	lineDashProps,
+} from "./line-decor.js";
 export { type AspectResizeOptions, createAspectResize, createResize } from "./resize.js";

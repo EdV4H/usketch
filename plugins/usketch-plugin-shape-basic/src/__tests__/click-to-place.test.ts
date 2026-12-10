@@ -2,6 +2,7 @@ import {
 	createActionRegistry,
 	createCommandRegistry,
 	createEventBus,
+	createServiceRegistry,
 	createShapeRegistry,
 	createToolRegistry,
 } from "@edv4h/usketch-core";
@@ -9,6 +10,7 @@ import type { CanvasPointerEvent, PluginContext, ToolContext } from "@edv4h/uske
 import { createBoardStore } from "@edv4h/usketch-store";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type BasicShapePluginOptions, createBasicShapePlugin } from "../plugin.js";
+import { getLineEnds } from "../shapes/line.js";
 
 function harness(opts?: BasicShapePluginOptions) {
 	const store = createBoardStore();
@@ -19,6 +21,7 @@ function harness(opts?: BasicShapePluginOptions) {
 		actions: createActionRegistry(),
 		commands: createCommandRegistry(),
 		events: createEventBus(),
+		services: createServiceRegistry(),
 		layers: { register: () => () => {} },
 	} as unknown as PluginContext;
 	createBasicShapePlugin(opts).setup(ctx);
@@ -93,5 +96,42 @@ describe("basic-shape-draw clickToPlace", () => {
 		for (const id of store.getShapes().keys()) store.deleteShape(id);
 		tool.onPointerUp?.(toolCtx, at(100, 100));
 		expect(shapes()).toEqual([]);
+	});
+});
+
+describe("basic-shape-draw lines", () => {
+	const shift = (e: CanvasPointerEvent) => ({ ...e, shiftKey: true }) as CanvasPointerEvent;
+
+	it("the Arrow entry draws a `line` with a forward head, end at the release point", () => {
+		const { ctx, tool, toolCtx, at, shapes } = harness();
+		ctx.events.emit("basic-shape:select-subtype", { type: "line-arrow" });
+		tool.onPointerDown?.(toolCtx, at(100, 100));
+		tool.onPointerMove?.(toolCtx, at(40, 160));
+		tool.onPointerUp?.(toolCtx, at(40, 160));
+		const [shape] = shapes();
+		expect(shape).toMatchObject({ type: "line", arrowHead: "forward" });
+		expect(getLineEnds(shape)).toEqual({ start: { x: 100, y: 100 }, end: { x: 40, y: 160 } });
+	});
+
+	it("keeps a horizontal line and Shift snaps it to 15° steps", () => {
+		const { ctx, tool, toolCtx, at, shapes } = harness();
+		ctx.events.emit("basic-shape:select-subtype", { type: "line" });
+		tool.onPointerDown?.(toolCtx, at(100, 100));
+		tool.onPointerMove?.(toolCtx, shift(at(200, 104)));
+		tool.onPointerUp?.(toolCtx, shift(at(200, 104)));
+		const [shape] = shapes();
+		expect(shape).toMatchObject({ type: "line" });
+		expect(shape.height).toBeCloseTo(0);
+		expect(shape.width).toBeGreaterThan(99);
+	});
+
+	it("click-to-place puts a horizontal line centered on the click", () => {
+		const { ctx, tool, toolCtx, at, shapes } = harness({ clickToPlace: true });
+		ctx.events.emit("basic-shape:select-subtype", { type: "line-arrow" });
+		tool.onPointerDown?.(toolCtx, at(100, 100));
+		tool.onPointerUp?.(toolCtx, at(100, 100));
+		const [shape] = shapes();
+		expect(shape).toMatchObject({ type: "line", arrowHead: "forward", height: 0, y: 100 });
+		expect(shape.x + shape.width / 2).toBe(100);
 	});
 });
