@@ -43,6 +43,11 @@ export interface PagesPluginOptions {
 	 * 書き換えるのに使う。ページの複製には使わない。
 	 */
 	transformCopy?: TransformCopy;
+	/**
+	 * ページの複製で、シェイプのほかに写すページ doc の Y.Map の名前。ホストがページごとに持つ値
+	 * （背景・名簿など）を、複製したページにも引き継ぐのに使う。
+	 */
+	pageMaps?: readonly string[];
 }
 
 /**
@@ -63,6 +68,7 @@ export function createPagesPlugin(options: PagesPluginOptions): UsketchPlugin {
 				openPageDoc: options.openPageDoc,
 				view: options.pageView,
 				transformCopy: options.transformCopy,
+				pageMaps: options.pageMaps,
 			});
 			const hasNeighbor = (step: 1 | -1) => {
 				const pages = api.list();

@@ -203,4 +203,36 @@ describe("pages-ops", () => {
 	it("copyPageContent は空のページなら何もしない", () => {
 		expect(copyPageContent(new Y.Doc(), new Y.Doc())).toBe(0);
 	});
+
+	it("copyPageContent は pageMaps の Map も写す (Y の型は作り直し、値は複製する)", () => {
+		const from = new Y.Doc();
+		const roster = from.getMap<unknown>("roster");
+		roster.set("memberIds", [1, 2]);
+		const nested = new Y.Map<unknown>();
+		roster.set("nested", nested);
+		nested.set("a", 1);
+		from.getMap<unknown>("ignored").set("x", 1);
+		const to = new Y.Doc();
+		copyPageContent(from, to, { pageMaps: ["roster"] });
+		const copied = to.getMap<unknown>("roster");
+		expect(copied.toJSON()).toEqual({ memberIds: [1, 2], nested: { a: 1 } });
+		expect(copied.get("memberIds")).not.toBe(roster.get("memberIds"));
+		expect(copied.get("nested")).not.toBe(nested);
+		expect(to.getMap("ignored").size).toBe(0);
+	});
+
+	it("複製は pageMaps を写し、名前を指定できる", async () => {
+		const { root, docs, openPageDoc } = board();
+		openPageDoc("p1").doc.getMap<unknown>("roster").set("memberIds", [7]);
+		const api = createPagesApi({
+			root,
+			currentPageId: "p1",
+			switchPage: vi.fn(),
+			openPageDoc,
+			pageMaps: ["roster"],
+		});
+		const copy = await api.duplicate("p1", { name: "案 2" });
+		expect(names(root)).toEqual(["ページ 1", "案 2"]);
+		expect(docs.get(copy.id)?.getMap<unknown>("roster").get("memberIds")).toEqual([7]);
+	});
 });
