@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-scatter
 
+## 0.3.7
+
+### Patch Changes
+
+- Updated dependencies [1dce01c]
+  - @edv4h/usketch-shape-utils@2.5.0
+
 ## 0.3.6
 
 ### Patch Changes

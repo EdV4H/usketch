@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-shape-text
 
+## 3.2.9
+
+### Patch Changes
+
+- Updated dependencies [1dce01c]
+  - @edv4h/usketch-shape-utils@2.5.0
+
 ## 3.2.8
 
 ### Patch Changes

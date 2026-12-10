@@ -1,5 +1,11 @@
 # @edv4h/usketch-plugin-presentation
 
+## 2.6.11
+
+### Patch Changes
+
+- 3916405: Presentation edit mode: moving or editing a shape now rebuilds only the slide thumbnails that the shape was or is over, instead of every thumbnail on each change (the sidebar's thumbnails are memoised).
+
 ## 2.6.10
 
 ### Patch Changes
