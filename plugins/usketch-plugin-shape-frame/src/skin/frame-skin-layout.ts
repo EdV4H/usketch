@@ -64,12 +64,14 @@ const OUTSIDE_SHARE: Record<Exclude<FrameSkinPlacement, number>, number> = {
 	outside: 1,
 };
 
-/** Share of the edge width outside the box for `placement`: 0…1 (default and junk: 0). */
+/** Share of the edge width outside the box for `placement`: 0…1 (default, NaN and junk: 0). */
 export function frameSkinOutsideShare(placement: FrameSkinPlacement | undefined): number {
 	if (typeof placement === "number") {
-		return Number.isFinite(placement) ? Math.min(1, Math.max(0, placement)) : 0;
+		return Number.isNaN(placement) ? 0 : Math.min(1, Math.max(0, placement));
 	}
-	return OUTSIDE_SHARE[placement ?? "inside"] ?? 0;
+	return placement !== undefined && Object.hasOwn(OUTSIDE_SHARE, placement)
+		? OUTSIDE_SHARE[placement]
+		: 0;
 }
 
 const CORNER_TURN: Record<FrameCorner, number> = { tl: 0, tr: 90, br: 180, bl: 270 };

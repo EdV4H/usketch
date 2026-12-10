@@ -5,7 +5,7 @@ import {
 	layoutFrameSkin,
 	MAX_TILES_PER_EDGE,
 } from "../skin/frame-skin-layout.js";
-import type { FrameSkin } from "../skin/frame-skin-types.js";
+import type { FrameSkin, FrameSkinPlacement } from "../skin/frame-skin-types.js";
 
 const corner = { src: "corner.svg" };
 const edge = { src: "edge.svg" };
@@ -195,11 +195,19 @@ describe("frameSkinOutsideShare", () => {
 		expect(frameSkinOutsideShare("outside")).toBe(1);
 	});
 
-	it("numbers are clamped to 0…1, and a non-finite one is inside", () => {
+	it("numbers are clamped to 0…1, and NaN is inside", () => {
 		expect(frameSkinOutsideShare(0.25)).toBe(0.25);
 		expect(frameSkinOutsideShare(-1)).toBe(0);
 		expect(frameSkinOutsideShare(2)).toBe(1);
+		expect(frameSkinOutsideShare(Number.POSITIVE_INFINITY)).toBe(1);
+		expect(frameSkinOutsideShare(Number.NEGATIVE_INFINITY)).toBe(0);
 		expect(frameSkinOutsideShare(Number.NaN)).toBe(0);
-		expect(frameSkinOutsideShare(Number.POSITIVE_INFINITY)).toBe(0);
+	});
+
+	it("an unknown name is inside, also one an object inherits", () => {
+		const junk = (name: string) => frameSkinOutsideShare(name as FrameSkinPlacement);
+		expect(junk("toString")).toBe(0);
+		expect(junk("constructor")).toBe(0);
+		expect(junk("sideways")).toBe(0);
 	});
 });
