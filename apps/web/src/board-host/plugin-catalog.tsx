@@ -10,6 +10,7 @@ import { createAiChatPlugin } from "@edv4h/usketch-plugin-ai-chat";
 import { createAiCopilotPlugin } from "@edv4h/usketch-plugin-ai-copilot";
 import { createAiImagePlugin } from "@edv4h/usketch-plugin-ai-image";
 import { createAiRecognizePlugin } from "@edv4h/usketch-plugin-ai-recognize";
+import { createAnimationPlugin } from "@edv4h/usketch-plugin-animation";
 import { createAssetStorePlugin } from "@edv4h/usketch-plugin-asset-store";
 import { createAvatarPlugin } from "@edv4h/usketch-plugin-avatar";
 import { createDotsBgPlugin } from "@edv4h/usketch-plugin-bg-dots";
@@ -866,6 +867,12 @@ export const PLUGIN_CATALOG: readonly CatalogEntry[] = [
 					: undefined,
 			});
 		},
+	},
+	// キーフレームアニメーション: スライド（フレーム）の中の Shape を、発表の → で 1 ステップずつ動かす。
+	{
+		id: "animation",
+		label: "アニメーション",
+		create: () => createAnimationPlugin(),
 	},
 	// スタート位置: 起動時に初期視点へ。deep-link より前に置き、URL の指定があればそちらに譲る。
 	{

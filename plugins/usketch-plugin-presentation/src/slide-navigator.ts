@@ -36,6 +36,13 @@ export interface SlideNavigatorOptions {
 	 * 値は毎回呼び出して読むので、非同期に確定するページ数にも追従する。
 	 */
 	getStepCount?: GetStepCount;
+	/**
+	 * スライドの代わりに歩く「止まる場所」の一覧（順番どおり）。null を返す間は
+	 * `isSlide` で選んだスライドを使う（例: アニメーションプラグインのカメラ Shape）。
+	 */
+	listSlides?: () => readonly ShapeData[] | null;
+	/** そのスライドに寄せるときの余白（px）。undefined なら `fitPadding`。 */
+	getFitPadding?: (slide: ShapeData) => number | undefined;
 }
 
 /**
@@ -64,6 +71,8 @@ export class SlideNavigator {
 	private readonly fitPadding: number;
 	/** スライド内ステップ数（省略時 1）。 */
 	private readonly getStepCount: GetStepCount;
+	private readonly listSlides?: () => readonly ShapeData[] | null;
+	private readonly getFitPadding?: (slide: ShapeData) => number | undefined;
 
 	constructor(
 		private readonly store: BoardStore,
@@ -73,6 +82,8 @@ export class SlideNavigator {
 		this.isSlide = options.isSlide ?? defaultIsSlide;
 		this.fitPadding = options.fitPadding ?? 40;
 		this.getStepCount = options.getStepCount ?? defaultGetStepCount;
+		this.listSlides = options.listSlides;
+		this.getFitPadding = options.getFitPadding;
 		this.getViewportSize = getViewportSize;
 		const initialSlides = this.getSlides();
 		this.frameIds = new Set(initialSlides.map((s) => s.id));
@@ -134,11 +145,15 @@ export class SlideNavigator {
 		}
 		// 既にスライドだった shape の更新（＝スライド解除も含む）は影響あり。
 		if (this.frameIds.has(id)) return true;
+		const override = this.listSlides?.();
+		if (override) return override.some((s) => s.id === id);
 		const shape = this.store.getShape(id);
 		return shape ? this.isSlide(shape) : false;
 	}
 
 	getSlides(): ShapeData[] {
+		const override = this.listSlides?.();
+		if (override) return [...override];
 		return this.store.getShapesSorted().filter((s) => this.isSlide(s));
 	}
 
@@ -205,7 +220,11 @@ export class SlideNavigator {
 				width: target.width,
 				height: target.height,
 			};
-			this.store.fitToBounds(bounds, this.getViewportSize(), this.fitPadding);
+			this.store.fitToBounds(
+				bounds,
+				this.getViewportSize(),
+				this.getFitPadding?.(target) ?? this.fitPadding,
+			);
 		}
 		this.notify();
 	}

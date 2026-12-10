@@ -7,6 +7,8 @@ import type {
 import {
 	isShapeContainer,
 	isShapeOutsideViewport,
+	readShapeRenderFx,
+	renderFxStyle,
 	safeRotation,
 	scaleRectAboutCenter,
 } from "@edv4h/usketch-shared";
@@ -155,6 +157,11 @@ const ShapeWrapper = memo(function ShapeWrapper({
 }) {
 	const bounds = { x: shape.x, y: shape.y, width: shape.width, height: shape.height };
 	const rotation = safeRotation(shape.rotation);
+	// Render-only effects (animation): fade / scale on the wrapper.
+	const fx = renderFxStyle(readShapeRenderFx(shape));
+	const transform =
+		[rotation ? `rotate(${rotation}deg)` : "", fx.scale ?? ""].filter(Boolean).join(" ") ||
+		undefined;
 
 	// Containers use pointerEvents: none to let children receive clicks
 	const boosted = selected && !isContainer && overDropTarget;
@@ -170,8 +177,9 @@ const ShapeWrapper = memo(function ShapeWrapper({
 				height: bounds.height,
 				zIndex: boosted ? index + DROP_TARGET_Z_BOOST : index,
 				pointerEvents: isContainer ? "none" : "auto",
-				transform: rotation ? `rotate(${rotation}deg)` : undefined,
+				transform,
 				transformOrigin: "center center",
+				opacity: fx.opacity,
 			}}
 		>
 			<ShapeContent shape={shape} def={def} />

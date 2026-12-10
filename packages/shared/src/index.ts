@@ -119,6 +119,18 @@ export {
 } from "./projection-3d.js";
 // Read-only pages (view-only viewers)
 export { applyExternal, isReadOnly, isToolUsable } from "./read-only.js";
+// Render-only overrides (draw a shape differently this frame without writing the store)
+export {
+	applyRenderOverrides,
+	createRenderOverrideRegistry,
+	mergeRenderOverride,
+	type RenderOverrideRegistry,
+	readShapeRenderFx,
+	renderFxStyle,
+	SHAPE_RENDER_FX_KEY,
+	type ShapeRenderFx,
+	type ShapeRenderOverride,
+} from "./render-overrides.js";
 // Service seam (typed host-facing plugin APIs over ctx.services / app.services)
 export { defineService, type ServiceHandle } from "./service.js";
 export {
@@ -199,6 +211,8 @@ export {
 	view3dShapeSourceService,
 	view3dShapeWallColor,
 } from "./shape-view-3d-layout.js";
+// Extra steps inside a presentation slide (animations etc.)
+export { type SlideStepProvider, slideStepService } from "./slide-steps.js";
 // Solid height (what stands on the ground, e.g. raised shapes)
 export { type SolidHeightApi, solidHeightService } from "./solid-height.js";
 // Geometry

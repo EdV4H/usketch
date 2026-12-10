@@ -1,5 +1,6 @@
 import type { CanvasPointerEvent, Point, RenderMode, ShapeData } from "@edv4h/usketch-shared";
 import {
+	applyRenderOverrides,
 	compareZIndex,
 	DEFAULT_THEME,
 	overlayFrameStyle,
@@ -14,6 +15,7 @@ import { dispatchDropToRegistry, extractPasteContent } from "../external-content
 import { gestureStep, type PointerSample } from "../gesture.js";
 import { useFilterPredicate } from "../hooks/use-filter-predicate.js";
 import { useInteractingListeners } from "../hooks/use-interacting.js";
+import { useRenderOverrides } from "../hooks/use-render-overrides.js";
 import { useStoreSubscribe } from "../hooks/use-store-subscribe.js";
 import { useTimeTravelShapes } from "../hooks/use-time-travel.js";
 import { useView3dOverscan } from "../hooks/use-view-3d-overscan.js";
@@ -658,6 +660,7 @@ export function Canvas({ touchGestures = true }: CanvasProps = {}) {
 
 	const filterPredicate = useFilterPredicate(app.events);
 	const timeTravelShapes = useTimeTravelShapes(app.events);
+	const renderOverrides = useRenderOverrides(app.renderOverrides);
 
 	const filteredShapes = useMemo(
 		() =>
@@ -671,7 +674,7 @@ export function Canvas({ touchGestures = true }: CanvasProps = {}) {
 		[shapes, filterPredicate, timeTravelShapes],
 	);
 
-	const shapesSorted = useMemo(
+	const storeSortedShapes = useMemo(
 		() =>
 			sortRenderShapes(
 				filteredShapes,
@@ -679,6 +682,19 @@ export function Canvas({ touchGestures = true }: CanvasProps = {}) {
 			),
 		[filteredShapes, shapes, timeTravelShapes, app.store],
 	);
+
+	// Render-only overrides (animation …) on top of the live shapes. A time-travel
+	// snapshot shows the past as it was, so it isn't overridden.
+	const { shapesSorted, renderShapes } = useMemo(() => {
+		if (timeTravelShapes || renderOverrides.size === 0) {
+			return { shapesSorted: storeSortedShapes, renderShapes: filteredShapes };
+		}
+		const sorted = applyRenderOverrides(storeSortedShapes, renderOverrides);
+		if (sorted === storeSortedShapes) {
+			return { shapesSorted: storeSortedShapes, renderShapes: filteredShapes };
+		}
+		return { shapesSorted: sorted, renderShapes: new Map(sorted.map((s) => [s.id, s])) };
+	}, [storeSortedShapes, filteredShapes, renderOverrides, timeTravelShapes]);
 
 	// Visible region in world coords (screenToWorld of the top-left + size/zoom).
 	// width/height are 0 until the container is measured — consumers treat that as
@@ -694,7 +710,7 @@ export function Canvas({ touchGestures = true }: CanvasProps = {}) {
 
 	const renderCtx = {
 		viewport,
-		shapes: filteredShapes,
+		shapes: renderShapes,
 		shapesSorted,
 		selection,
 		hoveredShapeId,
