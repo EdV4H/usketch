@@ -40,15 +40,4 @@ export function ellipseGpuPrimitive(data: ShapeData): GpuPrimitive {
 	};
 }
 
-export function lineGpuPrimitive(data: ShapeData): GpuPrimitive {
-	const vertices = new Float32Array([data.x, data.y, data.x + data.width, data.y + data.height]);
-	return {
-		kind: "polyline",
-		bounds: { x: data.x, y: data.y, width: data.width, height: data.height },
-		vertices,
-		fill: [0, 0, 0, 0],
-		stroke: cssColorToRgbaOrDefault(data.style.stroke),
-		strokeWidth: data.style.strokeWidth,
-		opacity: data.style.opacity,
-	};
-}
+export { lineGpuPrimitive } from "./shapes/line.js";

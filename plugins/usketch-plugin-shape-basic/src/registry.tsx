@@ -3,14 +3,24 @@ import type { ReactElement } from "react";
 import { createDefaultArrow } from "./shapes/arrow.js";
 import { createDefaultDiamond } from "./shapes/diamond.js";
 import { createDefaultEllipse } from "./shapes/ellipse.js";
-import { createDefaultLine } from "./shapes/line.js";
+import { createDefaultArrowLine, createDefaultLine } from "./shapes/line.js";
 import { createDefaultRectangle } from "./shapes/rectangle.js";
 import { createDefaultRoundedRect } from "./shapes/rounded-rect.js";
 import { createDefaultStar } from "./shapes/star.js";
 import { createDefaultTriangle } from "./shapes/triangle.js";
 
 export interface BasicShapeSubtype {
+	/**
+	 * The picker entry's id (the `basic-shape:subtype` value). Also the Shape
+	 * type it draws unless {@link shapeType} says otherwise.
+	 */
 	type: string;
+	/**
+	 * The Shape type this entry draws, when it differs from {@link type}: an
+	 * entry that draws an existing type with other defaults (the arrow line is
+	 * a `line` with an arrow head). Unset = `type`.
+	 */
+	shapeType?: string;
 	label: string;
 	icon: () => ReactElement;
 	createDefault: (params: { id: string; x: number; y: number }) => ShapeData;
@@ -87,7 +97,7 @@ function StarIcon() {
 	);
 }
 
-function ArrowIcon() {
+function BlockArrowIcon() {
 	return (
 		<svg width="16" height="16" viewBox="0 0 16 16">
 			<polygon
@@ -96,6 +106,23 @@ function ArrowIcon() {
 				stroke="currentColor"
 				strokeWidth="1.2"
 			/>
+		</svg>
+	);
+}
+
+function ArrowLineIcon() {
+	return (
+		<svg width="16" height="16" viewBox="0 0 16 16">
+			<line
+				x1="2"
+				y1="14"
+				x2="12"
+				y2="4"
+				stroke="currentColor"
+				strokeWidth="1.5"
+				strokeLinecap="round"
+			/>
+			<polygon points="14,2 8.5,3.5 12.5,7.5" fill="currentColor" />
 		</svg>
 	);
 }
@@ -160,17 +187,25 @@ export const BASIC_SHAPE_SUBTYPES: BasicShapeSubtype[] = [
 		defaultSize: { width: 100, height: 100 },
 	},
 	{
-		type: "arrow",
-		label: "Arrow",
-		icon: ArrowIcon,
-		createDefault: createDefaultArrow,
-		defaultSize: { width: 120, height: 60 },
-	},
-	{
 		type: "line",
 		label: "Line",
 		icon: LineIcon,
 		createDefault: createDefaultLine,
-		defaultSize: { width: 100, height: 4 },
+		defaultSize: { width: 100, height: 0 },
+	},
+	{
+		type: "line-arrow",
+		shapeType: "line",
+		label: "Arrow",
+		icon: ArrowLineIcon,
+		createDefault: createDefaultArrowLine,
+		defaultSize: { width: 100, height: 0 },
+	},
+	{
+		type: "arrow",
+		label: "Block arrow",
+		icon: BlockArrowIcon,
+		createDefault: createDefaultArrow,
+		defaultSize: { width: 120, height: 60 },
 	},
 ];

@@ -27,7 +27,8 @@ const shapeInputSchema = z
 			.string()
 			.describe(
 				'シェイプタイプ: "rectangle" | "rounded-rect" | "ellipse" | "triangle" | "diamond" | "star" | "arrow" | "line" | "text" | "board-portal" | "freedraw" | "group" | "frame" | "connector" + wireframe系21種。' +
-					"group→childrenIds不要(別途parentIdで管理) / frame→frameTitle(string) / connector→sourceId,targetId,sourceAnchor,targetAnchor,arrowHead,pathType。" +
+					"group→childrenIds不要(別途parentIdで管理) / frame→frameTitle(string) / connector→sourceId,targetId,sourceAnchor,targetAnchor,arrowHead,pathType / " +
+					'line(図形につながらない線・矢印)→始点と終点はbox(x,y,width,height)の対角、lineDirection("down-right"|"down-left"|"up-right"|"up-left", 始点→終点の向き)・arrowHead("none"|"forward"|"backward"|"both")・lineStyle("solid"|"dashed"|"dotted")。水平線はheight 0 / arrow→太い矢印(direction)。' +
 					"[Form] wireframe-button(label,variant) / wireframe-input(placeholder,inputLabel,inputType) / wireframe-select(placeholder,options[]) / wireframe-checkbox(checkboxLabel,checked). " +
 					"[Nav] wireframe-navbar(items[],brand) / wireframe-tabs(tabs[],activeIndex) / wireframe-breadcrumb(items[]) / wireframe-sidebar(items[],sidebarTitle). " +
 					"[Content] wireframe-card(cardTitle,cardContent) / wireframe-avatar(avatarLabel) / wireframe-image(imageAlt) / wireframe-badge(badgeLabel,badgeVariant) / wireframe-table(columns[],rows) / wireframe-list(listItems[]). " +
