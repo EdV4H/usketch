@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-shape-connector
 
+## 3.6.1
+
+### Patch Changes
+
+- 1dce01c: 矢じりと線種の描画処理を `@edv4h/usketch-shape-utils` に移した（`arrowSizeFor` / `lineDashProps` / `arrowHeadPoints` / `hasStartArrow` / `hasEndArrow` と型 `ArrowHead` / `LineStyle`）。コネクタはそこから使うようになったが、見た目は変わらない。基本図形の線に矢じりを付けるための準備。
+- Updated dependencies [1dce01c]
+  - @edv4h/usketch-shape-utils@2.5.0
+
 ## 3.6.0
 
 ### Minor Changes

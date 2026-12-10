@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-shape-sticky
 
+## 3.1.35
+
+### Patch Changes
+
+- Updated dependencies [1dce01c]
+  - @edv4h/usketch-shape-utils@2.5.0
+
 ## 3.1.34
 
 ### Patch Changes

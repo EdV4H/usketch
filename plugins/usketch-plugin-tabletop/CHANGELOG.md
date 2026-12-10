@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-tabletop
 
+## 0.7.1
+
+### Patch Changes
+
+- Updated dependencies [1dce01c]
+  - @edv4h/usketch-shape-utils@2.5.0
+
 ## 0.7.0
 
 ### Minor Changes

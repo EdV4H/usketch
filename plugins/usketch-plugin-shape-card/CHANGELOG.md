@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-shape-card
 
+## 1.9.8
+
+### Patch Changes
+
+- Updated dependencies [1dce01c]
+  - @edv4h/usketch-shape-utils@2.5.0
+
 ## 1.9.7
 
 ### Patch Changes
