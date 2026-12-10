@@ -45,6 +45,8 @@ export interface PagesApiDeps {
 	view?: PageView;
 	/** {@link PagesApi.copyShapes} で写したシェイプを、置く前に書き換える。 */
 	transformCopy?: TransformCopy;
+	/** ページの複製で、シェイプのほかに写すページ doc の Y.Map の名前（copyPageContent の `pageMaps`）。 */
+	pageMaps?: readonly string[];
 	now?: () => number;
 }
 
@@ -80,7 +82,8 @@ export interface PagesApi {
 	/** `step` だけ前後へ動かす。 */
 	move(pageId: string, step: number): PageMeta;
 	readonly canDuplicate: boolean;
-	duplicate(pageId: string, options?: { open?: boolean }): Promise<PageMeta>;
+	/** ページを複製する。`name` を省くと「元の名前 のコピー」。 */
+	duplicate(pageId: string, options?: { open?: boolean; name?: string }): Promise<PageMeta>;
 	/** 最後の 1 枚なら false（削除しない）。 */
 	canDelete(pageId: string): boolean;
 	/** 削除する（戻せる）。今のページなら隣のページへ移る。 */
@@ -207,7 +210,10 @@ export function createPagesApi(deps: PagesApiDeps): PagesApi {
 		canDuplicate: deps.openPageDoc !== undefined,
 		async duplicate(pageId, options = {}) {
 			if (!deps.openPageDoc) throw new Error("Duplicating pages needs openPageDoc");
-			const page = await duplicatePage(root, pageId, deps.openPageDoc);
+			const page = await duplicatePage(root, pageId, deps.openPageDoc, {
+				name: options.name,
+				pageMaps: deps.pageMaps,
+			});
 			if (options.open) deps.switchPage(page.id);
 			return page;
 		},

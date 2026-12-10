@@ -15,7 +15,7 @@ export {
 } from "./page-transfer.js";
 export type { PagesApi, PagesApiDeps, PageView } from "./pages-api.js";
 export { createPagesApi } from "./pages-api.js";
-export type { OpenPageDoc } from "./pages-ops.js";
+export type { CopyPageContentOptions, OpenPageDoc } from "./pages-ops.js";
 export {
 	copyName,
 	copyPageContent,
