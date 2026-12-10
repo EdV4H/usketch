@@ -21,6 +21,7 @@
 		"@edv4h/usketch-canvas-engine": "workspace:*",
 		"@edv4h/usketch-connector-anchor": "workspace:*",
 		"@edv4h/usketch-core": "workspace:*",
+		"@edv4h/usketch-shape-utils": "workspace:*",
 		"@edv4h/usketch-shared": "workspace:*",
 		"@edv4h/usketch-store": "workspace:*"
 	},
