@@ -57,8 +57,22 @@ export interface FrameSkinLayout {
 	edges: FrameSkinEdgePlacement[];
 }
 
-/** Share of the edge width that lies outside the frame's box, by placement. */
-const OUTSIDE_SHARE: Record<FrameSkinPlacement, number> = { inside: 0, center: 0.5, outside: 1 };
+/** Share of the edge width that lies outside the frame's box, by named placement. */
+const OUTSIDE_SHARE: Record<Exclude<FrameSkinPlacement, number>, number> = {
+	inside: 0,
+	center: 0.5,
+	outside: 1,
+};
+
+/** Share of the edge width outside the box for `placement`: 0…1 (default, NaN and junk: 0). */
+export function frameSkinOutsideShare(placement: FrameSkinPlacement | undefined): number {
+	if (typeof placement === "number") {
+		return Number.isNaN(placement) ? 0 : Math.min(1, Math.max(0, placement));
+	}
+	return placement !== undefined && Object.hasOwn(OUTSIDE_SHARE, placement)
+		? OUTSIDE_SHARE[placement]
+		: 0;
+}
 
 const CORNER_TURN: Record<FrameCorner, number> = { tl: 0, tr: 90, br: 180, bl: 270 };
 const SIDE_TURN: Record<FrameSide, number> = { top: 0, right: 90, bottom: 180, left: 270 };
@@ -100,8 +114,8 @@ export function layoutEdgeTiles(
  * Corners are `t` × `t` squares (`t` = thickness × scale). Edges run between the corners.
  * Pieces without an override are the top-left corner / top edge turned into place;
  * overrides are drawn as they appear. `skin.placement` moves the whole ring outward by
- * `outset` (half the edge width for `center`, all of it for `outside`), so the pieces may
- * have negative coordinates or reach past `width` / `height`.
+ * `outset` (half the edge width for `center`, all of it for `outside`, the given share for
+ * a number), so the pieces may have negative coordinates or reach past `width` / `height`.
  */
 export function layoutFrameSkin(
 	skin: FrameSkin,
@@ -112,7 +126,7 @@ export function layoutFrameSkin(
 	const s = positive(scale, 1);
 	const w = Math.max(0, width);
 	const h = Math.max(0, height);
-	const share = OUTSIDE_SHARE[skin.placement ?? "inside"] ?? 0;
+	const share = frameSkinOutsideShare(skin.placement);
 	// The part of the edge inside the box, `t · (1 − share)`, may take at most half its
 	// short side; an `outside` skin takes none of it, so any width fits.
 	const inner = 1 - share;

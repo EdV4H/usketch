@@ -20,11 +20,15 @@ export type FrameEdgeFit = "stretch" | "repeat" | "round";
  * - `inside`: within the box, from its edge inward (the box keeps its size on screen).
  * - `center`: on the box's edge, half outside and half inside (like a thick border line).
  * - `outside`: around the box, from its edge outward (the whole inside stays free).
+ * - a number from 0 to 1: the share of the edge width that lies outside the box, for art
+ *   whose line is not centred in its band (e.g. `0.25` puts the box's edge a quarter of
+ *   the way in from the outer side). `inside` is 0, `center` 0.5 and `outside` 1. A number
+ *   outside 0…1 is clamped to it, and NaN (like an unknown name) is `inside`.
  *
  * The skin is drawn only: the frame's bounds and hit area stay its box, so a skin that
  * reaches outside it is not selectable there and is not part of its bounds.
  */
-export type FrameSkinPlacement = "inside" | "center" | "outside";
+export type FrameSkinPlacement = "inside" | "center" | "outside" | number;
 
 /** What a piece's render function is given. */
 export interface FrameSkinPieceProps {
