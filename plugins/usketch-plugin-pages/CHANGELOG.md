@@ -1,5 +1,11 @@
 # @edv4h/usketch-plugin-pages
 
+## 0.5.0
+
+### Minor Changes
+
+- e069cfa: ページの複製で、シェイプのほかにホストが指定したページ doc の Y.Map も写せるようにする（`createPagesPlugin({ pageMaps })` / `createPagesApi({ pageMaps })` / `copyPageContent(from, to, { pageMaps })`）。`api.duplicate(pageId, { name })` で複製したページの名前も指定できる。
+
 ## 0.4.1
 
 ### Patch Changes
