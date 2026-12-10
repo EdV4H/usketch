@@ -5,6 +5,7 @@ export {
 	type FrameSkinEdgePlacement,
 	type FrameSkinLayout,
 	type FrameSkinTile,
+	frameSkinOutsideShare,
 	layoutEdgeTiles,
 	layoutFrameSkin,
 	MAX_TILES_PER_EDGE,

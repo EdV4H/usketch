@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { layoutEdgeTiles, layoutFrameSkin, MAX_TILES_PER_EDGE } from "../skin/frame-skin-layout.js";
+import {
+	frameSkinOutsideShare,
+	layoutEdgeTiles,
+	layoutFrameSkin,
+	MAX_TILES_PER_EDGE,
+} from "../skin/frame-skin-layout.js";
 import type { FrameSkin } from "../skin/frame-skin-types.js";
 
 const corner = { src: "corner.svg" };
@@ -162,5 +167,39 @@ describe("layoutFrameSkin", () => {
 			["bottom", true],
 			["left", true],
 		]);
+	});
+
+	it("a number: that share of the edge width lies outside the box", () => {
+		const layout = layoutFrameSkin({ ...skin, placement: 0.25, thickness: 40 }, 200, 100);
+		expect(layout.outset).toBe(10);
+		expect(layout.corners.map((c) => [c.position, c.box.cx, c.box.cy])).toEqual([
+			["tl", 10, 10],
+			["tr", 190, 10],
+			["br", 190, 90],
+			["bl", 10, 90],
+		]);
+	});
+
+	it("a number: the inner part of the edge takes at most half the short side", () => {
+		const layout = layoutFrameSkin({ ...skin, placement: 0.75, thickness: 300 }, 200, 100);
+		expect(layout.thickness).toBe(200);
+		expect(layout.outset).toBe(150);
+	});
+});
+
+describe("frameSkinOutsideShare", () => {
+	it("named placements", () => {
+		expect(frameSkinOutsideShare(undefined)).toBe(0);
+		expect(frameSkinOutsideShare("inside")).toBe(0);
+		expect(frameSkinOutsideShare("center")).toBe(0.5);
+		expect(frameSkinOutsideShare("outside")).toBe(1);
+	});
+
+	it("numbers are clamped to 0…1, and a non-finite one is inside", () => {
+		expect(frameSkinOutsideShare(0.25)).toBe(0.25);
+		expect(frameSkinOutsideShare(-1)).toBe(0);
+		expect(frameSkinOutsideShare(2)).toBe(1);
+		expect(frameSkinOutsideShare(Number.NaN)).toBe(0);
+		expect(frameSkinOutsideShare(Number.POSITIVE_INFINITY)).toBe(0);
 	});
 });
