@@ -18,7 +18,7 @@
 	},
 	"dependencies": {
 		"@edv4h/usketch-server-core": "workspace:*",
-		"hono": "5.0.0"
+		"hono": "5.0.1"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "5.20261208.1",
