@@ -106,7 +106,7 @@
 		"@edv4h/usketch-shared": "workspace:*",
 		"@edv4h/usketch-store": "workspace:*",
 		"@edv4h/usketch-sync": "workspace:*",
-		"better-auth": "1.6.29",
+		"better-auth": "1.7.30",
 		"pdfjs-dist": "6.5.438",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
