@@ -301,7 +301,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   apps/server:
     dependencies:
@@ -352,7 +352,7 @@ importers:
         version: 0.9.1(hono@5.0.1)(zod@4.6.7)
       better-auth:
         specifier: 1.6.29
-        version: 1.6.29(@cloudflare/workers-types@5.20261209.1)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261209.1)(kysely@0.29.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))
+        version: 1.6.29(@cloudflare/workers-types@5.20261209.1)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261209.1)(kysely@0.29.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261209.1)(kysely@0.29.3)
@@ -377,10 +377,10 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))
       wrangler:
         specifier: 4.173.1
-        version: 4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))
+        version: 4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))
 
   apps/web:
     dependencies:
@@ -668,7 +668,7 @@ importers:
         version: link:../../packages/sync
       better-auth:
         specifier: 1.6.29
-        version: 1.6.29(@cloudflare/workers-types@5.20261209.1)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261209.1)(kysely@0.29.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))
+        version: 1.6.29(@cloudflare/workers-types@5.20261209.1)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261209.1)(kysely@0.29.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))
       pdfjs-dist:
         specifier: 6.5.438
         version: 6.5.438
@@ -708,10 +708,10 @@ importers:
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))
       wrangler:
         specifier: 4.173.1
-        version: 4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))
+        version: 4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))
 
   examples/usketch-plugin-acme-shape-basic:
     dependencies:
@@ -754,14 +754,14 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
       jsdom:
-        specifier: 31.0.1
-        version: 31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
+        specifier: 31.2.0
+        version: 31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
       typescript:
         specifier: 7.0.2
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/core:
     dependencies:
@@ -774,7 +774,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/css3d-renderer:
     dependencies:
@@ -795,8 +795,8 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
       jsdom:
-        specifier: 31.0.1
-        version: 31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
+        specifier: 31.2.0
+        version: 31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
@@ -805,7 +805,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/dom-renderer:
     dependencies:
@@ -826,14 +826,14 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
       jsdom:
-        specifier: 31.0.1
-        version: 31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
+        specifier: 31.2.0
+        version: 31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
       typescript:
         specifier: 7.0.2
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/gpu-renderer:
     dependencies:
@@ -861,7 +861,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/gpu3d-renderer:
     dependencies:
@@ -882,8 +882,8 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
       jsdom:
-        specifier: 31.0.1
-        version: 31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
+        specifier: 31.2.0
+        version: 31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
@@ -892,7 +892,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/map-icons:
     devDependencies:
@@ -901,7 +901,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/server-core:
     dependencies:
@@ -920,7 +920,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/shared:
     dependencies:
@@ -942,7 +942,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/store:
     dependencies:
@@ -958,7 +958,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/sync:
     dependencies:
@@ -983,7 +983,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/ui:
     dependencies:
@@ -999,7 +999,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/usketch-connector-anchor:
     dependencies:
@@ -1012,7 +1012,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/usketch-demo-permissions:
     dependencies:
@@ -1028,7 +1028,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/usketch-permissions-casl:
     dependencies:
@@ -1044,7 +1044,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/usketch-presence-motion:
     devDependencies:
@@ -1053,7 +1053,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/usketch-session-gather:
     dependencies:
@@ -1072,7 +1072,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
       yjs:
         specifier: ^13.6.0
         version: 13.6.33
@@ -1084,7 +1084,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/usketch-session-respond:
     dependencies:
@@ -1103,7 +1103,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
       yjs:
         specifier: ^13.6.0
         version: 13.6.33
@@ -1128,7 +1128,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/usketch-shape-utils:
     dependencies:
@@ -1153,7 +1153,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/usketch-tool-helpers:
     dependencies:
@@ -1169,7 +1169,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-activity-feed:
     dependencies:
@@ -1191,7 +1191,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-ai-actions:
     dependencies:
@@ -1216,7 +1216,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-ai-agent:
     dependencies:
@@ -1229,7 +1229,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-ai-chat:
     dependencies:
@@ -1254,7 +1254,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-ai-copilot:
     dependencies:
@@ -1276,7 +1276,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-ai-image:
     dependencies:
@@ -1292,7 +1292,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-ai-recognize:
     dependencies:
@@ -1308,7 +1308,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-ai-voice:
     dependencies:
@@ -1324,7 +1324,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-asset-store:
     dependencies:
@@ -1340,7 +1340,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-avatar:
     dependencies:
@@ -1362,7 +1362,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-bg-dots:
     dependencies:
@@ -1384,7 +1384,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-bg-grid:
     dependencies:
@@ -1406,7 +1406,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-bg-layer:
     dependencies:
@@ -1425,7 +1425,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-board-info-panel:
     dependencies:
@@ -1450,7 +1450,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-canvas-filter:
     dependencies:
@@ -1472,7 +1472,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-character:
     dependencies:
@@ -1500,7 +1500,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-comments:
     dependencies:
@@ -1522,7 +1522,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-community-chat:
     dependencies:
@@ -1547,7 +1547,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-container:
     dependencies:
@@ -1563,7 +1563,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-croupier:
     dependencies:
@@ -1594,7 +1594,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-dashboard:
     dependencies:
@@ -1616,7 +1616,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-debug-hud:
     dependencies:
@@ -1635,7 +1635,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-deep-link:
     dependencies:
@@ -1654,7 +1654,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-dice:
     dependencies:
@@ -1685,7 +1685,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-domain-design:
     dependencies:
@@ -1725,7 +1725,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-edge-pan:
     dependencies:
@@ -1738,7 +1738,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-effect-ripple:
     dependencies:
@@ -1760,7 +1760,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-elevation:
     dependencies:
@@ -1784,8 +1784,8 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
       jsdom:
-        specifier: 31.0.1
-        version: 31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
+        specifier: 31.2.0
+        version: 31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
@@ -1794,7 +1794,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-export:
     dependencies:
@@ -1825,7 +1825,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-follow-me:
     dependencies:
@@ -1847,7 +1847,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-free-position:
     dependencies:
@@ -1863,7 +1863,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-history:
     dependencies:
@@ -1882,7 +1882,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-key-settings:
     dependencies:
@@ -1904,7 +1904,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-keyboard-shortcuts:
     dependencies:
@@ -1929,7 +1929,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-laser:
     dependencies:
@@ -1951,7 +1951,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-map:
     dependencies:
@@ -1976,7 +1976,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-markdown-to-shape:
     dependencies:
@@ -2004,7 +2004,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-mode7:
     dependencies:
@@ -2032,7 +2032,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-pages:
     dependencies:
@@ -2060,7 +2060,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-pdf-import:
     dependencies:
@@ -2087,14 +2087,14 @@ importers:
         specifier: 19.3.3
         version: 19.3.3
       jsdom:
-        specifier: 31.0.1
-        version: 31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
+        specifier: 31.2.0
+        version: 31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
       typescript:
         specifier: 7.0.2
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-portal:
     dependencies:
@@ -2116,7 +2116,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-presence-activity:
     dependencies:
@@ -2141,7 +2141,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-presence-cursor:
     dependencies:
@@ -2163,7 +2163,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-presence-enhanced:
     dependencies:
@@ -2185,7 +2185,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-presentation:
     dependencies:
@@ -2213,7 +2213,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-reactions:
     dependencies:
@@ -2235,7 +2235,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-scatter:
     dependencies:
@@ -2251,7 +2251,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-server-ai:
     dependencies:
@@ -2279,7 +2279,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-server-auth:
     dependencies:
@@ -2298,7 +2298,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-server-boards:
     dependencies:
@@ -2326,7 +2326,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-server-chat:
     dependencies:
@@ -2354,7 +2354,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-server-comments:
     dependencies:
@@ -2382,7 +2382,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-session:
     dependencies:
@@ -2410,7 +2410,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-3d:
     dependencies:
@@ -2431,8 +2431,8 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
       jsdom:
-        specifier: 31.0.1
-        version: 31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
+        specifier: 31.2.0
+        version: 31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
@@ -2441,7 +2441,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-basic:
     dependencies:
@@ -2469,7 +2469,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-board-portal:
     dependencies:
@@ -2491,7 +2491,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-card:
     dependencies:
@@ -2522,7 +2522,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-community-region:
     dependencies:
@@ -2541,7 +2541,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-connector:
     dependencies:
@@ -2575,7 +2575,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-counter:
     dependencies:
@@ -2600,7 +2600,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-embed:
     dependencies:
@@ -2625,7 +2625,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-frame:
     dependencies:
@@ -2650,7 +2650,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-freedraw:
     dependencies:
@@ -2681,7 +2681,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-group:
     dependencies:
@@ -2706,7 +2706,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-image:
     dependencies:
@@ -2730,14 +2730,14 @@ importers:
         specifier: 19.3.3
         version: 19.3.3
       jsdom:
-        specifier: 31.0.1
-        version: 31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
+        specifier: 31.2.0
+        version: 31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
       typescript:
         specifier: 7.0.2
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-markdown:
     dependencies:
@@ -2777,7 +2777,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-openui:
     dependencies:
@@ -2805,7 +2805,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-sticky:
     dependencies:
@@ -2830,7 +2830,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-text:
     dependencies:
@@ -2855,7 +2855,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-shape-wireframe:
     dependencies:
@@ -2877,7 +2877,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-side-panel:
     dependencies:
@@ -2896,7 +2896,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-snap:
     dependencies:
@@ -2918,7 +2918,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-spatial-chat:
     dependencies:
@@ -2940,7 +2940,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-spotlight:
     dependencies:
@@ -2962,7 +2962,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-start-position:
     dependencies:
@@ -2981,7 +2981,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-sync-localstorage-yjs:
     dependencies:
@@ -3009,7 +3009,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-sync-ywebsocket:
     dependencies:
@@ -3043,7 +3043,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-tabletop:
     dependencies:
@@ -3071,7 +3071,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-timter:
     dependencies:
@@ -3096,7 +3096,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-tool-openui:
     dependencies:
@@ -3136,7 +3136,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-tool-pan:
     dependencies:
@@ -3161,7 +3161,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-tool-select:
     dependencies:
@@ -3189,7 +3189,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-tool-vim:
     dependencies:
@@ -3223,7 +3223,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-viewport-nav:
     dependencies:
@@ -3242,7 +3242,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-voice-notes:
     dependencies:
@@ -3264,7 +3264,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-voting:
     dependencies:
@@ -3286,7 +3286,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-whistle:
     dependencies:
@@ -3308,7 +3308,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
   plugins/usketch-plugin-window-system:
     dependencies:
@@ -3330,7 +3330,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
 
 packages:
 
@@ -6224,11 +6224,11 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  bcp-47-match@2.0.3:
-    resolution: {integrity: sha512-JtTezzbAibu8G0R9op9zb3vcWZd9JF6M0xOYGPn0fNCd7wOpRB1mU2mH9T8gaBGbAAyIIVgB2G7xG0GP98zMAQ==}
+  bcp-47-match@3.0.0:
+    resolution: {integrity: sha512-uwPxc1+D4ARZZXFRL5PDUv4QwUXVTXM58FarV9lL0I1iOmSBqWEaRyjxYHtDAb5ine+cOmX2WxqJAz1JRQ8yyQ==}
 
-  bcp-47@2.1.2:
-    resolution: {integrity: sha512-wsv86UuNFuPnVieKLyECTT+CP1WSAHeoIg5P3xu2kA9Z+7fVPoKt7dxzSeEhtJel0AI+NW3fIW3KtTKQKUCngg==}
+  bcp-47@3.0.1:
+    resolution: {integrity: sha512-yQfnwU37ZGoP8z+g4rKCp9JtsrFWlWxI3xJXo/M47HX5YBibBzFjlYUUho7gtaOdZ+mtEqEpbJbw68nI6WoKqA==}
 
   better-auth@1.6.29:
     resolution: {integrity: sha512-7i2kOry+Jb1mRUR14kCDVS23GCKUGWxayZRXULbNz/6nFLPT6XSuGJVrwo/d+Qfq/iubA0/4Acw2/eg/tPCCnA==}
@@ -7368,8 +7368,8 @@ packages:
     resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
     hasBin: true
 
-  jsdom@31.0.1:
-    resolution: {integrity: sha512-CbhJL8ZQg3eKswxSZth4QO9tW0jPIhmR0vtSXQSbKSfWbwIT6hoRc17wdHIVTQ43KI0mdV5iTJr3281IDgVZ5g==}
+  jsdom@31.2.0:
+    resolution: {integrity: sha512-caXr7Roz//+6iDEMOs+qZr0Fs9CPMx2AErFoDQmmGA14mM4iefbbcikeY5odc8OtlqLaObaB/5P1nlgNzkh9RA==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       '@napi-rs/canvas': ^1.0.13
@@ -7516,6 +7516,10 @@ packages:
 
   lru-cache@11.5.3:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
+    engines: {node: 20 || >=22}
+
+  lru-cache@11.6.0:
+    resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
     engines: {node: 20 || >=22}
 
   lru-cache@5.1.1:
@@ -7882,14 +7886,14 @@ packages:
   parse-latin@7.0.0:
     resolution: {integrity: sha512-mhHgobPPua5kZ98EF4HWiH167JWBfl4pvAIXXdbaVohtK7a6YBOy56kvhCqduqyo/f3yrHFWmqmiMg/BkBkYYQ==}
 
-  parse5-parser-stream@8.1.0:
-    resolution: {integrity: sha512-58MPfNTA+DsIzro41rU94xghnu/h2N4yEPdPdGPlZVHM/QvA5jlVGYVo7IzlHbFLHYx3cZUnr9s9HBrA0tEYyw==}
+  parse5-parser-stream@8.1.1:
+    resolution: {integrity: sha512-hMcVbbUJcQmP8rURWUdYrT1flRiBiBVjq/RYGguJpDUgIXSqdYKlE0CxthmdMWoSlBAuL5bUBa73g0pttSy7Hw==}
 
   parse5@7.3.0:
     resolution: {integrity: sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==}
 
-  parse5@8.1.0:
-    resolution: {integrity: sha512-sq3qBFpee5jeocbFbO48VHlGr8sT7mbXS0vxlKN6sottBtJzrOG3998sr0llSZcQAGgfpdmEYAIZE0P9z0dE8w==}
+  parse5@8.1.1:
+    resolution: {integrity: sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==}
 
   parseurl@1.3.3:
     resolution: {integrity: sha512-CiyeOxFT/JZyN5m0z9PfXw4SCBJ6Sygz1Dpl0wqjlhDEGGBP1GnsUVEL0p63hoG1fcj3fHynXi9NYO4nWOL+qQ==}
@@ -8414,8 +8418,8 @@ packages:
     resolution: {integrity: sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA==}
     engines: {node: '>=0.6'}
 
-  tough-cookie@6.0.2:
-    resolution: {integrity: sha512-exgYmnmL/sJpR3upZfXG5PoatXQii55xAiXGXzY+sROLZ/Y+SLcp9PgJNI9Vz37HpQ74WvDcLT8eqm+kV3FzrA==}
+  tough-cookie@6.1.0:
+    resolution: {integrity: sha512-FTxc8u8Kl2tz0Lat1u8ksvcy8bwHRyEMawwTWybo51JqaC6O7SvfuhAKg+Ld6VqyIe2QRJBzY9HA7y2WyFRT2w==}
     engines: {node: '>=16'}
 
   tr46@0.0.3:
@@ -8488,6 +8492,10 @@ packages:
 
   undici@8.13.1:
     resolution: {integrity: sha512-Kt7EaPjh0s93lJH/PmW3d5rhkcpUa6fS3jqZ7+YGxNd9L7Xy/i827xe4C2uhhq+pJebM4tQOl5AgHmW11G5Skg==}
+    engines: {node: '>=22.19.0'}
+
+  undici@8.14.1:
+    resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
     engines: {node: '>=22.19.0'}
 
   unenv@2.0.0-rc.24:
@@ -8853,8 +8861,8 @@ packages:
     resolution: {integrity: sha512-sXcNcHOC51uPGF0P/D4NVtrkjSU2fNsm9iog4ZvZJsL3rjoDAzXZhkm2MWt1y+PUdggKAYVoMAIYcs78wJ51Cw==}
     engines: {node: '>=20'}
 
-  whatwg-url@17.3.0:
-    resolution: {integrity: sha512-KwOAJrpf+GTgBvcBQJcP38sMF0DsQKdwtG+TxM2pW44P6E5k0hDbWrDmyuJDIF0Uef0aQq0ZoJs+5oI+k8ddhg==}
+  whatwg-url@17.3.1:
+    resolution: {integrity: sha512-PjZzw+QY5MEyuQkR+i/QYIEUk7/27xBTibgmox/azhKrvn/UzcZrIIE3JvLl7KHCD3LmIvUmkbvdLlSbyLRbLw==}
     engines: {node: ^22.14.0 || >=24.0.0}
 
   whatwg-url@5.0.0:
@@ -9683,14 +9691,14 @@ snapshots:
 
   '@cloudflare/workers-types@5.20261209.1': {}
 
-  '@cloudflare/workers-utils@0.64.0(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))':
+  '@cloudflare/workers-utils@0.64.0(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))':
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       chalk: 5.3.0
       dotenv: 16.3.1
       undici: 8.13.1
     optionalDependencies:
-      vitest: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))
+      vitest: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -11549,15 +11557,15 @@ snapshots:
 
   baseline-browser-mapping@2.11.20: {}
 
-  bcp-47-match@2.0.3: {}
+  bcp-47-match@3.0.0: {}
 
-  bcp-47@2.1.2:
+  bcp-47@3.0.1:
     dependencies:
       is-alphabetical: 2.0.1
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
 
-  better-auth@1.6.29(@cloudflare/workers-types@5.20261209.1)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261209.1)(kysely@0.29.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))):
+  better-auth@1.6.29(@cloudflare/workers-types@5.20261209.1)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261209.1)(kysely@0.29.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))):
     dependencies:
       '@better-auth/core': 1.6.29(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@cloudflare/workers-types@5.20261209.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.4)(kysely@0.29.3)(nanostores@1.2.0)
       '@better-auth/drizzle-adapter': 1.6.29(@better-auth/core@1.6.29(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@cloudflare/workers-types@5.20261209.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.4)(kysely@0.29.3)(nanostores@1.2.0))(@better-auth/utils@0.4.2)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261209.1)(kysely@0.29.3))
@@ -11581,7 +11589,7 @@ snapshots:
       drizzle-orm: 0.45.4(@cloudflare/workers-types@5.20261209.1)(kysely@0.29.3)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      vitest: 5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))
+      vitest: 5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))
     transitivePeerDependencies:
       - '@cloudflare/workers-types'
       - '@opentelemetry/api'
@@ -11993,7 +12001,7 @@ snapshots:
   data-urls@8.0.0(@noble/hashes@2.0.1):
     dependencies:
       whatwg-mimetype: 5.0.0
-      whatwg-url: 17.3.0(@noble/hashes@2.0.1)
+      whatwg-url: 17.3.1(@noble/hashes@2.0.1)
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -12754,25 +12762,25 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
-  jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1):
+  jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1):
     dependencies:
       '@exodus/bytes': 1.16.0(@noble/hashes@2.0.1)
-      bcp-47: 2.1.2
-      bcp-47-match: 2.0.3
+      bcp-47: 3.0.1
+      bcp-47-match: 3.0.0
       data-urls: 8.0.0(@noble/hashes@2.0.1)
       decimal.js: 10.6.0
       html-encoding-sniffer: 7.0.0(@noble/hashes@2.0.1)
       is-potential-custom-element-name: 1.0.1
-      lru-cache: 11.5.3
-      parse5: 8.1.0
-      parse5-parser-stream: 8.1.0
+      lru-cache: 11.6.0
+      parse5: 8.1.1
+      parse5-parser-stream: 8.1.1
       saxes: 6.0.0
-      tough-cookie: 6.0.2
-      undici: 8.12.4
+      tough-cookie: 6.1.0
+      undici: 8.14.1
       w3c-xmlserializer: 6.0.0
       webidl-conversions: 8.0.1
       whatwg-mimetype: 5.0.0
-      whatwg-url: 17.3.0(@noble/hashes@2.0.1)
+      whatwg-url: 17.3.1(@noble/hashes@2.0.1)
       xml-name-validator: 5.0.0
     optionalDependencies:
       '@napi-rs/canvas': 1.1.0
@@ -12879,6 +12887,8 @@ snapshots:
       highlight.js: 11.11.1
 
   lru-cache@11.5.3: {}
+
+  lru-cache@11.6.0: {}
 
   lru-cache@5.1.1:
     dependencies:
@@ -13518,15 +13528,15 @@ snapshots:
       unist-util-visit-children: 3.0.0
       vfile: 6.0.3
 
-  parse5-parser-stream@8.1.0:
+  parse5-parser-stream@8.1.1:
     dependencies:
-      parse5: 8.1.0
+      parse5: 8.1.1
 
   parse5@7.3.0:
     dependencies:
       entities: 6.0.1
 
-  parse5@8.1.0:
+  parse5@8.1.1:
     dependencies:
       entities: 9.0.0
 
@@ -14205,7 +14215,7 @@ snapshots:
 
   toidentifier@1.0.1: {}
 
-  tough-cookie@6.0.2:
+  tough-cookie@6.1.0:
     dependencies:
       tldts: 7.4.9
 
@@ -14289,6 +14299,8 @@ snapshots:
   undici@8.12.4: {}
 
   undici@8.13.1: {}
+
+  undici@8.14.1: {}
 
   unenv@2.0.0-rc.24:
     dependencies:
@@ -14449,7 +14461,7 @@ snapshots:
     optionalDependencies:
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)
 
-  vitest@5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)):
+  vitest@5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))
@@ -14467,11 +14479,11 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.12
-      jsdom: 31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
+      jsdom: 31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1)):
+  vitest@5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
@@ -14489,7 +14501,7 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.12
-      jsdom: 31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
+      jsdom: 31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1)
     transitivePeerDependencies:
       - msw
 
@@ -14606,7 +14618,7 @@ snapshots:
 
   whatwg-mimetype@5.0.0: {}
 
-  whatwg-url@17.3.0(@noble/hashes@2.0.1):
+  whatwg-url@17.3.1(@noble/hashes@2.0.1):
     dependencies:
       '@exodus/bytes': 1.16.0(@noble/hashes@2.0.1)
       tr46: 7.0.0
@@ -14633,12 +14645,12 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261208.1
       '@cloudflare/workerd-windows-64': 1.20261208.1
 
-  wrangler@4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))):
+  wrangler@4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3))):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261208.1)
       '@cloudflare/workers-types': 5.20261208.1
-      '@cloudflare/workers-utils': 0.64.0(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.0.1(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))
+      '@cloudflare/workers-utils': 0.64.0(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.2.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))
       '@cspotcode/source-map-support': 0.8.1
       '@types/yargs': 17.0.24
       cloudflare: 5.2.0
