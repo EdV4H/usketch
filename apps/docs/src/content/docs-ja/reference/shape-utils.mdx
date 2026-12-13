@@ -65,6 +65,15 @@ import { createResize } from "@edv4h/usketch-shape-utils";
 const resize = createResize(10, 10); // 最小 10x10 px
 ```
 
+縦横比を保ったままリサイズしたい場合（画像など）は `createAspectResize` を使う。`getAspect` は保ちたい幅 / 高さの比を返す。`0` を返すと shape の今の比を使う。辺のハンドル（`n` / `s` / `e` / `w`）では、もう一方の軸は中心を保つ。
+
+```ts
+function createAspectResize(
+  getAspect: (data: ShapeData) => number,
+  options?: AspectResizeOptions, // { minWidth?: number; minHeight?: number }
+): (data: ShapeData, handle: ResizeHandle, delta: Point) => ShapeData;
+```
+
 ## Editable Text
 
 `contentEditable` ベースのインプレース文字編集を shape プラグインに組み込むためのヘルパ。
@@ -97,6 +106,33 @@ type FreePositionStrategy = "ring" | "push";
 ```
 
 `findFreePosition` は希望位置（`desired`）と避ける矩形（`occupied`）から、`"ring"`（既定）または `"push"` 戦略で空き矩形を探索して返す。`overlapsAny` は矩形がいずれかの `occupied` と重なるかを判定する。型 `FindFreePositionOptions` / `FreePositionStrategy` も公開されている。
+
+## Line Decorations
+
+線状の shape に矢じりと破線・点線を描くためのヘルパ。コネクタプラグインと basic プラグインの `line` が使っている。
+
+```ts
+type ArrowHead = "none" | "forward" | "backward" | "both";
+type LineStyle = "solid" | "dashed" | "dotted";
+
+function arrowSizeFor(strokeWidth: number): number;
+function lineDashProps(
+  lineStyle: LineStyle | undefined,
+  strokeWidth: number,
+): { strokeDasharray?: string; strokeLinecap?: "round" };
+function arrowHeadPoints(tip: Point, from: Point, size: number): [Point, Point, Point] | null;
+function hasEndArrow(arrowHead: ArrowHead | undefined): boolean;
+function hasStartArrow(arrowHead: ArrowHead | undefined): boolean;
+```
+
+| 関数 | 用途 |
+|------|------|
+| `arrowSizeFor` | 線幅に合わせた矢じりの長さ（既定の線幅 2 で 10、太い線ほど大きい） |
+| `lineDashProps` | 線種に合わせた SVG の `stroke-dasharray` / `stroke-linecap`。線幅に比例する。`solid` では何も返さない |
+| `arrowHeadPoints` | 先端が `tip` で `from` と反対を向く矢じりの三角形。2 点が同じなら `null` |
+| `hasEndArrow` / `hasStartArrow` | `arrowHead` が終点（`forward` / `both`）・始点（`backward` / `both`）に矢じりを描くか |
+
+矢じりは線種にかかわらず実線で描く。
 
 ## GPU Primitive について
 

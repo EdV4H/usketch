@@ -1,5 +1,17 @@
 [
 	{
+		"id": "2026-12-14",
+		"version": "2026-12-14",
+		"date": "2026-12-14",
+		"level": "minor",
+		"highlights": [
+			"✨ Basic shapes: lines and arrows can be drawn in any direction (Shift snaps to 15°), with end handles to drag each end and arrow heads and dashed/dotted styles in the HUD; the thick arrow is now called Block arrow (#1710).",
+			"✨ Frame skins can be drawn inside the frame, on its border or outside it, or at any share of their width outside (#1704, #1708).",
+			"🔌 Pages: duplicating a page can also copy page maps the host chooses (pageMaps), and api.duplicate takes a name for the copy (#1712).",
+			"⚡️ Moving a shape no longer rebuilds every slide thumbnail in presentations, and panning the map redraws less (#1698, #1693, #1689)."
+		]
+	},
+	{
 		"id": "2026-12-07",
 		"version": "2026-12-07",
 		"date": "2026-12-07",
