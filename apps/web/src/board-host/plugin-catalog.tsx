@@ -100,6 +100,7 @@ import {
 } from "@edv4h/usketch-plugin-voice-notes";
 import { createVotingPlugin } from "@edv4h/usketch-plugin-voting";
 import { createWhistlePlugin } from "@edv4h/usketch-plugin-whistle";
+import { createWhiteboardCapturePlugin } from "@edv4h/usketch-plugin-whiteboard-capture";
 import { createWindowSystemPlugin } from "@edv4h/usketch-plugin-window-system";
 import { votingClientType } from "@edv4h/usketch-session-voting/client";
 import type { ShapeData, UsketchPlugin } from "@edv4h/usketch-shared";
@@ -294,6 +295,13 @@ export const PLUGIN_CATALOG: readonly CatalogEntry[] = [
 		id: "pdf-import",
 		label: "PDF 取り込み",
 		create: () => createPdfImportPlugin({ workerSrc: pdfWorkerUrl }),
+	},
+	// 実物のホワイトボードをカメラで映し、書いてある線をフリーハンドの線として取り込む。
+	// 映像はこの端末の中だけで処理する（HUD のサイドパネルから使う）。
+	{
+		id: "whiteboard-capture",
+		label: "ホワイトボード取り込み",
+		create: () => createWhiteboardCapturePlugin(),
 	},
 	{ id: "shape-counter", label: "カウンター", create: () => createCounterPlugin() },
 	{ id: "shape-wireframe", label: "ワイヤーフレーム", create: () => createWireframePlugin() },

@@ -100,6 +100,7 @@
 		"@edv4h/usketch-plugin-viewport-nav": "workspace:*",
 		"@edv4h/usketch-plugin-voice-notes": "workspace:*",
 		"@edv4h/usketch-plugin-voting": "workspace:*",
+		"@edv4h/usketch-plugin-whiteboard-capture": "workspace:*",
 		"@edv4h/usketch-plugin-whistle": "workspace:*",
 		"@edv4h/usketch-plugin-window-system": "workspace:*",
 		"@edv4h/usketch-session-voting": "workspace:*",

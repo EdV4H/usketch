@@ -1,0 +1,217 @@
+/**
+ * インク（マーカーの線）の抜き出し。正面に直した板の画像から、板の明るさのムラ・反射を
+ * 背景として引き、暗い所だけを 4 色（黒・赤・青・緑）に分ける。
+ */
+
+/** The marker colours a whiteboard has. Index + 1 is the label in {@link InkImage.labels}. */
+export const INK_COLORS = ["black", "red", "blue", "green"] as const;
+export type InkColor = (typeof INK_COLORS)[number];
+
+/** Label value for "no ink". */
+export const NO_INK = 0;
+
+/** Per-pixel ink labels: 0 = none, 1..4 = {@link INK_COLORS}[label - 1]. */
+export interface InkImage {
+	width: number;
+	height: number;
+	labels: Uint8Array;
+}
+
+export interface ExtractInkOptions {
+	/**
+	 * How much darker than the board a pixel must be to count as ink, 0..1 (share of the
+	 * board's brightness). Lower picks up fainter lines and more noise. Default 0.25.
+	 */
+	threshold?: number;
+}
+
+export const DEFAULT_INK_THRESHOLD = 0.25;
+
+function boxBlur(src: Float32Array, w: number, h: number, r: number, passes: number): Float32Array {
+	let a = src;
+	const tmp = new Float32Array(w * h);
+	const span = 2 * r + 1;
+	for (let p = 0; p < passes; p++) {
+		const out = new Float32Array(w * h);
+		for (let y = 0; y < h; y++) {
+			const row = y * w;
+			let acc = 0;
+			for (let x = -r; x <= r; x++) acc += a[row + Math.min(w - 1, Math.max(0, x))];
+			for (let x = 0; x < w; x++) {
+				tmp[row + x] = acc / span;
+				acc += a[row + Math.min(w - 1, x + r + 1)] - a[row + Math.max(0, x - r)];
+			}
+		}
+		for (let x = 0; x < w; x++) {
+			let acc = 0;
+			for (let y = -r; y <= r; y++) acc += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
+			for (let y = 0; y < h; y++) {
+				out[y * w + x] = acc / span;
+				acc += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x];
+			}
+		}
+		a = out;
+	}
+	return a;
+}
+
+/**
+ * The board's own colour at each pixel (RGB planes), i.e. what it would look like with no
+ * ink. Shrink 4× taking the brightest pixel, take the local maximum again (wider than a
+ * marker line, so lines vanish), blur, and scale back up.
+ */
+export function estimateBackground(
+	rgba: Uint8ClampedArray,
+	w: number,
+	h: number,
+): [Float32Array, Float32Array, Float32Array] {
+	const s = 4;
+	const sw = Math.ceil(w / s);
+	const sh = Math.ceil(h / s);
+	const R = 3;
+	const planes: Float32Array[] = [];
+	for (let c = 0; c < 3; c++) {
+		const small = new Float32Array(sw * sh);
+		for (let y = 0; y < sh; y++) {
+			for (let x = 0; x < sw; x++) {
+				let m = 0;
+				for (let dy = 0; dy < s; dy++) {
+					const Y = Math.min(h - 1, y * s + dy);
+					for (let dx = 0; dx < s; dx++) {
+						const X = Math.min(w - 1, x * s + dx);
+						const v = rgba[(Y * w + X) * 4 + c];
+						if (v > m) m = v;
+					}
+				}
+				small[y * sw + x] = m;
+			}
+		}
+		const dil = new Float32Array(sw * sh);
+		for (let y = 0; y < sh; y++) {
+			for (let x = 0; x < sw; x++) {
+				let m = 0;
+				for (let dy = -R; dy <= R; dy++) {
+					const Y = Math.min(sh - 1, Math.max(0, y + dy));
+					for (let dx = -R; dx <= R; dx++) {
+						const X = Math.min(sw - 1, Math.max(0, x + dx));
+						const v = small[Y * sw + X];
+						if (v > m) m = v;
+					}
+				}
+				dil[y * sw + x] = m;
+			}
+		}
+		const blurred = boxBlur(dil, sw, sh, 4, 2);
+		const full = new Float32Array(w * h);
+		for (let y = 0; y < h; y++) {
+			const fy = Math.min(sh - 1.001, Math.max(0, y / s));
+			const y0 = fy | 0;
+			const ay = fy - y0;
+			const y1 = Math.min(sh - 1, y0 + 1);
+			for (let x = 0; x < w; x++) {
+				const fx = Math.min(sw - 1.001, Math.max(0, x / s));
+				const x0 = fx | 0;
+				const ax = fx - x0;
+				const x1 = Math.min(sw - 1, x0 + 1);
+				const a = blurred[y0 * sw + x0] * (1 - ax) + blurred[y0 * sw + x1] * ax;
+				const b = blurred[y1 * sw + x0] * (1 - ax) + blurred[y1 * sw + x1] * ax;
+				full[y * w + x] = a * (1 - ay) + b * ay;
+			}
+		}
+		planes.push(full);
+	}
+	return planes as [Float32Array, Float32Array, Float32Array];
+}
+
+/**
+ * Label each pixel of a front-facing board image as no ink or one of the four marker
+ * colours. Pixels with alpha 0 (outside the camera image) are no ink.
+ */
+export function extractInk(
+	rgba: Uint8ClampedArray,
+	w: number,
+	h: number,
+	opts: ExtractInkOptions = {},
+): InkImage {
+	const threshold = opts.threshold ?? DEFAULT_INK_THRESHOLD;
+	const [bgR, bgG, bgB] = estimateBackground(rgba, w, h);
+	const labels = new Uint8Array(w * h);
+	for (let i = 0; i < w * h; i++) {
+		if (rgba[i * 4 + 3] === 0) continue;
+		// White-balance against the local board colour.
+		const r = rgba[i * 4] / Math.max(1, bgR[i]);
+		const g = rgba[i * 4 + 1] / Math.max(1, bgG[i]);
+		const b = rgba[i * 4 + 2] / Math.max(1, bgB[i]);
+		// Ink or not by brightness only. Cameras send colour at half resolution (4:2:0), so
+		// the pixels next to a coloured line carry its colour on white brightness; going by
+		// the darkest channel would make every coloured line a fat, noisy band.
+		const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+		if (1 - lum < threshold) continue;
+		const mx = Math.max(r, g, b);
+		const mn = Math.min(r, g, b);
+		const sat = mx > 0 ? (mx - mn) / mx : 0;
+		if (sat < 0.35 || lum < 0.2) {
+			labels[i] = 1;
+			continue;
+		}
+		let hue: number;
+		if (mx === r) hue = ((g - b) / (mx - mn)) % 6;
+		else if (mx === g) hue = (b - r) / (mx - mn) + 2;
+		else hue = (r - g) / (mx - mn) + 4;
+		hue = (hue * 60 + 360) % 360;
+		if (hue < 30 || hue >= 300) labels[i] = 2;
+		else if (hue < 170) labels[i] = 4;
+		else labels[i] = 3;
+	}
+	return { width: w, height: h, labels };
+}
+
+/**
+ * How far in from each side of a warped board image the writing surface starts. The
+ * corner detector tends to lock onto the outer edge of the board's frame; the frame is
+ * a darker band along each side, so walk inward until the brightness reaches the board.
+ * Returns 0 for a side with no such band.
+ */
+export function measureFrameInsets(
+	rgba: Uint8ClampedArray,
+	w: number,
+	h: number,
+	maxShare = 0.06,
+): { left: number; top: number; right: number; bottom: number } {
+	const lum = (x: number, y: number) => {
+		const i = (y * w + x) * 4;
+		return (rgba[i] + rgba[i + 1] + rgba[i + 2]) / 3;
+	};
+	const profile = (side: "left" | "top" | "right" | "bottom"): number[] => {
+		const horizontal = side === "left" || side === "right";
+		const depth = Math.max(4, Math.round((horizontal ? w : h) * maxShare * 2));
+		const out: number[] = [];
+		for (let d = 0; d < depth; d++) {
+			const vals: number[] = [];
+			if (horizontal) {
+				const x = side === "left" ? d : w - 1 - d;
+				for (let y = Math.round(h * 0.2); y < h * 0.8; y += 2) vals.push(lum(x, y));
+			} else {
+				const y = side === "top" ? d : h - 1 - d;
+				for (let x = Math.round(w * 0.2); x < w * 0.8; x += 2) vals.push(lum(x, y));
+			}
+			vals.sort((a, b) => a - b);
+			// Upper quartile: ink on the board does not pull it down.
+			out.push(vals[(vals.length * 0.75) | 0] ?? 0);
+		}
+		return out;
+	};
+	const insets = { left: 0, top: 0, right: 0, bottom: 0 };
+	for (const side of ["left", "top", "right", "bottom"] as const) {
+		const p = profile(side);
+		const board = p[p.length - 1];
+		const edge = Math.min(...p.slice(0, 3));
+		if (board - edge <= 25) continue;
+		const mid = (board + edge) / 2;
+		const limit = Math.round(p.length / 2);
+		let inset = 0;
+		for (let d = 0; d < limit; d++) if (p[d] < mid) inset = d + 1;
+		insets[side] = inset;
+	}
+	return insets;
+}

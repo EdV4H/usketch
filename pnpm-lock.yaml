@@ -651,6 +651,9 @@ importers:
       '@edv4h/usketch-plugin-whistle':
         specifier: workspace:*
         version: link:../../plugins/usketch-plugin-whistle
+      '@edv4h/usketch-plugin-whiteboard-capture':
+        specifier: workspace:*
+        version: link:../../plugins/usketch-plugin-whiteboard-capture
       '@edv4h/usketch-plugin-window-system':
         specifier: workspace:*
         version: link:../../plugins/usketch-plugin-window-system
@@ -3299,6 +3302,28 @@ importers:
       react:
         specifier: 19.3.1
         version: 19.3.1
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.9.1))
+
+  plugins/usketch-plugin-whiteboard-capture:
+    dependencies:
+      '@edv4h/usketch-shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      scanic:
+        specifier: 1.8.0
+        version: 1.8.0
     devDependencies:
       '@types/react':
         specifier: 19.3.3
@@ -8201,6 +8226,10 @@ packages:
   saxes@6.0.0:
     resolution: {integrity: sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==}
     engines: {node: '>=v12.22.7'}
+
+  scanic@1.8.0:
+    resolution: {integrity: sha512-R1eVMM3Y4HbfK5Kbfj/iuZf8RcA9K201dsExB8Lgo9hKINdMoOPDArp5xcEotQhPkXa0bTsBXFS/p5rhEof05w==}
+    engines: {node: '>=22'}
 
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
@@ -13926,6 +13955,8 @@ snapshots:
   saxes@6.0.0:
     dependencies:
       xmlchars: 2.2.0
+
+  scanic@1.8.0: {}
 
   scheduler@0.28.0: {}
 
