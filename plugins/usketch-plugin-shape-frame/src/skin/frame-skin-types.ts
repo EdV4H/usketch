@@ -40,7 +40,10 @@ export interface FrameSkinPieceProps {
 	/** For an edge: this tile's index along the side, and how many tiles the side has. */
 	index: number;
 	count: number;
-	/** The frame being drawn. */
+	/**
+	 * The frame being drawn. Pieces are not drawn again when the frame only moves (`x` /
+	 * `y` change), so draw in the piece's own box, not from the frame's position.
+	 */
 	shape: FrameShapeData;
 }
 

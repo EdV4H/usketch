@@ -1,7 +1,7 @@
 // Draws a frame's skin: its corner and edge pieces, placed by `layoutFrameSkin` on the
 // frame's box (inside it, on its edge or around it, by the skin's `placement`). Plain DOM (`<img>` / the pieces' own DOM), so the CSS 3D view shows
 // it as is and the GPU 3D view copies it into the frame's picture.
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, memo, type ReactNode } from "react";
 import type { FrameShapeData } from "../types.js";
 import { type FrameSkinBox, layoutFrameSkin } from "./frame-skin-layout.js";
 import type { FrameCorner, FrameSide, FrameSkin, FrameSkinPiece } from "./frame-skin-types.js";
@@ -55,8 +55,37 @@ function Piece({
 	return piece.render({ width, height, position, index, count, shape });
 }
 
-/** The skin's pieces on a `shape.width` × `shape.height` frame, as absolutely placed DOM. */
-export function FrameSkinView({ skin, shape }: { skin: FrameSkin; shape: FrameShapeData }) {
+interface FrameSkinViewProps {
+	skin: FrameSkin;
+	shape: FrameShapeData;
+}
+
+/** Frame fields that only move it (or stamp the edit): the skin draws the same without them. */
+const MOVE_ONLY_KEYS: ReadonlySet<string> = new Set(["x", "y", "updatedAt"]);
+
+/**
+ * Whether the skin would draw the same: the same skin, and a frame that differs at most in
+ * `MOVE_ONLY_KEYS` (its other fields compared by reference, like a drag's spread keeps them).
+ */
+export function skinDrawsSame(prev: FrameSkinViewProps, next: FrameSkinViewProps): boolean {
+	if (prev.skin !== next.skin) return false;
+	if (prev.shape === next.shape) return true;
+	const a = prev.shape as unknown as Record<string, unknown>;
+	const b = next.shape as unknown as Record<string, unknown>;
+	const keys = Object.keys(b);
+	if (Object.keys(a).length !== keys.length) return false;
+	for (const key of keys) {
+		if (!MOVE_ONLY_KEYS.has(key) && a[key] !== b[key]) return false;
+	}
+	return true;
+}
+
+/**
+ * The skin's pieces on a `shape.width` × `shape.height` frame, as absolutely placed DOM.
+ * Not drawn again when the frame only moves (a drag changes its `x` / `y` every frame, and
+ * a big frame can have hundreds of tiles), so a piece's render function is not called for a move.
+ */
+export const FrameSkinView = memo(function FrameSkinView({ skin, shape }: FrameSkinViewProps) {
 	const layout = layoutFrameSkin(skin, shape.width, shape.height, shape.frameSkin?.scale);
 	return (
 		<div
@@ -127,4 +156,4 @@ export function FrameSkinView({ skin, shape }: { skin: FrameSkin; shape: FrameSh
 			))}
 		</div>
 	);
-}
+}, skinDrawsSame);
