@@ -27,6 +27,13 @@ export interface ExtractInkOptions {
 
 export const DEFAULT_INK_THRESHOLD = 0.25;
 
+/** Board brightness (0..255) above which it counts as blown out. */
+const GLARE_FROM = 225;
+/** How much of the threshold is waived where the board is fully blown out. */
+const GLARE_RELIEF = 0.6;
+/** Ink must be at least this many grey levels darker than the board. */
+const MIN_INK_LEVELS = 10;
+
 function boxBlur(src: Float32Array, w: number, h: number, r: number, passes: number): Float32Array {
 	let a = src;
 	const tmp = new Float32Array(w * h);
@@ -146,7 +153,13 @@ export function extractInk(
 		// the pixels next to a coloured line carry its colour on white brightness; going by
 		// the darkest channel would make every coloured line a fat, noisy band.
 		const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-		if (1 - lum < threshold) continue;
+		// Where the board is blown out (glare, over-exposure) a line only comes through as a
+		// faint grey: ask for less contrast there, but at least a few grey levels so camera
+		// noise on the white does not count.
+		const bgLum = 0.299 * bgR[i] + 0.587 * bgG[i] + 0.114 * bgB[i];
+		const glare = Math.min(1, Math.max(0, (bgLum - GLARE_FROM) / (255 - GLARE_FROM)));
+		const need = threshold * (1 - GLARE_RELIEF * glare);
+		if (1 - lum < need || bgLum * (1 - lum) < MIN_INK_LEVELS) continue;
 		const mx = Math.max(r, g, b);
 		const mn = Math.min(r, g, b);
 		const sat = mx > 0 ? (mx - mn) / mx : 0;

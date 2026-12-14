@@ -37,7 +37,9 @@ function fakeDeps(overrides: Partial<CaptureSessionDeps> = {}): CaptureSessionDe
 				stop: () => {
 					deps.stopped++;
 				},
-				getSettings: () => ({ deviceId: "cam-1" }),
+				getSettings: () => ({ deviceId: "cam-1", exposureCompensation: 0 }),
+				getCapabilities: () => ({ exposureCompensation: { min: -2, max: 2, step: 0.5 } }),
+				applyConstraints: vi.fn(async () => {}),
 			};
 			return {
 				getTracks: () => [track],
@@ -82,6 +84,22 @@ describe("capture session", () => {
 		expect(st.deviceId).toBe("cam-1");
 		expect(st.devices).toEqual([{ deviceId: "cam-1", label: "カメラ 1" }]);
 		expect(st.videoSize).toEqual({ width: 640, height: 360 });
+	});
+
+	it("offers the camera's exposure control and sets it", async () => {
+		const s = createCaptureSession(fakeDeps());
+		await s.start();
+		expect(s.getState().exposure).toEqual({
+			kind: "exposureCompensation",
+			min: -2,
+			max: 2,
+			step: 0.5,
+			value: 0,
+		});
+		await s.setExposure(-5);
+		expect(s.getState().exposure?.value).toBe(-2);
+		s.stop();
+		expect(s.getState().exposure).toBeUndefined();
 	});
 
 	it("says why the camera did not open", async () => {

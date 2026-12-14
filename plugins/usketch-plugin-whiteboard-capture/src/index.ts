@@ -9,12 +9,14 @@ export {
 export {
 	browserCaptureDeps,
 	type CameraDevice,
+	type CameraExposure,
 	type CapturePhase,
 	type CaptureSession,
 	type CaptureSessionDeps,
 	type CaptureSessionState,
 	createCaptureSession,
 	isCameraSupported,
+	readExposure,
 } from "./capture-session.js";
 export {
 	BOARD_SHAPES,

@@ -31,6 +31,8 @@ export interface WhiteboardCaptureApi {
 	detectCorners(): Promise<boolean>;
 	/** Place the board's corners by hand (camera-image pixels, TL TR BR BL). */
 	setCorners(corners: Quad): void;
+	/** Set the camera's exposure (see `getState().exposure`; lower it when the board is blown out). */
+	setExposure(value: number): Promise<void>;
 	/**
 	 * Turn what is on the board now into lines inside the capture frame (made on first
 	 * use), replacing the lines of the previous capture. Null when the camera or the
@@ -77,6 +79,7 @@ export function createWhiteboardCaptureApi(deps: {
 		getStream: () => session.getStream(),
 		detectCorners: () => session.detectCorners(currentAspect()),
 		setCorners: (c) => session.setCorners(c),
+		setExposure: (v) => session.setExposure(v),
 		async captureOnce() {
 			const st = session.getState();
 			if (st.phase !== "live" || !st.corners || st.busy) return null;

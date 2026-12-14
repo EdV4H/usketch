@@ -247,3 +247,22 @@ describe("frame remnants", () => {
 		expect(strokes[0].points[0][1]).toBe(50);
 	});
 });
+
+describe("glare", () => {
+	it("still finds a washed-out line where the board is blown out", () => {
+		const img = blank(200, 100, [255, 255, 255]);
+		// A black line seen through glare: only ~16% darker than the board.
+		line(img, [20, 50], [180, 50], 5, [214, 214, 214]);
+		const { labels } = extractInk(img.data, 200, 100);
+		expect(labels[50 * 200 + 100]).toBe(1);
+		const { strokes } = vectorizeInk(extractInk(img.data, 200, 100));
+		expect(strokes).toHaveLength(1);
+	});
+
+	it("does not take the same faint grey for ink on a normally lit board", () => {
+		const img = blank(200, 100, [200, 200, 198]);
+		line(img, [20, 50], [180, 50], 5, [170, 170, 168]);
+		const { labels } = extractInk(img.data, 200, 100);
+		expect(labels[50 * 200 + 100]).toBe(0);
+	});
+});

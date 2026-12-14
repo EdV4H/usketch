@@ -13,6 +13,41 @@ export interface CameraDevice {
 	label: string;
 }
 
+export interface CameraExposure {
+	kind: "exposureCompensation" | "brightness";
+	min: number;
+	max: number;
+	step: number;
+	value: number;
+}
+
+/** Track capabilities / settings / constraints with the image-capture members Chrome has. */
+type ExposureCapabilities = Partial<
+	Record<CameraExposure["kind"], { min?: number; max?: number; step?: number }>
+>;
+
+/** Read the exposure control a camera track offers, if any. */
+export function readExposure(track: MediaStreamTrack | undefined): CameraExposure | undefined {
+	const caps = track?.getCapabilities?.() as ExposureCapabilities | undefined;
+	const settings = track?.getSettings?.() as
+		| Partial<Record<CameraExposure["kind"], number>>
+		| undefined;
+	if (!caps) return undefined;
+	for (const kind of ["exposureCompensation", "brightness"] as const) {
+		const c = caps[kind];
+		if (!c || typeof c.min !== "number" || typeof c.max !== "number" || !(c.max > c.min)) continue;
+		const value = settings?.[kind];
+		return {
+			kind,
+			min: c.min,
+			max: c.max,
+			step: c.step && c.step > 0 ? c.step : (c.max - c.min) / 100,
+			value: typeof value === "number" ? value : (c.min + c.max) / 2,
+		};
+	}
+	return undefined;
+}
+
 export interface CaptureSessionState {
 	phase: CapturePhase;
 	/** Why the camera could not start (phase `"error"`). */
@@ -32,6 +67,12 @@ export interface CaptureSessionState {
 	notice?: string;
 	/** The capture this camera writes to (set by the first capture). */
 	captureId?: string;
+	/**
+	 * The camera's exposure control, when it has one: `exposureCompensation` (brighter /
+	 * darker on top of auto exposure) or else `brightness`. Lower it when the board is
+	 * blown out.
+	 */
+	exposure?: CameraExposure;
 	/** Lines put on the board by the last capture. */
 	lastLineCount?: number;
 	lastCaptureAt?: number;
@@ -99,6 +140,8 @@ export interface CaptureSession {
 	detectCorners(aspect: number): Promise<boolean>;
 	/** Place the corners by hand (camera-image pixels, TL TR BR BL). */
 	setCorners(corners: Quad): void;
+	/** Set the camera's exposure control ({@link CaptureSessionState.exposure}). */
+	setExposure(value: number): Promise<void>;
 	/** Internal bookkeeping for captures. */
 	update(patch: Partial<CaptureSessionState>): void;
 	dispose(): void;
@@ -172,10 +215,12 @@ export function createCaptureSession(
 				video = v;
 				await v.play();
 				if (gen !== generation) return;
-				const actual = s.getVideoTracks()[0]?.getSettings().deviceId ?? deviceId;
+				const track = s.getVideoTracks()[0];
+				const actual = track?.getSettings().deviceId ?? deviceId;
 				set({
 					phase: "live",
 					deviceId: actual,
+					exposure: readExposure(track),
 					videoSize: v.videoWidth ? { width: v.videoWidth, height: v.videoHeight } : undefined,
 				});
 				await refreshDevices();
@@ -195,7 +240,7 @@ export function createCaptureSession(
 		stop() {
 			generation++;
 			releaseStream();
-			set({ phase: "idle", busy: false, videoSize: undefined });
+			set({ phase: "idle", busy: false, videoSize: undefined, exposure: undefined });
 		},
 		getStream: () => stream,
 		grabFrame() {
@@ -243,6 +288,20 @@ export function createCaptureSession(
 		},
 		setCorners(corners) {
 			set({ corners, cornersFrom: "manual" });
+		},
+		async setExposure(value) {
+			const track = stream?.getVideoTracks()[0];
+			const exposure = state.exposure;
+			if (!track || !exposure) return;
+			const v = Math.min(exposure.max, Math.max(exposure.min, value));
+			try {
+				await track.applyConstraints({
+					advanced: [{ [exposure.kind]: v } as MediaTrackConstraintSet],
+				});
+				set({ exposure: { ...exposure, value: v } });
+			} catch (err) {
+				set({ notice: `露出を変えられませんでした（${(err as Error)?.message ?? err}）` });
+			}
 		},
 		update: set,
 		dispose() {

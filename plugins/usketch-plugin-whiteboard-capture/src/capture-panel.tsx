@@ -72,6 +72,25 @@ export function CapturePanel({ api }: { api: WhiteboardCaptureApi }) {
 						</select>
 					)}
 					<Preview api={api} />
+					{state.exposure && (
+						<label style={{ display: "flex", alignItems: "center", gap: 6 }}>
+							<span style={{ whiteSpace: "nowrap" }}>
+								{state.exposure.kind === "brightness" ? "明るさ" : "露出"}
+							</span>
+							<input
+								type="range"
+								min={state.exposure.min}
+								max={state.exposure.max}
+								step={state.exposure.step}
+								value={state.exposure.value}
+								onChange={(e) => void api.setExposure(Number(e.target.value))}
+								style={{ flex: 1 }}
+							/>
+						</label>
+					)}
+					{state.exposure && (
+						<div style={{ opacity: 0.7 }}>白く飛んで線が消えるときは左へ下げます。</div>
+					)}
 					<div style={{ opacity: 0.8 }}>
 						{state.corners
 							? "枠の角をドラッグしてボードの書ける所に合わせます。"
