@@ -65,6 +65,15 @@ import { createResize } from "@edv4h/usketch-shape-utils";
 const resize = createResize(10, 10); // minimum 10x10 px
 ```
 
+To keep the aspect ratio while resizing (e.g. an image), use `createAspectResize`. `getAspect` returns the width / height ratio to keep; when it returns `0` the shape's current ratio is used. Edge handles (`n` / `s` / `e` / `w`) keep the shape centered on the other axis.
+
+```ts
+function createAspectResize(
+  getAspect: (data: ShapeData) => number,
+  options?: AspectResizeOptions, // { minWidth?: number; minHeight?: number }
+): (data: ShapeData, handle: ResizeHandle, delta: Point) => ShapeData;
+```
+
 ## Editable Text
 
 Helpers for wiring `contentEditable`-based in-place text editing into a shape plugin.
@@ -97,6 +106,33 @@ type FreePositionStrategy = "ring" | "push";
 ```
 
 `findFreePosition` searches for a free rectangle from the desired position (`desired`) and the rectangles to avoid (`occupied`) using the `"ring"` (default) or `"push"` strategy. `overlapsAny` reports whether a box overlaps any of the `occupied` rectangles. The `FindFreePositionOptions` / `FreePositionStrategy` types are also exported.
+
+## Line Decorations
+
+Helpers for drawing arrow heads and dashed or dotted strokes on line-like shapes. The connector plugin and the basic plugin's `line` use them.
+
+```ts
+type ArrowHead = "none" | "forward" | "backward" | "both";
+type LineStyle = "solid" | "dashed" | "dotted";
+
+function arrowSizeFor(strokeWidth: number): number;
+function lineDashProps(
+  lineStyle: LineStyle | undefined,
+  strokeWidth: number,
+): { strokeDasharray?: string; strokeLinecap?: "round" };
+function arrowHeadPoints(tip: Point, from: Point, size: number): [Point, Point, Point] | null;
+function hasEndArrow(arrowHead: ArrowHead | undefined): boolean;
+function hasStartArrow(arrowHead: ArrowHead | undefined): boolean;
+```
+
+| Function | Purpose |
+|------|------|
+| `arrowSizeFor` | Arrow head length for a stroke width (10 at the default width 2, bigger for thicker lines) |
+| `lineDashProps` | SVG `stroke-dasharray` / `stroke-linecap` for a line style, scaled to the stroke width. Nothing for `solid` |
+| `arrowHeadPoints` | The triangle of an arrow head with its tip at `tip`, pointing away from `from`. `null` when the two points are the same |
+| `hasEndArrow` / `hasStartArrow` | Whether `arrowHead` draws a head at the end point (`forward` / `both`) or the start point (`backward` / `both`) |
+
+Arrow heads are always drawn solid, whatever the line style.
 
 ## A note on GPU Primitives
 

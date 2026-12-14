@@ -36,7 +36,7 @@
 		"name": "Frame",
 		"category": "shape",
 		"glyph": "frame",
-		"summary": "Frames that group shapes — used for slides & export. Registered skins (SVG pieces or render functions) can decorate their edges and corners.",
+		"summary": "Frames that group shapes — used for slides & export. Registered skins (SVG pieces or render functions) can decorate their edges and corners, drawn inside, on or outside the border.",
 		"install": "pnpm add @edv4h/usketch-plugin-shape-frame"
 	},
 	{
@@ -92,7 +92,7 @@
 		"name": "Basic Shapes",
 		"category": "shape",
 		"glyph": "tri",
-		"summary": "Triangle, diamond, star — the starter pack.",
+		"summary": "Rectangle, ellipse, triangle, diamond, star, block arrow, and lines or arrows drawn in any direction with arrow heads and dashed/dotted styles — the starter pack.",
 		"install": "pnpm add @edv4h/usketch-plugin-shape-basic"
 	},
 	{
@@ -372,7 +372,7 @@
 		"name": "Pages",
 		"category": "ui",
 		"glyph": "▤",
-		"summary": "Multiple pages in one board: HUD page panel, Alt+PageUp/Down, moving or copying shapes between pages, a preset and plugins per page (pagePlugins), and hiding pages the viewer may not see (pageView).",
+		"summary": "Multiple pages in one board: HUD page panel, Alt+PageUp/Down, moving or copying shapes between pages, duplicating a page together with host-chosen page maps (pageMaps), a preset and plugins per page (pagePlugins), and hiding pages the viewer may not see (pageView).",
 		"install": "pnpm add @edv4h/usketch-plugin-pages"
 	},
 	{
