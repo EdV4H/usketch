@@ -91,6 +91,26 @@ describe("startDragSession", () => {
 		expect(ctx.store.getShape("child")?.x).toBe(40);
 	});
 
+	it("collects every level of nested containers, children in store order, across several dragged containers", () => {
+		const ctx = createTestToolContext();
+		ctx.store.addShape(makeShape({ id: "g1", type: "group" }));
+		ctx.store.addShape(makeShape({ id: "g2", type: "group" }));
+		ctx.store.addShape(makeShape({ id: "a", parentId: "g1" }));
+		ctx.store.addShape(makeShape({ id: "inner", type: "group", parentId: "g1" }));
+		ctx.store.addShape(makeShape({ id: "b", parentId: "g2" }));
+		ctx.store.addShape(makeShape({ id: "deep", parentId: "inner" }));
+		ctx.store.addShape(makeShape({ id: "c", parentId: "g1" }));
+		ctx.store.addShape(makeShape({ id: "loose" }));
+
+		const session = startDragSession({
+			ctx,
+			startPoint: { x: 0, y: 0 },
+			shapeIds: ["g1", "g2"],
+		});
+		// Roots first, then the last-queued container's children before the others'.
+		expect([...session.movingShapeIds]).toEqual(["g1", "g2", "b", "a", "inner", "c", "deep"]);
+	});
+
 	it("does NOT follow children of a non-container parent by default", () => {
 		const ctx = createTestToolContext();
 		ctx.store.addShape(makeShape({ id: "card", type: "card", x: 0, y: 0 }));
