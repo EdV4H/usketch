@@ -1,6 +1,5 @@
 import type { ShapeData, ToolContext } from "@edv4h/usketch-shared";
 import { isAttachableFollow, isShapeContainer } from "@edv4h/usketch-shared";
-import { getChildShapes } from "@edv4h/usketch-store";
 
 export interface CollectDescendantsOptions {
 	/**
@@ -80,12 +79,31 @@ export function collectSelectionWithDescendants(
 		enqueueIfDescends(shape);
 	}
 
+	// parentId -> children, built on the first parent that needs its children. A
+	// lookup per parent (`getChildShapes`) scans the whole store each time, so
+	// dragging a selection with many containers (e.g. select-all on a board full
+	// of frames) cost O(containers × shapes) on pointer down. One pass instead;
+	// each list keeps store order, so the result is the same as before.
+	let childrenByParent: Map<string, ShapeData[]> | null = null;
+	const childrenOf = (parentId: string): readonly ShapeData[] => {
+		if (!childrenByParent) {
+			childrenByParent = new Map();
+			for (const shape of ctx.store.getShapes().values()) {
+				if (typeof shape.parentId !== "string") continue;
+				const list = childrenByParent.get(shape.parentId);
+				if (list) list.push(shape);
+				else childrenByParent.set(shape.parentId, [shape]);
+			}
+		}
+		return childrenByParent.get(parentId) ?? [];
+	};
+
 	while (queue.length > 0) {
 		const parentId = queue.pop();
 		if (!parentId) break;
 		const parent = ctx.store.getShape(parentId);
 		const parentIsFollowed = parent ? parentFollows(parent) : false;
-		for (const child of getChildShapes(ctx.store, parentId)) {
+		for (const child of childrenOf(parentId)) {
 			if (result.has(child.id)) continue;
 			// Include a child when its parent propagates to all children (container),
 			// or the child itself opts in via `attachable.follow`.
