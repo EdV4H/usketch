@@ -26,8 +26,8 @@
 	"updateBehindPRs": true,
 
 	// true なら、作った PR に自動マージ（マージコミット）を予約し、CI が緑になったら自動でマージさせる。
-	// main へのマージは本番デプロイになるので、既定は false。（既定: false）
-	"automerge": false,
+	// main へのマージは本番デプロイになるので、キーが無いときの既定は false。2026-12-14 にオーナーの判断で true にした。（既定: false）
+	"automerge": true,
 
 	// 狙う改善の種類。"refactor"（設計の改善）と "perf"（計測で効果が確認できる性能改善）。（既定: 両方）
 	"kinds": ["refactor", "perf"],
