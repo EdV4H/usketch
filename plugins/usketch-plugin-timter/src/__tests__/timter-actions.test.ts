@@ -91,6 +91,37 @@ describe("timter per-timer Controls actions", () => {
 		dispose();
 	});
 
+	it("does not list the timers again when only other shapes change", () => {
+		const h = harness();
+		h.store.addShape(timer("t1"));
+		h.store.addShape(rect("r1"));
+		const dispose = h.setup();
+		const getShapes = vi.spyOn(h.store, "getShapes");
+
+		for (let i = 0; i < 10; i++) h.store.updateShape("r1", { x: i });
+		h.store.addShape(rect("r2"));
+		h.store.deleteShape("r2");
+
+		expect(getShapes).not.toHaveBeenCalled();
+		dispose();
+	});
+
+	it("follows a shape that becomes or stops being a timer", () => {
+		const h = harness();
+		h.store.addShape(timer("t1"));
+		h.store.addShape(rect("r1"));
+		const dispose = h.setup();
+
+		h.store.updateShape("r1", { ...timer("r1") });
+		expect(h.actions.get("timter:r1:toggle")?.label).toMatch(/^⏸ ⏳ #[12] 5:00$/);
+		expect(h.actions.has("timter:t1:toggle")).toBe(true);
+
+		h.store.updateShape("t1", { type: "rectangle" });
+		expect(h.actions.has("timter:t1:toggle")).toBe(false);
+		expect(h.actions.get("timter:r1:toggle")?.label).toBe("⏸ ⏳ #1 5:00");
+		dispose();
+	});
+
 	it("re-registers when a timer's label changes or a timer is added", () => {
 		const h = harness();
 		h.store.addShape(timer("t1"));

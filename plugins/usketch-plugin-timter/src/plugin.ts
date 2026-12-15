@@ -3,6 +3,7 @@ import {
 	PERMISSIONS,
 	type PluginContext,
 	type ShapeData,
+	type StoreEvent,
 	screenCenterWorld,
 	type UsketchPlugin,
 } from "@edv4h/usketch-shared";
@@ -141,11 +142,12 @@ export function createTimterPlugin(options: TimterPluginOptions): UsketchPlugin 
 			// ── Per-timer actions, rebuilt on store change + ticked while running ──
 			let perTimerOffs: (() => void)[] = [];
 			let tick: ReturnType<typeof setInterval> | null = null;
-			// The store notifies on every pan / zoom / selection / drag frame. Skip
-			// when the shapes map is unchanged, and only re-register the actions when
-			// a label (= timer list, order, state or displayed second) actually
+			// Rebuild only when a timer shape is added, removed or changed: dragging
+			// other shapes changes the shapes map once per moved shape per frame, and
+			// listing the timers walks every shape. Then only re-register the actions
+			// when a label (= timer list, order, state or displayed second) actually
 			// changed — every register/unregister re-renders the Controls dock.
-			let lastShapes: ReturnType<typeof ctx.store.getShapes> | null = null;
+			let timerIds = new Set<string>();
 			let lastLabels: string | null = null;
 
 			const clearPerTimer = () => {
@@ -154,8 +156,8 @@ export function createTimterPlugin(options: TimterPluginOptions): UsketchPlugin 
 			};
 
 			const rebuild = () => {
-				lastShapes = ctx.store.getShapes();
 				const timers = listTimers();
+				timerIds = new Set(timers.map((s) => s.id));
 				const serverNow = now();
 				const toggleLabels = timers.map((s, idx) => {
 					const icon = resolveTimerKind(s.timerType).icon ?? "⏱";
@@ -214,8 +216,25 @@ export function createTimterPlugin(options: TimterPluginOptions): UsketchPlugin 
 				});
 			};
 
-			const unsub = ctx.store.subscribe(() => {
-				if (ctx.store.getShapes() !== lastShapes) rebuild();
+			const touchesTimer = (event: StoreEvent): boolean => {
+				switch (event.type) {
+					case "shape:added":
+						return event.payload.ids.some(
+							(id) => ctx.store.getShape(id)?.type === TIMER_SHAPE_TYPE,
+						);
+					case "shape:removed":
+						return event.payload.ids.some((id) => timerIds.has(id));
+					case "shape:updated":
+						return (
+							event.payload.before.type === TIMER_SHAPE_TYPE ||
+							event.payload.after.type === TIMER_SHAPE_TYPE
+						);
+					default:
+						return false;
+				}
+			};
+			const unsub = ctx.store.onMutation((event) => {
+				if (touchesTimer(event)) rebuild();
 			});
 			rebuild();
 
