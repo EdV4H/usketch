@@ -148,6 +148,16 @@ async function renderShapeElements(
 	return shapeElements;
 }
 
+/**
+ * canvas に描くための SVG の読み込み先 URL。blob: URL ではなく data: URL にする。
+ * Chrome は `<foreignObject>` を含む SVG を blob: URL から描くと canvas を taint し
+ * （`toBlob` が SecurityError）、data: URL なら taint しない。ラベル付きの基本図形
+ * （`usketch-plugin-shape-basic` の GeoLabel）などは SVG シェイプでも foreignObject を出す。
+ */
+export function svgToDataUrl(svg: string): string {
+	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
 /** SVG 文字列を PNG にする（`width` × `height` を `pixelRatio` 倍で描く）。 */
 function svgToPng(
 	svgContent: string,
@@ -156,8 +166,6 @@ function svgToPng(
 	pixelRatio: number,
 ): Promise<Blob> {
 	const img = new Image();
-	const svgBlob = new Blob([svgContent], { type: "image/svg+xml" });
-	const url = URL.createObjectURL(svgBlob);
 
 	return new Promise<Blob>((resolve, reject) => {
 		img.onload = () => {
@@ -166,28 +174,30 @@ function svgToPng(
 			canvas.height = Math.ceil(height * pixelRatio);
 			const ctx = canvas.getContext("2d");
 			if (!ctx) {
-				URL.revokeObjectURL(url);
 				reject(new Error("Failed to get canvas context"));
 				return;
 			}
 			ctx.scale(pixelRatio, pixelRatio);
 			ctx.drawImage(img, 0, 0, width, height);
-			URL.revokeObjectURL(url);
 
-			canvas.toBlob(
-				(blob) => {
-					if (blob) resolve(blob);
-					else reject(new Error("Failed to create PNG blob"));
-				},
-				"image/png",
-				1,
-			);
+			try {
+				canvas.toBlob(
+					(blob) => {
+						if (blob) resolve(blob);
+						else reject(new Error("Failed to create PNG blob"));
+					},
+					"image/png",
+					1,
+				);
+			} catch (e) {
+				// taint 時は SecurityError（同期で投げる）。onload 内なので reject しないと Promise が止まる
+				reject(e);
+			}
 		};
 		img.onerror = () => {
-			URL.revokeObjectURL(url);
 			reject(new Error("Failed to load SVG for PNG conversion"));
 		};
-		img.src = url;
+		img.src = svgToDataUrl(svgContent);
 	});
 }
 

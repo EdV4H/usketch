@@ -9,7 +9,13 @@ import {
 } from "@edv4h/usketch-shared";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { exportTargets, htmlShapeToSvg, type SatoriFont, withRotation } from "./exporter.js";
+import {
+	exportTargets,
+	htmlShapeToSvg,
+	type SatoriFont,
+	svgToDataUrl,
+	withRotation,
+} from "./exporter.js";
 
 export interface RegionRect {
 	x: number;
@@ -133,6 +139,8 @@ ${[...backgroundLayers, ...elements].join("\n")}
 
 /**
  * ボード座標の矩形を PNG にする。canvas が taint された場合は空白にせずエラーにする。
+ * SVG シェイプが出す `<foreignObject>`（基本図形のラベルなど）で taint しないよう、
+ * SVG は data: URL で読む（{@link svgToDataUrl}）。
  */
 export async function exportRegion(
 	shapes: Map<string, ShapeData>,
@@ -143,43 +151,33 @@ export async function exportRegion(
 	const { width, height } = options.rect;
 	const pixelRatio = options.pixelRatio ?? 2;
 
-	const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-	try {
-		const img = new Image();
-		img.crossOrigin = "anonymous";
-		await new Promise<void>((resolve, reject) => {
-			img.onload = () => resolve();
-			img.onerror = () => reject(new Error("exportRegion: failed to load SVG"));
-			img.src = url;
-		});
+	const img = new Image();
+	await new Promise<void>((resolve, reject) => {
+		img.onload = () => resolve();
+		img.onerror = () => reject(new Error("exportRegion: failed to load SVG"));
+		img.src = svgToDataUrl(svg);
+	});
 
-		const canvas = document.createElement("canvas");
-		canvas.width = Math.ceil(width * pixelRatio);
-		canvas.height = Math.ceil(height * pixelRatio);
-		const ctx = canvas.getContext("2d");
-		if (!ctx) throw new Error("exportRegion: failed to get canvas context");
-		ctx.scale(pixelRatio, pixelRatio);
-		ctx.drawImage(img, 0, 0, width, height);
+	const canvas = document.createElement("canvas");
+	canvas.width = Math.ceil(width * pixelRatio);
+	canvas.height = Math.ceil(height * pixelRatio);
+	const ctx = canvas.getContext("2d");
+	if (!ctx) throw new Error("exportRegion: failed to get canvas context");
+	ctx.scale(pixelRatio, pixelRatio);
+	ctx.drawImage(img, 0, 0, width, height);
 
-		return await new Promise<Blob>((resolve, reject) => {
-			try {
-				canvas.toBlob(
-					(blob) =>
-						blob ? resolve(blob) : reject(new Error("exportRegion: failed to create PNG blob")),
-					"image/png",
-				);
-			} catch (e) {
-				// taint 時は SecurityError
-				reject(
-					new Error(
-						`exportRegion: canvas is tainted (cross-origin image without CORS?): ${
-							e instanceof Error ? e.message : String(e)
-						}`,
-					),
-				);
-			}
-		});
-	} finally {
-		URL.revokeObjectURL(url);
-	}
+	return await new Promise<Blob>((resolve, reject) => {
+		try {
+			canvas.toBlob(
+				(blob) =>
+					blob ? resolve(blob) : reject(new Error("exportRegion: failed to create PNG blob")),
+				"image/png",
+			);
+		} catch (e) {
+			// taint 時は SecurityError
+			reject(
+				new Error(`exportRegion: canvas is tainted: ${e instanceof Error ? e.message : String(e)}`),
+			);
+		}
+	});
 }
