@@ -638,6 +638,13 @@
 		"install": "pnpm add @edv4h/usketch-plugin-pdf-import"
 	},
 	{
+		"id": "whiteboard-capture",
+		"name": "Whiteboard Capture",
+		"category": "tool",
+		"summary": "Point a camera at a real whiteboard and bring what is written on it onto the board as freedraw lines. Corner detection (scanic), perspective correction, ink extraction and tracing all run in the browser; the video never leaves the device.",
+		"install": "pnpm add @edv4h/usketch-plugin-whiteboard-capture"
+	},
+	{
 		"id": "presence-activity",
 		"name": "Presence Activity",
 		"category": "presence",

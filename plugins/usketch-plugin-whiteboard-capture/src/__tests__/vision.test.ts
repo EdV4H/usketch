@@ -1,0 +1,268 @@
+import { describe, expect, it } from "vitest";
+import {
+	applyHomography,
+	insetQuad,
+	type Quad,
+	rectQuad,
+	solveHomography,
+	warpRgba,
+} from "../vision/homography.js";
+import { extractInk, measureFrameInsets } from "../vision/ink.js";
+import { boardImageSize, processBoardFrame, refineCorners } from "../vision/pipeline.js";
+import {
+	joinPolylines,
+	simplifyPolyline,
+	thin,
+	traceSkeleton,
+	vectorizeInk,
+} from "../vision/vectorize.js";
+import { blank, cameraView, fillRect, line } from "./helpers.js";
+
+const BLACK: [number, number, number] = [25, 25, 30];
+const RED: [number, number, number] = [205, 40, 40];
+const BLUE: [number, number, number] = [35, 70, 200];
+const GREEN: [number, number, number] = [30, 150, 70];
+
+describe("homography", () => {
+	it("maps each source corner onto its destination", () => {
+		const src: Quad = [
+			[10, 20],
+			[300, 5],
+			[320, 210],
+			[0, 190],
+		];
+		const h = solveHomography(src, rectQuad(400, 200));
+		const dst = rectQuad(400, 200);
+		for (let i = 0; i < 4; i++) {
+			const [x, y] = applyHomography(h, ...src[i]);
+			expect(x).toBeCloseTo(dst[i][0], 6);
+			expect(y).toBeCloseTo(dst[i][1], 6);
+		}
+	});
+
+	it("throws on a degenerate quad", () => {
+		expect(() =>
+			solveHomography(
+				[
+					[0, 0],
+					[0, 0],
+					[0, 0],
+					[0, 0],
+				],
+				rectQuad(1, 1),
+			),
+		).toThrow();
+	});
+
+	it("warps with the identity unchanged", () => {
+		const img = blank(8, 6);
+		img.data.set([10, 20, 30, 255], (2 * 8 + 3) * 4);
+		const out = warpRgba(img.data, 8, 6, solveHomography(rectQuad(8, 6), rectQuad(8, 6)), 8, 6);
+		expect([...out.slice((2 * 8 + 3) * 4, (2 * 8 + 3) * 4 + 4)]).toEqual([10, 20, 30, 255]);
+	});
+
+	it("insets a quad through the homography", () => {
+		const h = solveHomography(rectQuad(100, 50), rectQuad(200, 100));
+		const q = insetQuad(h, 100, 50, { left: 10, top: 5, right: 10, bottom: 5 });
+		expect(q[0][0]).toBeCloseTo(20);
+		expect(q[0][1]).toBeCloseTo(10);
+		expect(q[2][0]).toBeCloseTo(180);
+		expect(q[2][1]).toBeCloseTo(90);
+	});
+});
+
+describe("extractInk", () => {
+	it("labels the four marker colours and ignores uneven lighting", () => {
+		const img = blank(200, 100);
+		// Lighting falls off to the left.
+		for (let y = 0; y < 100; y++)
+			for (let x = 0; x < 200; x++) {
+				const k = 0.7 + 0.3 * (x / 200);
+				const i = (y * 200 + x) * 4;
+				for (let c = 0; c < 3; c++) img.data[i + c] = img.data[i + c] * k;
+			}
+		line(img, [20, 20], [60, 20], 4, BLACK);
+		line(img, [20, 50], [60, 50], 4, RED);
+		line(img, [120, 20], [180, 20], 4, BLUE);
+		line(img, [120, 50], [180, 50], 4, GREEN);
+		const { labels } = extractInk(img.data, 200, 100);
+		expect(labels[20 * 200 + 40]).toBe(1);
+		expect(labels[50 * 200 + 40]).toBe(2);
+		expect(labels[20 * 200 + 150]).toBe(3);
+		expect(labels[50 * 200 + 150]).toBe(4);
+		// The dim left edge of a clean board is not ink.
+		expect(labels[80 * 200 + 2]).toBe(0);
+	});
+
+	it("leaves faint ghost marks out", () => {
+		const img = blank(100, 60);
+		line(img, [10, 30], [90, 30], 5, [235, 235, 233]);
+		const { labels } = extractInk(img.data, 100, 60);
+		expect(labels.some((l) => l !== 0)).toBe(false);
+	});
+
+	it("finds the frame band on each side", () => {
+		const img = blank(200, 100);
+		fillRect(img, 0, 0, 200, 6, [150, 150, 150]);
+		fillRect(img, 0, 94, 200, 100, [150, 150, 150]);
+		fillRect(img, 0, 0, 8, 100, [150, 150, 150]);
+		const insets = measureFrameInsets(img.data, 200, 100);
+		expect(insets).toEqual({ left: 8, top: 6, right: 0, bottom: 6 });
+	});
+});
+
+describe("vectorize", () => {
+	it("thins a thick line to one polyline with its width", () => {
+		const img = blank(120, 40);
+		line(img, [10, 20], [110, 20], 7, BLACK);
+		const ink = extractInk(img.data, 120, 40);
+		const { strokes } = vectorizeInk(ink);
+		expect(strokes).toHaveLength(1);
+		const s = strokes[0];
+		expect(s.color).toBe("black");
+		expect(s.width).toBeGreaterThan(5);
+		expect(s.width).toBeLessThan(10);
+		// A straight line simplifies to its two ends.
+		expect(s.points).toHaveLength(2);
+		const xs = s.points.map((p) => p[0]).sort((a, b) => a - b);
+		expect(xs[0]).toBeLessThan(16);
+		expect(xs[1]).toBeGreaterThan(104);
+	});
+
+	it("keeps a corner as one line", () => {
+		const img = blank(100, 100);
+		line(img, [10, 10], [80, 10], 5, RED);
+		line(img, [80, 10], [80, 80], 5, RED);
+		const { strokes } = vectorizeInk(extractInk(img.data, 100, 100));
+		expect(strokes).toHaveLength(1);
+		expect(strokes[0].color).toBe("red");
+		expect(strokes[0].points.length).toBeGreaterThanOrEqual(3);
+	});
+
+	it("drops a person-sized blob but keeps the ink touching it", () => {
+		const img = blank(300, 120);
+		line(img, [10, 60], [200, 60], 5, BLACK);
+		fillRect(img, 200, 0, 290, 120, [40, 50, 110]);
+		const { strokes, unseen } = vectorizeInk(extractInk(img.data, 300, 120));
+		expect(unseen[60 * 300 + 250]).toBe(1);
+		expect(strokes.length).toBeGreaterThanOrEqual(1);
+		const left = Math.min(...strokes.flatMap((s) => s.points.map((p) => p[0])));
+		expect(left).toBeLessThan(20);
+		// Nothing traced inside the blob.
+		for (const s of strokes) for (const [x] of s.points) expect(x).toBeLessThan(200);
+	});
+
+	it("drops specks", () => {
+		const img = blank(60, 60);
+		fillRect(img, 30, 30, 32, 32, BLACK);
+		expect(vectorizeInk(extractInk(img.data, 60, 60)).strokes).toHaveLength(0);
+	});
+
+	it("traces a closed loop", () => {
+		const mask = new Uint8Array(20 * 20);
+		for (let x = 5; x <= 14; x++) {
+			mask[5 * 20 + x] = 1;
+			mask[14 * 20 + x] = 1;
+		}
+		for (let y = 5; y <= 14; y++) {
+			mask[y * 20 + 5] = 1;
+			mask[y * 20 + 14] = 1;
+		}
+		const lines = joinPolylines(traceSkeleton(thin(mask, 20, 20), 20, 20));
+		expect(lines).toHaveLength(1);
+		expect(lines[0].length).toBeGreaterThan(30);
+	});
+
+	it("simplifies collinear points away", () => {
+		expect(
+			simplifyPolyline(
+				[
+					[0, 0],
+					[1, 0.1],
+					[2, 0],
+					[3, 5],
+				],
+				0.5,
+			),
+		).toEqual([
+			[0, 0],
+			[2, 0],
+			[3, 5],
+		]);
+	});
+});
+
+describe("processBoardFrame", () => {
+	const board = blank(400, 200);
+	line(board, [40, 40], [360, 40], 8, BLACK);
+	line(board, [60, 100], [200, 170], 8, BLUE);
+	const corners: Quad = [
+		[90, 70],
+		[560, 40],
+		[580, 330],
+		[70, 300],
+	];
+
+	it("traces the lines of a board seen at an angle", () => {
+		const frame = cameraView(board, corners, 640, 400);
+		const res = processBoardFrame(frame, corners, { aspect: 2, longSide: 400 });
+		expect(res.width).toBe(400);
+		expect(res.height).toBe(200);
+		const colors = res.strokes.map((s) => s.color).sort();
+		expect(colors).toEqual(["black", "blue"]);
+		const black = res.strokes.find((s) => s.color === "black");
+		for (const [, y] of black?.points ?? []) expect(Math.abs(y - 40)).toBeLessThan(4);
+	});
+
+	it("pulls corners on the frame's outer edge in to the writing surface", () => {
+		const outer: Quad = [
+			[80, 62],
+			[572, 30],
+			[592, 340],
+			[60, 309],
+		];
+		const frame = cameraView(board, corners, 640, 400, 14);
+		const refined = refineCorners(frame, outer, 2);
+		for (let i = 0; i < 4; i++) {
+			const before = Math.hypot(outer[i][0] - corners[i][0], outer[i][1] - corners[i][1]);
+			const after = Math.hypot(refined[i][0] - corners[i][0], refined[i][1] - corners[i][1]);
+			expect(after).toBeLessThan(before);
+		}
+	});
+
+	it("sizes the board image by aspect", () => {
+		expect(boardImageSize(2)).toEqual({ width: 1280, height: 640 });
+		expect(boardImageSize(0.5, 100)).toEqual({ width: 50, height: 100 });
+	});
+});
+
+describe("frame remnants", () => {
+	it("drops a line left along the image edges by the board's frame", () => {
+		const img = blank(200, 100);
+		line(img, [1, 1], [1, 98], 2, BLACK);
+		line(img, [1, 98], [60, 98], 2, BLACK);
+		line(img, [40, 50], [160, 50], 5, BLACK);
+		const { strokes } = vectorizeInk(extractInk(img.data, 200, 100));
+		expect(strokes).toHaveLength(1);
+		expect(strokes[0].points[0][1]).toBe(50);
+	});
+});
+
+describe("glare", () => {
+	it("still finds a washed-out line where the board is blown out", () => {
+		const img = blank(200, 100, [255, 255, 255]);
+		// A black line seen through glare: only ~16% darker than the board.
+		line(img, [20, 50], [180, 50], 5, [214, 214, 214]);
+		const { labels } = extractInk(img.data, 200, 100);
+		expect(labels[50 * 200 + 100]).toBe(1);
+		const { strokes } = vectorizeInk(extractInk(img.data, 200, 100));
+		expect(strokes).toHaveLength(1);
+	});
+
+	it("does not take the same faint grey for ink on a normally lit board", () => {
+		const img = blank(200, 100, [200, 200, 198]);
+		line(img, [20, 50], [180, 50], 5, [170, 170, 168]);
+		const { labels } = extractInk(img.data, 200, 100);
+		expect(labels[50 * 200 + 100]).toBe(0);
+	});
+});

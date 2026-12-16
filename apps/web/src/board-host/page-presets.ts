@@ -87,6 +87,7 @@ export const PAGE_PRESETS: Readonly<Record<PresetId, PagePreset>> = {
 			"shape-card",
 			"shape-image",
 			"pdf-import",
+			"whiteboard-capture",
 			"shape-counter",
 			"shape-wireframe",
 			"domain-design",
