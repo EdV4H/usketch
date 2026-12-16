@@ -1,5 +1,5 @@
 import type { PluginContext, ShapeData, UsketchPlugin } from "@edv4h/usketch-shared";
-import { generateId, PERMISSIONS, safeRotation } from "@edv4h/usketch-shared";
+import { generateId, PERMISSIONS } from "@edv4h/usketch-shared";
 import {
 	computeGroupBounds,
 	createDeleteWithChildrenCommand,
@@ -7,6 +7,7 @@ import {
 	createUngroupCommand,
 	getChildShapes,
 } from "@edv4h/usketch-store";
+import { bindGroupBounds } from "./group-bounds.js";
 import {
 	createDefaultGroup,
 	getBoundsGroup,
@@ -124,42 +125,8 @@ export function createGroupPlugin(): UsketchPlugin {
 				}
 			});
 
-			// Update group bounds when children move.
-			// Skip if bounds haven't actually changed to avoid extra re-renders.
-			const unsubscribe = ctx.store.onMutation((event) => {
-				if (event.type !== "shape:updated") return;
-				const payload = event.payload as { id: string } | undefined;
-				if (!payload?.id) return;
-
-				const shape = ctx.store.getShape(payload.id);
-				if (!shape || typeof shape.parentId !== "string") return;
-
-				const parent = ctx.store.getShape(shape.parentId);
-				if (!parent || parent.type !== "group") return;
-
-				// Recalculate group bounds
-				const children = getChildShapes(ctx.store, parent.id);
-				if (children.length === 0) return;
-				// In the group's own frame, so a rotated group keeps hugging its children.
-				const bounds = computeGroupBounds(children, safeRotation(parent.rotation));
-
-				// Skip update if bounds are unchanged
-				if (
-					Math.abs(parent.x - bounds.x) < 0.1 &&
-					Math.abs(parent.y - bounds.y) < 0.1 &&
-					Math.abs(parent.width - bounds.width) < 0.1 &&
-					Math.abs(parent.height - bounds.height) < 0.1
-				) {
-					return;
-				}
-
-				ctx.store.updateShape(parent.id, {
-					x: bounds.x,
-					y: bounds.y,
-					width: bounds.width,
-					height: bounds.height,
-				});
-			});
+			// Keep group bounds hugging their children as they move.
+			const unsubscribe = bindGroupBounds(ctx.store);
 
 			return () => {
 				unsubscribe();
