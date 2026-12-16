@@ -1,7 +1,13 @@
 import type { ShapeData, ShapeRegistry } from "@edv4h/usketch-shared";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { buildPagesSvg, exportCanvas, exportPagesJson, scopeSatoriIds } from "./exporter.js";
+import {
+	buildPagesSvg,
+	exportCanvas,
+	exportPagesJson,
+	scopeSatoriIds,
+	svgToDataUrl,
+} from "./exporter.js";
 import { buildRegionSvg } from "./region.js";
 
 describe("scopeSatoriIds", () => {
@@ -18,6 +24,20 @@ describe("scopeSatoriIds", () => {
 	it("satori_ で始まらない id、id 以外の属性、本文には触れない", () => {
 		const markup = '<rect id="usketch-region" data-id="satori_x"/><text>satori_cp-id</text>';
 		expect(scopeSatoriIds(markup, "s1")).toBe(markup);
+	});
+});
+
+describe("svgToDataUrl", () => {
+	// blob: URL だと Chrome は foreignObject 入りの SVG で canvas を taint するため data: URL で読む
+	it("foreignObject・#・日本語を含む SVG を data: URL にし、元に戻せる", () => {
+		const svg =
+			'<svg xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#c)"><foreignObject>' +
+			'<div xmlns="http://www.w3.org/1999/xhtml">ラベル 100%</div></foreignObject></g></svg>';
+		const url = svgToDataUrl(svg);
+		const prefix = "data:image/svg+xml;charset=utf-8,";
+		expect(url.startsWith(prefix)).toBe(true);
+		expect(url.slice(prefix.length)).not.toMatch(/[#\s<>"]/);
+		expect(decodeURIComponent(url.slice(prefix.length))).toBe(svg);
 	});
 });
 
