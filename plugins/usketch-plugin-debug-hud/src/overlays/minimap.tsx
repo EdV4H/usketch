@@ -1,5 +1,6 @@
 import type { BoardStore, ShapeData, Viewport } from "@edv4h/usketch-shared";
-import { computeMinimap, type MinimapResult, zoomBy } from "@edv4h/usketch-shared";
+import { computeMinimap, type MinimapRect, zoomBy } from "@edv4h/usketch-shared";
+import { memo, useMemo } from "react";
 import { STOP_CANVAS_PROPAGATION } from "../stop-propagation.js";
 import {
 	ACCENT_DIM,
@@ -21,9 +22,28 @@ interface MinimapProps {
 
 const MAP_W = 140;
 const MAP_H = 90;
+const PADDING = 20;
+
+/** The world box of the shapes, compared the same way `computeMinimap` does. */
+function shapesBox(shapes: readonly ShapeData[]) {
+	let minX = Infinity;
+	let minY = Infinity;
+	let maxX = -Infinity;
+	let maxY = -Infinity;
+	for (const s of shapes) {
+		if (s.x < minX) minX = s.x;
+		if (s.y < minY) minY = s.y;
+		if (s.x + s.width > maxX) maxX = s.x + s.width;
+		if (s.y + s.height > maxY) maxY = s.y + s.height;
+	}
+	return { minX, minY, maxX, maxY };
+}
 
 export function Minimap({ store, shapes, viewport, selection, offsetLeft = 8 }: MinimapProps) {
-	const shapeArr = Array.from(shapes.values());
+	// The HUD re-renders on every pan / zoom frame; the shapes and their box only change
+	// when the shapes do.
+	const shapeArr = useMemo(() => Array.from(shapes.values()), [shapes]);
+	const box = useMemo(() => shapesBox(shapeArr), [shapeArr]);
 
 	// viewport.x/y is a screen-space translate offset, not a world origin.
 	const vpWorldX = -viewport.x / viewport.zoom;
@@ -31,14 +51,34 @@ export function Minimap({ store, shapes, viewport, selection, offsetLeft = 8 }: 
 	const vpWorldW = window.innerWidth / viewport.zoom;
 	const vpWorldH = window.innerHeight / viewport.zoom;
 
-	const result: MinimapResult = computeMinimap({
-		shapes: shapeArr,
-		viewportWorld: { x: vpWorldX, y: vpWorldY, width: vpWorldW, height: vpWorldH },
-		mapWidth: MAP_W,
-		mapHeight: MAP_H,
-		padding: 20,
-		minSize: 2,
-	});
+	// The map covers viewport ∪ shapes — the same range `computeMinimap` takes. While the
+	// viewport stays inside the shapes' box that range does not move, so the dots (which
+	// depend on the viewport only through it) are kept as they are.
+	const minX = box.minX < vpWorldX ? box.minX : vpWorldX;
+	const minY = box.minY < vpWorldY ? box.minY : vpWorldY;
+	const maxX = box.maxX > vpWorldX + vpWorldW ? box.maxX : vpWorldX + vpWorldW;
+	const maxY = box.maxY > vpWorldY + vpWorldH ? box.maxY : vpWorldY + vpWorldH;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the viewport enters only through the range (minX..maxY); its own rect is projected below on every render
+	const map = useMemo(
+		() =>
+			computeMinimap({
+				shapes: shapeArr,
+				viewportWorld: { x: vpWorldX, y: vpWorldY, width: vpWorldW, height: vpWorldH },
+				mapWidth: MAP_W,
+				mapHeight: MAP_H,
+				padding: PADDING,
+				minSize: 2,
+			}),
+		[shapeArr, minX, minY, maxX, maxY],
+	);
+	// Same projection as `computeMinimap`'s viewport rect, for this frame's viewport.
+	const { scale, worldBounds } = map;
+	const viewportRect = {
+		x: (vpWorldX - worldBounds.minX + PADDING) * scale,
+		y: (vpWorldY - worldBounds.minY + PADDING) * scale,
+		width: vpWorldW * scale,
+		height: vpWorldH * scale,
+	};
 
 	// Zoom about the screen center, matching the old TopBar zoom controls.
 	// Discrete button → smooth by default (shared helper animates).
@@ -62,38 +102,20 @@ export function Minimap({ store, shapes, viewport, selection, offsetLeft = 8 }: 
 		>
 			{/* Map area */}
 			<div style={{ position: "relative", width: MAP_W, height: MAP_H, overflow: "hidden" }}>
-				{/* Shapes as dots */}
-				{result.rects.map((r) => (
-					<div
-						key={r.id}
-						style={{
-							position: "absolute",
-							left: r.x,
-							top: r.y,
-							width: r.width,
-							height: r.height,
-							background: selection.has(r.id)
-								? "rgba(99, 102, 241, 0.8)"
-								: "rgba(255, 255, 255, 0.4)",
-							borderRadius: 1,
-						}}
-					/>
-				))}
+				<MinimapDots rects={map.rects} selection={selection} />
 				{/* Viewport rect */}
-				{result.viewportRect && (
-					<div
-						style={{
-							position: "absolute",
-							left: result.viewportRect.x,
-							top: result.viewportRect.y,
-							width: result.viewportRect.width,
-							height: result.viewportRect.height,
-							border: `1px solid ${ACCENT_DIM}`,
-							borderRadius: 2,
-							boxSizing: "border-box",
-						}}
-					/>
-				)}
+				<div
+					style={{
+						position: "absolute",
+						left: viewportRect.x,
+						top: viewportRect.y,
+						width: viewportRect.width,
+						height: viewportRect.height,
+						border: `1px solid ${ACCENT_DIM}`,
+						borderRadius: 2,
+						boxSizing: "border-box",
+					}}
+				/>
 			</div>
 
 			{/* Zoom controls (旧 TopBar の ZoomControls をここへ集約) */}
@@ -144,3 +166,27 @@ export function Minimap({ store, shapes, viewport, selection, offsetLeft = 8 }: 
 		</div>
 	);
 }
+
+/** The shapes as dots. Skipped on a pan / zoom frame that leaves the map's range alone. */
+const MinimapDots = memo(function MinimapDots({
+	rects,
+	selection,
+}: {
+	rects: readonly MinimapRect[];
+	selection: ReadonlySet<string>;
+}) {
+	return rects.map((r) => (
+		<div
+			key={r.id}
+			style={{
+				position: "absolute",
+				left: r.x,
+				top: r.y,
+				width: r.width,
+				height: r.height,
+				background: selection.has(r.id) ? "rgba(99, 102, 241, 0.8)" : "rgba(255, 255, 255, 0.4)",
+				borderRadius: 1,
+			}}
+		/>
+	));
+});
