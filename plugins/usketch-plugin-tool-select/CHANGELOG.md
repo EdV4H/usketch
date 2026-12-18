@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-tool-select
 
+## 3.9.2
+
+### Patch Changes
+
+- Updated dependencies [628fb0c]
+  - @edv4h/usketch-tool-helpers@0.10.3
+
 ## 3.9.1
 
 ### Patch Changes

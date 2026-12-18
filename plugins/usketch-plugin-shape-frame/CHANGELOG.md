@@ -1,5 +1,11 @@
 # @edv4h/usketch-plugin-shape-frame
 
+## 3.6.1
+
+### Patch Changes
+
+- acefba2: perf(shape-frame): フレームを動かすだけ（x / y の変化）のときはスキンの角・辺のピースを描き直さない。大きなフレームでは辺のタイルが数百個になり、ドラッグのたびに全部作り直していた。ピースの render 関数は移動だけでは呼ばれなくなる（フレームの位置ではなくピース自身の箱で描く前提）。
+
 ## 3.6.0
 
 ### Minor Changes
