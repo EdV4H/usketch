@@ -138,14 +138,19 @@ export function createStartPositionPlugin(
 						if (Number.isFinite(n)) setFormField(name, n);
 					}
 				},
-				// Re-read when the shape changes (incl. edits from another client), not on
-				// every pan/zoom — filter to shape mutations only.
+				// Re-read when the start-position shape changes (incl. edits from another
+				// client), not on every pan/zoom or every other shape's drag frame — each
+				// re-read scans all shapes once per field. A removal no longer carries the
+				// shape's type, so every removal re-reads (rare, and never per frame).
 				subscribe: (listener) =>
 					ctx.store.onMutation((e: StoreEvent) => {
 						if (
-							e.type === "shape:added" ||
 							e.type === "shape:removed" ||
-							e.type === "shape:updated"
+							(e.type === "shape:added" &&
+								ctx.store.getShape(e.payload.id)?.type === START_POSITION_TYPE) ||
+							(e.type === "shape:updated" &&
+								(e.payload.before.type === START_POSITION_TYPE ||
+									e.payload.after.type === START_POSITION_TYPE))
 						)
 							listener();
 					}),
