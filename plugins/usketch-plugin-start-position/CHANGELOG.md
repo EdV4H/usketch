@@ -1,5 +1,11 @@
 # @edv4h/usketch-plugin-start-position
 
+## 0.2.19
+
+### Patch Changes
+
+- 3f41851: perf: HUD のスタート位置設定は、スタート位置の Shape が変わったときだけ読み直す（ほかの図形のドラッグのたびに全図形を走査して再描画しない）
+
 ## 0.2.18
 
 ### Patch Changes

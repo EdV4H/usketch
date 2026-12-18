@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-tool-openui
 
+## 1.1.39
+
+### Patch Changes
+
+- Updated dependencies [eb51bfe]
+  - @edv4h/usketch-plugin-export@2.4.12
+
 ## 1.1.38
 
 ### Patch Changes

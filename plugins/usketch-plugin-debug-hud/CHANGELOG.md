@@ -1,5 +1,11 @@
 # @edv4h/usketch-plugin-debug-hud
 
+## 3.6.6
+
+### Patch Changes
+
+- 7a99ee0: perf: パン・ズーム中でも、ミニマップの表示範囲が変わらないときは図形の点を作り直さない
+
 ## 3.6.5
 
 ### Patch Changes
