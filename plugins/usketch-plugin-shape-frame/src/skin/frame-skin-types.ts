@@ -12,6 +12,10 @@ export type FrameSide = "top" | "right" | "bottom" | "left";
  * - `repeat`: tiles of `tileLength`, centred; the two end tiles are cut.
  * - `round`: as many whole tiles as fit best, each squeezed or stretched a little so
  *   none is cut (like CSS `border-image-repeat: round`).
+ *
+ * Only `repeat` cuts what the tiles draw past the edge's box (its end tiles reach past
+ * both ends). With `stretch` / `round`, a piece may draw past its box and is shown whole,
+ * e.g. a row of things that overlap each other and reach under the corners.
  */
 export type FrameEdgeFit = "stretch" | "repeat" | "round";
 
@@ -40,6 +44,14 @@ export interface FrameSkinPieceProps {
 	/** For an edge: this tile's index along the side, and how many tiles the side has. */
 	index: number;
 	count: number;
+	/**
+	 * For an edge: the length of its whole side of the skin, from the outer end of one corner
+	 * to the other (world units), and where this tile's box starts along it, from the end the
+	 * piece starts at (its left end, or its top end for a side drawn down). Lets a piece line
+	 * up what it draws with the corners. For a corner: its size and 0.
+	 */
+	sideLength: number;
+	sideOffset: number;
 	/**
 	 * The frame being drawn. Pieces are not drawn again when the frame only moves (`x` /
 	 * `y` change), so draw in the piece's own box, not from the frame's position.
