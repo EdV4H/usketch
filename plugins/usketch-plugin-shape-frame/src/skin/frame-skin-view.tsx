@@ -4,7 +4,13 @@
 import { type CSSProperties, memo, type ReactNode } from "react";
 import type { FrameShapeData } from "../types.js";
 import { type FrameSkinBox, layoutFrameSkin } from "./frame-skin-layout.js";
-import type { FrameCorner, FrameSide, FrameSkin, FrameSkinPiece } from "./frame-skin-types.js";
+import type {
+	FrameCorner,
+	FrameEdgeFit,
+	FrameSide,
+	FrameSkin,
+	FrameSkinPiece,
+} from "./frame-skin-types.js";
 
 function boxStyle(box: FrameSkinBox): CSSProperties {
 	return {
@@ -41,6 +47,8 @@ function Piece({
 	position,
 	index,
 	count,
+	sideLength,
+	sideOffset,
 	shape,
 }: {
 	piece: FrameSkinPiece;
@@ -49,10 +57,22 @@ function Piece({
 	position: FrameCorner | FrameSide;
 	index: number;
 	count: number;
+	sideLength: number;
+	sideOffset: number;
 	shape: FrameShapeData;
 }): ReactNode {
 	if ("src" in piece) return <img src={piece.src} alt="" draggable={false} style={FILL} />;
-	return piece.render({ width, height, position, index, count, shape });
+	return piece.render({ width, height, position, index, count, sideLength, sideOffset, shape });
+}
+
+/**
+ * Whether an edge's box cuts what its tiles draw past it: only for `repeat`, whose end
+ * tiles reach past both ends. With `stretch` / `round` the tiles fill the box exactly, so
+ * a piece that draws past its own box (art that reaches under the corners, like a row of
+ * things that overlap) is shown whole.
+ */
+export function edgeClipsTiles(fit: FrameEdgeFit | undefined): boolean {
+	return fit === "repeat";
 }
 
 interface FrameSkinViewProps {
@@ -98,14 +118,21 @@ export const FrameSkinView = memo(function FrameSkinView({ skin, shape }: FrameS
 			}}
 		>
 			{layout.edges.map((edge) => {
+				const clip = edgeClipsTiles(skin.edgeFit);
 				const bleed = Math.min(SEAM_BLEED, layout.thickness / 8);
+				// The whole side, corner to corner: the edge's length between the corners and both.
+				const sideLength =
+					(edge.along === "x" ? edge.box.width : edge.box.height) + 2 * layout.thickness;
 				// The edge box, longer by `bleed` at both ends (under the corners).
 				const box =
 					edge.along === "x"
 						? { ...edge.box, width: edge.box.width + 2 * bleed }
 						: { ...edge.box, height: edge.box.height + 2 * bleed };
 				return (
-					<div key={edge.position} style={{ ...boxStyle(box), overflow: "hidden" }}>
+					<div
+						key={edge.position}
+						style={{ ...boxStyle(box), overflow: clip ? "hidden" : undefined }}
+					>
 						{edge.tiles.map((tile, i) => {
 							// Each tile reaches `bleed` over the next one (the last one: to the end of
 							// the longer box); the first also reaches back to its start.
@@ -133,6 +160,9 @@ export const FrameSkinView = memo(function FrameSkinView({ skin, shape }: FrameS
 										position={edge.position}
 										index={i}
 										count={edge.tiles.length}
+										sideLength={sideLength}
+										// The edge's box starts `bleed` before the end of the first corner.
+										sideOffset={layout.thickness - bleed + start}
 										shape={shape}
 									/>
 								</div>
@@ -150,6 +180,8 @@ export const FrameSkinView = memo(function FrameSkinView({ skin, shape }: FrameS
 						position={corner.position}
 						index={0}
 						count={1}
+						sideLength={corner.box.width}
+						sideOffset={0}
 						shape={shape}
 					/>
 				</div>
