@@ -1,5 +1,17 @@
 [
 	{
+		"id": "2026-12-21",
+		"version": "2026-12-21",
+		"date": "2026-12-21",
+		"level": "minor",
+		"highlights": [
+			"✨ Whiteboard Capture: a new plugin points a camera at a real whiteboard and brings what is written on it onto the board as freedraw lines; corner detection, perspective correction and line tracing run in the browser, so the video never leaves the device (#1738).",
+			"✨ Frame skins: edge pieces can overlap under the corner pieces, and edge render functions get the side length and their offset along the side to line up with the corners (#1776).",
+			"🐛 PNG export no longer fails with a tainted canvas when the area has basic shapes with labels (#1745).",
+			"⚡️ Dragging groups, frames and containers, editing timers and start positions, and panning with the debug HUD minimap open do less work (#1714, #1733, #1739, #1743, #1749, #1761)."
+		]
+	},
+	{
 		"id": "2026-12-14",
 		"version": "2026-12-14",
 		"date": "2026-12-14",
