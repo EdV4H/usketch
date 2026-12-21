@@ -1,5 +1,5 @@
 import type { BoardStore, CommandRegistry, ShapeData, ShapeRegistry } from "@edv4h/usketch-shared";
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import {
 	ACCENT_DIM,
 	fmt,
@@ -87,7 +87,10 @@ function EditableField({
 	);
 }
 
-export function ShapesPanel({
+// Memoised: the HUD layer re-renders on every pan / zoom frame (its render context carries
+// the viewport), but `shapes` and `selection` keep their identity then, so the list of rows
+// (one per shape) is skipped. It still re-renders when a shape or the selection changes.
+export const ShapesPanel = memo(function ShapesPanel({
 	store,
 	commands,
 	shapes,
@@ -208,7 +211,7 @@ export function ShapesPanel({
 			{content}
 		</div>
 	);
-}
+});
 
 function ShapeDetail({
 	shape,
