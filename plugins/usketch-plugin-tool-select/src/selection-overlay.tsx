@@ -1,6 +1,6 @@
-import type { BoardStore, ShapeRegistry, Viewport } from "@edv4h/usketch-shared";
+import type { BoardStore, ShapeData, ShapeRegistry, Viewport } from "@edv4h/usketch-shared";
 import { isReadOnly, isShapeResizable, safeRotation } from "@edv4h/usketch-shared";
-import { useSyncExternalStore } from "react";
+import { memo, useSyncExternalStore } from "react";
 import { getMovingSelection, subscribeMovingSelection } from "./drag-state.js";
 import { getDropTargetId, subscribeDropTarget } from "./drop-target-state.js";
 import type { MarqueeMode } from "./marquee-state.js";
@@ -26,23 +26,29 @@ interface SelectionOverlayProps {
 	colors: OverlayColorStore;
 }
 
-function ShapeBoundingBox({
-	store,
+/**
+ * One shape's outline in a multi-selection or under a marquee. Memoised on the
+ * shape object itself (the store replaces it on every change), so a marquee
+ * drag — which re-renders the overlay on each pointer move with the same hits —
+ * or a hover change only re-renders the outlines whose shape or the viewport
+ * actually changed, not every selected/hit shape.
+ */
+const ShapeBoundingBox = memo(function ShapeBoundingBox({
+	shape,
 	shapes,
 	viewport,
-	shapeId,
 	strokeColor,
 }: {
-	store: BoardStore;
+	shape: ShapeData;
 	shapes: ShapeRegistry;
 	viewport: Viewport;
-	shapeId: string;
 	strokeColor: string;
 }) {
-	const bounds = getShapeBounds(store, shapes, shapeId);
-	if (!bounds) return null;
-	const shape = store.getShape(shapeId);
-	const rotation = safeRotation(shape?.rotation);
+	const def = shapes.get(shape.type);
+	const bounds = def
+		? def.getBounds(shape)
+		: { x: shape.x, y: shape.y, width: shape.width, height: shape.height };
+	const rotation = safeRotation(shape.rotation);
 	const bx = bounds.x * viewport.zoom + viewport.x;
 	const by = bounds.y * viewport.zoom + viewport.y;
 	const bw = bounds.width * viewport.zoom;
@@ -62,6 +68,32 @@ function ShapeBoundingBox({
 			/>
 		</g>
 	);
+});
+
+/** Outlines for `ids`, skipping ids whose shape is gone. */
+function shapeOutlines(
+	ids: Iterable<string>,
+	keyPrefix: string,
+	store: BoardStore,
+	shapes: ShapeRegistry,
+	viewport: Viewport,
+	strokeColor: string,
+) {
+	const out = [];
+	for (const id of ids) {
+		const shape = store.getShape(id);
+		if (!shape) continue;
+		out.push(
+			<ShapeBoundingBox
+				key={`${keyPrefix}${id}`}
+				shape={shape}
+				shapes={shapes}
+				viewport={viewport}
+				strokeColor={strokeColor}
+			/>,
+		);
+	}
+	return out;
 }
 
 export function SelectionOverlay({ store, shapes, viewport, colors }: SelectionOverlayProps) {
@@ -262,17 +294,7 @@ export function SelectionOverlay({ store, shapes, viewport, colors }: SelectionO
 		>
 			{hoverIndicator}
 			{/* Individual bounding boxes for confirmed selection */}
-			{multiBounds &&
-				[...selection].map((id) => (
-					<ShapeBoundingBox
-						key={id}
-						store={store}
-						shapes={shapes}
-						viewport={viewport}
-						shapeId={id}
-						strokeColor={strokeColor}
-					/>
-				))}
+			{multiBounds && shapeOutlines(selection, "", store, shapes, viewport, strokeColor)}
 			{/* Combined bounding box for confirmed selection */}
 			{multiBounds && (
 				<>
@@ -302,16 +324,7 @@ export function SelectionOverlay({ store, shapes, viewport, colors }: SelectionO
 			)}
 			{/* Individual bounding boxes for marquee-hovered shapes */}
 			{hasMarqueeHits &&
-				marqueeHitIds.map((id) => (
-					<ShapeBoundingBox
-						key={`marquee-${id}`}
-						store={store}
-						shapes={shapes}
-						viewport={viewport}
-						shapeId={id}
-						strokeColor={strokeColor}
-					/>
-				))}
+				shapeOutlines(marqueeHitIds, "marquee-", store, shapes, viewport, strokeColor)}
 			{/* Marquee rectangle (world-space → screen-space) */}
 			{marqueeRect && (
 				<rect
