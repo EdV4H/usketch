@@ -76,34 +76,53 @@ export function estimateBackground(
 	const sw = Math.ceil(w / s);
 	const sh = Math.ceil(h / s);
 	const R = 3;
+	// Bilinear lookup for scaling back up: the same for every channel, so work it out once.
+	const xs0 = new Int32Array(w);
+	const xs1 = new Int32Array(w);
+	const xsA = new Float64Array(w);
+	for (let x = 0; x < w; x++) {
+		const fx = Math.min(sw - 1.001, Math.max(0, x / s));
+		xs0[x] = fx | 0;
+		xsA[x] = fx - xs0[x];
+		xs1[x] = Math.min(sw - 1, xs0[x] + 1);
+	}
+	// Shrink: the brightest pixel of each s×s block, all three channels in one pass.
+	const smalls = [new Float32Array(sw * sh), new Float32Array(sw * sh), new Float32Array(sw * sh)];
+	const [smallR, smallG, smallB] = smalls;
+	for (let y = 0; y < h; y++) {
+		const srow = ((y / s) | 0) * sw;
+		let i = y * w * 4;
+		for (let x = 0; x < w; x++, i += 4) {
+			const j = srow + ((x / s) | 0);
+			if (rgba[i] > smallR[j]) smallR[j] = rgba[i];
+			if (rgba[i + 1] > smallG[j]) smallG[j] = rgba[i + 1];
+			if (rgba[i + 2] > smallB[j]) smallB[j] = rgba[i + 2];
+		}
+	}
+	const rowMax = new Float32Array(sw * sh);
+	const dil = new Float32Array(sw * sh);
 	const planes: Float32Array[] = [];
 	for (let c = 0; c < 3; c++) {
-		const small = new Float32Array(sw * sh);
+		const small = smalls[c];
+		// Local maximum over a (2R+1)² square, done as a row pass then a column pass (a
+		// square's maximum is the maximum of its rows' maxima): 2·(2R+1) reads a pixel, not (2R+1)².
 		for (let y = 0; y < sh; y++) {
+			const row = y * sw;
 			for (let x = 0; x < sw; x++) {
 				let m = 0;
-				for (let dy = 0; dy < s; dy++) {
-					const Y = Math.min(h - 1, y * s + dy);
-					for (let dx = 0; dx < s; dx++) {
-						const X = Math.min(w - 1, x * s + dx);
-						const v = rgba[(Y * w + X) * 4 + c];
-						if (v > m) m = v;
-					}
+				for (let dx = -R; dx <= R; dx++) {
+					const v = small[row + Math.min(sw - 1, Math.max(0, x + dx))];
+					if (v > m) m = v;
 				}
-				small[y * sw + x] = m;
+				rowMax[row + x] = m;
 			}
 		}
-		const dil = new Float32Array(sw * sh);
 		for (let y = 0; y < sh; y++) {
 			for (let x = 0; x < sw; x++) {
 				let m = 0;
 				for (let dy = -R; dy <= R; dy++) {
-					const Y = Math.min(sh - 1, Math.max(0, y + dy));
-					for (let dx = -R; dx <= R; dx++) {
-						const X = Math.min(sw - 1, Math.max(0, x + dx));
-						const v = small[Y * sw + X];
-						if (v > m) m = v;
-					}
+					const v = rowMax[Math.min(sh - 1, Math.max(0, y + dy)) * sw + x];
+					if (v > m) m = v;
 				}
 				dil[y * sw + x] = m;
 			}
@@ -115,14 +134,16 @@ export function estimateBackground(
 			const y0 = fy | 0;
 			const ay = fy - y0;
 			const y1 = Math.min(sh - 1, y0 + 1);
+			const r0 = y0 * sw;
+			const r1 = y1 * sw;
+			const out = y * w;
 			for (let x = 0; x < w; x++) {
-				const fx = Math.min(sw - 1.001, Math.max(0, x / s));
-				const x0 = fx | 0;
-				const ax = fx - x0;
-				const x1 = Math.min(sw - 1, x0 + 1);
-				const a = blurred[y0 * sw + x0] * (1 - ax) + blurred[y0 * sw + x1] * ax;
-				const b = blurred[y1 * sw + x0] * (1 - ax) + blurred[y1 * sw + x1] * ax;
-				full[y * w + x] = a * (1 - ay) + b * ay;
+				const x0 = xs0[x];
+				const x1 = xs1[x];
+				const ax = xsA[x];
+				const a = blurred[r0 + x0] * (1 - ax) + blurred[r0 + x1] * ax;
+				const b = blurred[r1 + x0] * (1 - ax) + blurred[r1 + x1] * ax;
+				full[out + x] = a * (1 - ay) + b * ay;
 			}
 		}
 		planes.push(full);

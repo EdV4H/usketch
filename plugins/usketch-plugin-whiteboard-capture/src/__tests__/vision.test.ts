@@ -7,7 +7,7 @@ import {
 	solveHomography,
 	warpRgba,
 } from "../vision/homography.js";
-import { extractInk, measureFrameInsets } from "../vision/ink.js";
+import { estimateBackground, extractInk, measureFrameInsets } from "../vision/ink.js";
 import { boardImageSize, processBoardFrame, refineCorners } from "../vision/pipeline.js";
 import {
 	joinPolylines,
@@ -108,6 +108,43 @@ describe("extractInk", () => {
 		fillRect(img, 0, 0, 8, 100, [150, 150, 150]);
 		const insets = measureFrameInsets(img.data, 200, 100);
 		expect(insets).toEqual({ left: 8, top: 6, right: 0, bottom: 6 });
+	});
+});
+
+describe("estimateBackground", () => {
+	it("keeps a flat board flat, also when its size is not a multiple of 4", () => {
+		for (const [w, h] of [
+			[5, 7],
+			[37, 22],
+		]) {
+			const planes = estimateBackground(blank(w, h, [200, 150, 90]).data, w, h);
+			planes.forEach((plane, c) => {
+				for (const v of plane) expect(v).toBeCloseTo([200, 150, 90][c], 3);
+			});
+		}
+	});
+
+	it("spreads one bright pixel over a square (local max ±3, then blur ±8, in 4× steps)", () => {
+		// 123 px = 31 small pixels (the last block is cut short). Peak at small (15, 15).
+		const img = blank(123, 123, [40, 40, 40]);
+		img.data.set([250, 250, 250, 255], (60 * 123 + 60) * 4);
+		const [bg] = estimateBackground(img.data, 123, 123);
+		const at = (dx: number, dy: number) => bg[(60 + dy * 4) * 123 + 60 + dx * 4];
+		// Reach 3 + 8 = 11 small pixels in every direction, diagonals included.
+		for (const [dx, dy] of [
+			[11, 0],
+			[0, -11],
+			[11, 11],
+			[-11, 11],
+		])
+			expect(at(dx, dy)).toBeGreaterThan(40.01);
+		for (const [dx, dy] of [
+			[12, 0],
+			[0, 12],
+			[12, 12],
+			[-12, -5],
+		])
+			expect(at(dx, dy)).toBeCloseTo(40, 3);
 	});
 });
 
