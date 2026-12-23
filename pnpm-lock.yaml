@@ -349,7 +349,7 @@ importers:
         version: link:../../packages/sync
       '@hono/zod-validator':
         specifier: 0.9.1
-        version: 0.9.1(hono@5.0.3)(zod@4.6.7)
+        version: 0.9.1(hono@5.0.4)(zod@4.6.7)
       better-auth:
         specifier: 1.6.29
         version: 1.6.29(@cloudflare/workers-types@5.20261217.1)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.3.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))
@@ -357,8 +357,8 @@ importers:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.3)
       hono:
-        specifier: 5.0.3
-        version: 5.0.3
+        specifier: 5.0.4
+        version: 5.0.4
       yjs:
         specifier: ^13.6.0
         version: 13.6.33
@@ -909,8 +909,8 @@ importers:
   packages/server-core:
     dependencies:
       hono:
-        specifier: 5.0.3
-        version: 5.0.3
+        specifier: 5.0.4
+        version: 5.0.4
     devDependencies:
       '@cloudflare/workers-types':
         specifier: 5.20261217.1
@@ -2263,13 +2263,13 @@ importers:
         version: link:../../packages/server-core
       '@hono/zod-validator':
         specifier: 0.9.1
-        version: 0.9.1(hono@5.0.3)(zod@4.6.7)
+        version: 0.9.1(hono@5.0.4)(zod@4.6.7)
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.3)
       hono:
-        specifier: 5.0.3
-        version: 5.0.3
+        specifier: 5.0.4
+        version: 5.0.4
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -2290,8 +2290,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/server-core
       hono:
-        specifier: 5.0.3
-        version: 5.0.3
+        specifier: 5.0.4
+        version: 5.0.4
     devDependencies:
       '@cloudflare/workers-types':
         specifier: 5.20261217.1
@@ -2310,13 +2310,13 @@ importers:
         version: link:../../packages/server-core
       '@hono/zod-validator':
         specifier: 0.9.1
-        version: 0.9.1(hono@5.0.3)(zod@4.6.7)
+        version: 0.9.1(hono@5.0.4)(zod@4.6.7)
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.3)
       hono:
-        specifier: 5.0.3
-        version: 5.0.3
+        specifier: 5.0.4
+        version: 5.0.4
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -2338,13 +2338,13 @@ importers:
         version: link:../../packages/server-core
       '@hono/zod-validator':
         specifier: 0.9.1
-        version: 0.9.1(hono@5.0.3)(zod@4.6.7)
+        version: 0.9.1(hono@5.0.4)(zod@4.6.7)
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.3)
       hono:
-        specifier: 5.0.3
-        version: 5.0.3
+        specifier: 5.0.4
+        version: 5.0.4
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -2366,13 +2366,13 @@ importers:
         version: link:../../packages/server-core
       '@hono/zod-validator':
         specifier: 0.9.1
-        version: 0.9.1(hono@5.0.3)(zod@4.6.7)
+        version: 0.9.1(hono@5.0.4)(zod@4.6.7)
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.3)
       hono:
-        specifier: 5.0.3
-        version: 5.0.3
+        specifier: 5.0.4
+        version: 5.0.4
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -7311,8 +7311,8 @@ packages:
     resolution: {integrity: sha512-p981GJXImXdtToFBi2P9SiopUeDDqGiFYj/J29F0bNw9QiiTS/pyU5MwA2VhJCOdg0BD9rCamVrxVSv23PxPeg==}
     engines: {node: '>=16.9.0'}
 
-  hono@5.0.3:
-    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
+  hono@5.0.4:
+    resolution: {integrity: sha512-W/f29eDpgufXaNC7fciTRv5kWzK8clsJ5a6iK2qqqFA/z+t+Px7XkzV57TTwwOPLZEi2eCzYBEePyJ/vHQQ4nQ==}
     engines: {node: '>=22.12.0'}
 
   html-encoding-sniffer@7.0.0:
@@ -10066,9 +10066,9 @@ snapshots:
     dependencies:
       hono: 4.13.24
 
-  '@hono/zod-validator@0.9.1(hono@5.0.3)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.1(hono@5.0.4)(zod@4.6.7)':
     dependencies:
-      hono: 5.0.3
+      hono: 5.0.4
       zod: 4.6.7
 
   '@img/colour@1.1.0': {}
@@ -12443,7 +12443,7 @@ snapshots:
 
   hono@4.13.24: {}
 
-  hono@5.0.3: {}
+  hono@5.0.4: {}
 
   html-encoding-sniffer@7.0.0(@noble/hashes@2.0.1):
     dependencies:
