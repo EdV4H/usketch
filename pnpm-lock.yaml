@@ -348,8 +348,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sync
       '@hono/zod-validator':
-        specifier: 0.9.1
-        version: 0.9.1(hono@5.0.4)(zod@4.6.7)
+        specifier: 0.9.2
+        version: 0.9.2(hono@5.0.4)(zod@4.6.7)
       better-auth:
         specifier: 1.6.29
         version: 1.6.29(@cloudflare/workers-types@5.20261217.1)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.3.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.0.1))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)))
@@ -2262,8 +2262,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/server-core
       '@hono/zod-validator':
-        specifier: 0.9.1
-        version: 0.9.1(hono@5.0.4)(zod@4.6.7)
+        specifier: 0.9.2
+        version: 0.9.2(hono@5.0.4)(zod@4.6.7)
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.3)
@@ -2309,8 +2309,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/server-core
       '@hono/zod-validator':
-        specifier: 0.9.1
-        version: 0.9.1(hono@5.0.4)(zod@4.6.7)
+        specifier: 0.9.2
+        version: 0.9.2(hono@5.0.4)(zod@4.6.7)
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.3)
@@ -2337,8 +2337,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/server-core
       '@hono/zod-validator':
-        specifier: 0.9.1
-        version: 0.9.1(hono@5.0.4)(zod@4.6.7)
+        specifier: 0.9.2
+        version: 0.9.2(hono@5.0.4)(zod@4.6.7)
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.3)
@@ -2365,8 +2365,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/server-core
       '@hono/zod-validator':
-        specifier: 0.9.1
-        version: 0.9.1(hono@5.0.4)(zod@4.6.7)
+        specifier: 0.9.2
+        version: 0.9.2(hono@5.0.4)(zod@4.6.7)
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.3)
@@ -4620,8 +4620,8 @@ packages:
     peerDependencies:
       hono: ^4
 
-  '@hono/zod-validator@0.9.1':
-    resolution: {integrity: sha512-iiv6w0qrIc0arfvCtUqBWsvl4fXjzaTcQcCJTTtCnkawF9HHGE+KjEl0ox3gQJ6rKZEgE3mLExlQCF72M+mNuw==}
+  '@hono/zod-validator@0.9.2':
+    resolution: {integrity: sha512-ZQYspiuCcxcy3vPEIegrs+8NcSnDzdQYRzJmu/Y8rZJi0DFJX73IYCK8jXp+ulLRZ/R14LwElylyGURaQWGJaw==}
     peerDependencies:
       hono: '>=4.11.2'
       zod: ^3.25.0 || ^4.0.0
@@ -9848,7 +9848,7 @@ snapshots:
     dependencies:
       hono: 4.13.24
 
-  '@hono/zod-validator@0.9.1(hono@5.0.4)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.2(hono@5.0.4)(zod@4.6.7)':
     dependencies:
       hono: 5.0.4
       zod: 4.6.7
