@@ -120,6 +120,26 @@ export function dropSmallComponents(mask: Uint8Array, w: number, h: number, minA
 	}
 }
 
+/**
+ * Zhang–Suen's test as a table: entry `n` (bit k = neighbour P(k+2), clockwise from the
+ * one above) has bit 0 set when the pixel goes in the first sub-step, bit 1 in the second.
+ */
+const THIN_REMOVABLE = (() => {
+	const table = new Uint8Array(256);
+	for (let n = 0; n < 256; n++) {
+		const [p2, p3, p4, p5, p6, p7, p8, p9] = Array.from({ length: 8 }, (_, k) => (n >> k) & 1);
+		const b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
+		if (b < 2 || b > 6) continue;
+		const ring = [p2, p3, p4, p5, p6, p7, p8, p9, p2];
+		let a = 0;
+		for (let k = 0; k < 8; k++) if (!ring[k] && ring[k + 1]) a++;
+		if (a !== 1) continue;
+		if (!(p2 && p4 && p6) && !(p4 && p6 && p8)) table[n] |= 1;
+		if (!(p2 && p4 && p8) && !(p2 && p6 && p8)) table[n] |= 2;
+	}
+	return table;
+})();
+
 /** Zhang–Suen thinning. Returns a new mask, 1 on the one-pixel-wide skeleton. */
 export function thin(mask: Uint8Array, w: number, h: number): Uint8Array {
 	const m = new Uint8Array(w * h);
@@ -139,31 +159,19 @@ export function thin(mask: Uint8Array, w: number, h: number): Uint8Array {
 		changed = false;
 		for (let step = 0; step < 2; step++) {
 			del.length = 0;
+			const bit = 1 << step;
 			for (const i of active) {
 				if (!m[i]) continue;
-				const p2 = m[i - w];
-				const p3 = m[i - w + 1];
-				const p4 = m[i + 1];
-				const p5 = m[i + w + 1];
-				const p6 = m[i + w];
-				const p7 = m[i + w - 1];
-				const p8 = m[i - 1];
-				const p9 = m[i - w - 1];
-				const b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
-				if (b < 2 || b > 6) continue;
-				const a =
-					+(!p2 && p3) +
-					+(!p3 && p4) +
-					+(!p4 && p5) +
-					+(!p5 && p6) +
-					+(!p6 && p7) +
-					+(!p7 && p8) +
-					+(!p8 && p9) +
-					+(!p9 && p2);
-				if (a !== 1) continue;
-				if (step === 0 ? p2 && p4 && p6 : p2 && p4 && p8) continue;
-				if (step === 0 ? p4 && p6 && p8 : p2 && p6 && p8) continue;
-				del.push(i);
+				const around =
+					m[i - w] |
+					(m[i - w + 1] << 1) |
+					(m[i + 1] << 2) |
+					(m[i + w + 1] << 3) |
+					(m[i + w] << 4) |
+					(m[i + w - 1] << 5) |
+					(m[i - 1] << 6) |
+					(m[i - w - 1] << 7);
+				if (THIN_REMOVABLE[around] & bit) del.push(i);
 			}
 			if (del.length) changed = true;
 			for (const i of del) m[i] = 0;
