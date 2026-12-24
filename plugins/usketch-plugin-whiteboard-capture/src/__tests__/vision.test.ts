@@ -148,7 +148,61 @@ describe("estimateBackground", () => {
 	});
 });
 
+/** Zhang–Suen written out the textbook way: every pixel, both sub-steps, until no change. */
+function thinReference(mask: Uint8Array, w: number, h: number): Uint8Array {
+	const m = new Uint8Array(w * h);
+	for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) m[y * w + x] = mask[y * w + x];
+	for (let changed = true; changed; ) {
+		changed = false;
+		for (const step of [0, 1]) {
+			const del: number[] = [];
+			for (let i = 0; i < w * h; i++) {
+				if (!m[i]) continue;
+				const [p2, p3, p4, p5, p6, p7, p8, p9] = [-w, -w + 1, 1, w + 1, w, w - 1, -1, -w - 1].map(
+					(o) => m[i + o],
+				);
+				const ring = [p2, p3, p4, p5, p6, p7, p8, p9, p2];
+				const b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
+				const a = ring.slice(0, 8).filter((v, k) => !v && ring[k + 1]).length;
+				const c1 = step === 0 ? p2 && p4 && p6 : p2 && p4 && p8;
+				const c2 = step === 0 ? p4 && p6 && p8 : p2 && p6 && p8;
+				if (b >= 2 && b <= 6 && a === 1 && !c1 && !c2) del.push(i);
+			}
+			for (const i of del) m[i] = 0;
+			if (del.length) changed = true;
+		}
+	}
+	return m;
+}
+
 describe("vectorize", () => {
+	it("thins exactly like the textbook Zhang–Suen (random blobs and noise)", () => {
+		let seed = 1;
+		const rnd = () => {
+			seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+			return seed / 0x7fffffff;
+		};
+		for (const [w, h] of [
+			[3, 3],
+			[9, 6],
+			[40, 31],
+			[97, 64],
+		]) {
+			for (let t = 0; t < 6; t++) {
+				const mask = new Uint8Array(w * h);
+				const density = t % 2 ? 0.5 + rnd() * 0.4 : 0;
+				for (let i = 0; i < w * h; i++) if (rnd() < density) mask[i] = 1;
+				for (let n = 0; n < (t % 2 ? 0 : 1 + rnd() * 8); n++) {
+					const [cx, cy, r] = [rnd() * w, rnd() * h, 1 + rnd() * 9];
+					for (let y = 0; y < h; y++)
+						for (let x = 0; x < w; x++)
+							if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) mask[y * w + x] = 1;
+				}
+				expect(Array.from(thin(mask, w, h))).toEqual(Array.from(thinReference(mask, w, h)));
+			}
+		}
+	});
+
 	it("thins a thick line to one polyline with its width", () => {
 		const img = blank(120, 40);
 		line(img, [10, 20], [110, 20], 7, BLACK);
