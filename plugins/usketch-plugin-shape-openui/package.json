@@ -20,7 +20,7 @@
 	},
 	"dependencies": {
 		"@edv4h/usketch-shared": "workspace:*",
-		"@openuidev/react-lang": "1.4.1"
+		"@openuidev/react-lang": "1.4.2"
 	},
 	"peerDependencies": {
 		"@modelcontextprotocol/sdk": ">=1.0.0",
