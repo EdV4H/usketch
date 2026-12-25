@@ -62,16 +62,16 @@ function boxBlur(src: Float32Array, w: number, h: number, r: number, passes: num
 	return a;
 }
 
+/** Writes one full-size row of the board colour into `r`, `g`, `b` (each `w` long). */
+type BackgroundRows = (y: number, r: Float32Array, g: Float32Array, b: Float32Array) => void;
+
 /**
- * The board's own colour at each pixel (RGB planes), i.e. what it would look like with no
- * ink. Shrink 4× taking the brightest pixel, take the local maximum again (wider than a
- * marker line, so lines vanish), blur, and scale back up.
+ * The board's own colour (what it would look like with no ink), worked out at 1/4 size:
+ * shrink 4× taking the brightest pixel, take the local maximum again (wider than a marker
+ * line, so lines vanish) and blur. The returned function scales it back up one row at a
+ * time (bilinear), so a caller that walks the image row by row never needs full-size planes.
  */
-export function estimateBackground(
-	rgba: Uint8ClampedArray,
-	w: number,
-	h: number,
-): [Float32Array, Float32Array, Float32Array] {
+function backgroundRows(rgba: Uint8ClampedArray, w: number, h: number): BackgroundRows {
 	const s = 4;
 	const sw = Math.ceil(w / s);
 	const sh = Math.ceil(h / s);
@@ -101,7 +101,7 @@ export function estimateBackground(
 	}
 	const rowMax = new Float32Array(sw * sh);
 	const dil = new Float32Array(sw * sh);
-	const planes: Float32Array[] = [];
+	const blurred: Float32Array[] = [];
 	for (let c = 0; c < 3; c++) {
 		const small = smalls[c];
 		// Local maximum over a (2R+1)² square, done as a row pass then a column pass (a
@@ -127,28 +127,65 @@ export function estimateBackground(
 				dil[y * sw + x] = m;
 			}
 		}
-		const blurred = boxBlur(dil, sw, sh, 4, 2);
-		const full = new Float32Array(w * h);
-		for (let y = 0; y < h; y++) {
-			const fy = Math.min(sh - 1.001, Math.max(0, y / s));
-			const y0 = fy | 0;
-			const ay = fy - y0;
-			const y1 = Math.min(sh - 1, y0 + 1);
-			const r0 = y0 * sw;
-			const r1 = y1 * sw;
-			const out = y * w;
+		blurred.push(boxBlur(dil, sw, sh, 4, 2));
+	}
+	// Small rows already scaled up along x, kept for the two small rows the current row sits
+	// between (y0 and y0 + 1, so one slot each by parity). Four full-size rows share them,
+	// and Float64 keeps the very values an all-at-once bilinear would compute.
+	const slots = [0, 1].map(() => [new Float64Array(w), new Float64Array(w), new Float64Array(w)]);
+	const slotY = [-1, -1];
+	const widened = (sy: number): Float64Array[] => {
+		const into = slots[sy & 1];
+		if (slotY[sy & 1] === sy) return into;
+		slotY[sy & 1] = sy;
+		const row = sy * sw;
+		for (let c = 0; c < 3; c++) {
+			const src = blurred[c];
+			const out = into[c];
 			for (let x = 0; x < w; x++) {
-				const x0 = xs0[x];
-				const x1 = xs1[x];
 				const ax = xsA[x];
-				const a = blurred[r0 + x0] * (1 - ax) + blurred[r0 + x1] * ax;
-				const b = blurred[r1 + x0] * (1 - ax) + blurred[r1 + x1] * ax;
-				full[out + x] = a * (1 - ay) + b * ay;
+				out[x] = src[row + xs0[x]] * (1 - ax) + src[row + xs1[x]] * ax;
 			}
 		}
-		planes.push(full);
+		return into;
+	};
+	return (y, r, g, b) => {
+		const fy = Math.min(sh - 1.001, Math.max(0, y / s));
+		const y0 = fy | 0;
+		const ay = fy - y0;
+		const top = widened(y0);
+		const bottom = widened(Math.min(sh - 1, y0 + 1));
+		const outs = [r, g, b];
+		for (let c = 0; c < 3; c++) {
+			const t = top[c];
+			const u = bottom[c];
+			const out = outs[c];
+			for (let x = 0; x < w; x++) out[x] = t[x] * (1 - ay) + u[x] * ay;
+		}
+	};
+}
+
+/**
+ * The board's own colour at each pixel (RGB planes), i.e. what it would look like with no
+ * ink. Shrink 4× taking the brightest pixel, take the local maximum again (wider than a
+ * marker line, so lines vanish), blur, and scale back up.
+ */
+export function estimateBackground(
+	rgba: Uint8ClampedArray,
+	w: number,
+	h: number,
+): [Float32Array, Float32Array, Float32Array] {
+	const planes: [Float32Array, Float32Array, Float32Array] = [
+		new Float32Array(w * h),
+		new Float32Array(w * h),
+		new Float32Array(w * h),
+	];
+	const rows = backgroundRows(rgba, w, h);
+	for (let y = 0; y < h; y++) {
+		const row = (p: Float32Array) => p.subarray(y * w, (y + 1) * w);
+		rows(y, row(planes[0]), row(planes[1]), row(planes[2]));
 	}
-	return planes as [Float32Array, Float32Array, Float32Array];
+	return planes;
 }
 
 /**
@@ -162,40 +199,49 @@ export function extractInk(
 	opts: ExtractInkOptions = {},
 ): InkImage {
 	const threshold = opts.threshold ?? DEFAULT_INK_THRESHOLD;
-	const [bgR, bgG, bgB] = estimateBackground(rgba, w, h);
+	const rows = backgroundRows(rgba, w, h);
+	// One row of the board colour at a time: full-size planes would be 3 × w × h floats
+	// written once and read once.
+	const bgR = new Float32Array(w);
+	const bgG = new Float32Array(w);
+	const bgB = new Float32Array(w);
 	const labels = new Uint8Array(w * h);
-	for (let i = 0; i < w * h; i++) {
-		if (rgba[i * 4 + 3] === 0) continue;
-		// White-balance against the local board colour.
-		const r = rgba[i * 4] / Math.max(1, bgR[i]);
-		const g = rgba[i * 4 + 1] / Math.max(1, bgG[i]);
-		const b = rgba[i * 4 + 2] / Math.max(1, bgB[i]);
-		// Ink or not by brightness only. Cameras send colour at half resolution (4:2:0), so
-		// the pixels next to a coloured line carry its colour on white brightness; going by
-		// the darkest channel would make every coloured line a fat, noisy band.
-		const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-		// Where the board is blown out (glare, over-exposure) a line only comes through as a
-		// faint grey: ask for less contrast there, but at least a few grey levels so camera
-		// noise on the white does not count.
-		const bgLum = 0.299 * bgR[i] + 0.587 * bgG[i] + 0.114 * bgB[i];
-		const glare = Math.min(1, Math.max(0, (bgLum - GLARE_FROM) / (255 - GLARE_FROM)));
-		const need = threshold * (1 - GLARE_RELIEF * glare);
-		if (1 - lum < need || bgLum * (1 - lum) < MIN_INK_LEVELS) continue;
-		const mx = Math.max(r, g, b);
-		const mn = Math.min(r, g, b);
-		const sat = mx > 0 ? (mx - mn) / mx : 0;
-		if (sat < 0.35 || lum < 0.2) {
-			labels[i] = 1;
-			continue;
+	for (let y = 0; y < h; y++) {
+		rows(y, bgR, bgG, bgB);
+		for (let x = 0; x < w; x++) {
+			const i = y * w + x;
+			if (rgba[i * 4 + 3] === 0) continue;
+			// White-balance against the local board colour.
+			const r = rgba[i * 4] / Math.max(1, bgR[x]);
+			const g = rgba[i * 4 + 1] / Math.max(1, bgG[x]);
+			const b = rgba[i * 4 + 2] / Math.max(1, bgB[x]);
+			// Ink or not by brightness only. Cameras send colour at half resolution (4:2:0), so
+			// the pixels next to a coloured line carry its colour on white brightness; going by
+			// the darkest channel would make every coloured line a fat, noisy band.
+			const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+			// Where the board is blown out (glare, over-exposure) a line only comes through as a
+			// faint grey: ask for less contrast there, but at least a few grey levels so camera
+			// noise on the white does not count.
+			const bgLum = 0.299 * bgR[x] + 0.587 * bgG[x] + 0.114 * bgB[x];
+			const glare = Math.min(1, Math.max(0, (bgLum - GLARE_FROM) / (255 - GLARE_FROM)));
+			const need = threshold * (1 - GLARE_RELIEF * glare);
+			if (1 - lum < need || bgLum * (1 - lum) < MIN_INK_LEVELS) continue;
+			const mx = Math.max(r, g, b);
+			const mn = Math.min(r, g, b);
+			const sat = mx > 0 ? (mx - mn) / mx : 0;
+			if (sat < 0.35 || lum < 0.2) {
+				labels[i] = 1;
+				continue;
+			}
+			let hue: number;
+			if (mx === r) hue = ((g - b) / (mx - mn)) % 6;
+			else if (mx === g) hue = (b - r) / (mx - mn) + 2;
+			else hue = (r - g) / (mx - mn) + 4;
+			hue = (hue * 60 + 360) % 360;
+			if (hue < 30 || hue >= 300) labels[i] = 2;
+			else if (hue < 170) labels[i] = 4;
+			else labels[i] = 3;
 		}
-		let hue: number;
-		if (mx === r) hue = ((g - b) / (mx - mn)) % 6;
-		else if (mx === g) hue = (b - r) / (mx - mn) + 2;
-		else hue = (r - g) / (mx - mn) + 4;
-		hue = (hue * 60 + 360) % 360;
-		if (hue < 30 || hue >= 300) labels[i] = 2;
-		else if (hue < 170) labels[i] = 4;
-		else labels[i] = 3;
 	}
 	return { width: w, height: h, labels };
 }

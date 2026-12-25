@@ -124,6 +124,21 @@ describe("estimateBackground", () => {
 		}
 	});
 
+	it("scales back up smoothly row by row: a board that darkens downwards keeps darkening", () => {
+		const [w, h] = [37, 91];
+		const img = blank(w, h, [0, 0, 0]);
+		for (let y = 0; y < h; y++)
+			for (let x = 0; x < w; x++) img.data.fill(250 - 2 * y, (y * w + x) * 4, (y * w + x) * 4 + 3);
+		const [bg] = estimateBackground(img.data, w, h);
+		for (let y = 1; y < h; y++) {
+			for (let x = 0; x < w; x++) expect(bg[y * w + x]).toBe(bg[y * w]);
+			// Away from the clamped top and bottom edges every row is a little darker than the
+			// one above, also inside a 4-row block (bilinear, not stepped).
+			if (y >= 16 && y < h - 16) expect(bg[y * w]).toBeLessThan(bg[(y - 1) * w]);
+			else expect(bg[y * w]).toBeLessThanOrEqual(bg[(y - 1) * w]);
+		}
+	});
+
 	it("spreads one bright pixel over a square (local max ±3, then blur ±8, in 4× steps)", () => {
 		// 123 px = 31 small pixels (the last block is cut short). Peak at small (15, 15).
 		const img = blank(123, 123, [40, 40, 40]);
