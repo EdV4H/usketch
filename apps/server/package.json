@@ -29,7 +29,7 @@
 		"@edv4h/usketch-shared": "workspace:*",
 		"@edv4h/usketch-sync": "workspace:*",
 		"@hono/zod-validator": "0.9.2",
-		"better-auth": "1.6.29",
+		"better-auth": "1.7.32",
 		"drizzle-orm": "0.45.4",
 		"hono": "5.0.5",
 		"yjs": "^13.6.0",
