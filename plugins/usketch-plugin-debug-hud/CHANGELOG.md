@@ -1,5 +1,11 @@
 # @edv4h/usketch-plugin-debug-hud
 
+## 3.6.7
+
+### Patch Changes
+
+- 6d985b5: perf: パン・ズーム中は、HUD の Shapes 一覧（図形 1 つにつき 1 行）を描き直さない
+
 ## 3.6.6
 
 ### Patch Changes
