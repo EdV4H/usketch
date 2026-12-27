@@ -142,8 +142,9 @@ api?.setYaw(30);
 
 3D ビューのあいだは **Space を押している間カメラが上がり、Shift で下がる**（画面上で毎秒
 `heightSpeed` px、既定 480）。キーは keymap の `"hold"` binding（`HEIGHT_KEY_IDS` =
-`usketch-plugin-mode7:camera-up` / `camera-down`、`KeyboardEvent.code`）で、既定は `heightKeys` オプション
-（`{ up?, down? }`、`false` でキーなし）。ホストは `createApp({ keymap: { keys } })`、閲覧者は
+`usketch-plugin-mode7:camera-up` / `camera-down`、`KeyboardEvent.code`）で、`heightKeys` オプション
+（`{ up?, down? }`、`false` でキーなし）で渡したキーはそのまま効く。渡さないときの Space / Shift は推奨キーで、
+ホストが keymap のプリセット（`RECOMMENDED_KEYMAP_PRESET` など）を選ぶと効く。ホストは `createApp({ keymap: { keys } })`、閲覧者は
 `keymap.setKeys` で付け替える（`setHeightKeys` / `getHeightKeys` は非推奨のラッパー）。入力欄・ボタン・
 スライダーにフォーカスがあるときは動かない。同じキーの binding がほかにあれば keymap が振り分け、
 高さキーの priority（`HEIGHT_KEY_PRIORITY` = 10）はツールより上・キャラクターより下（キャラクターの

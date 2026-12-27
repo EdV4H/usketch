@@ -40,8 +40,35 @@ interface CreateAppOptions {
 | `plugins` | 必須。初期化するプラグインの配列。順序は重要 — 逐次 setup される。 |
 | `lod?` | 任意。LOD（詳細度）設定。省略時は zoom + シェイプ数の複合ポリシー、`interactive` モード開始のデフォルトが使われる。 |
 | `selectionForeground?` | 任意。デフォルトの選択 UI（ハンドル・バウンディングボックス・マーキー）をホスト実装で置き換える。内部で priority 100 として登録され、プラグインのデフォルトより優先される。 |
-| `keymap?` | 任意。アプリ全体のキー割り当て。binding id ごとのホストの既定（`keys`）、閲覧者が保存した付け替え（`overrides`）、複数のプラグインが同じキーを持つときにどれが受け取るか（`conflictPolicy`、既定 `"first"`。後から `app.keymap.setConflictPolicy` で変えられる）、プラグインの setup 後に重なっているキーを `console.warn` するか（`warnConflicts`、既定 `false`）。 |
+| `keymap?` | 任意。アプリ全体のキー割り当て。プラグインはキーを推奨するだけなので、既定ではどの操作にもキーがない。一式から始める（`preset`）か、binding id ごとに割り当てる（`keys`）。[キーとプリセット](#キーとプリセット)を参照。ほかに、閲覧者が保存した付け替え（`overrides`）、複数のプラグインが同じキーを持つときにどれが受け取るか（`conflictPolicy`、既定 `"first"`。後から `app.keymap.setConflictPolicy` で変えられる）、プラグインの setup 後に重なっているキーを `console.warn` するか（`warnConflicts`、既定 `false`）。 |
 | `permissions?` | 任意。閲覧者が何をしてよいか。`@edv4h/usketch-shared` の `PermissionProvider`（同期の `can(permission, resource?)` と、答えが変わったときの `subscribe`）を渡す。`createStaticPermissionProvider` や `createCaslPermissionProvider`（`@edv4h/usketch-permissions-casl`）などのアダプターや、ホスト自身の権限の仕組みにつなぐものを使う。プラグインは `ctx.permissions`（`permissionsOf(ctx)` 経由）で読み、HUD は `requires` の権限が無い操作・設定・パネルを隠す。`page.edit` が無いとストアは読み取り専用になる。既定は全部可（`allowAllPermissions()`）。ブラウザでの出し分けは見た目のためで、書き込みを止めるのはサーバー。 |
+
+### キーとプリセット
+
+プラグインは操作を宣言してキーを推奨するだけで、キーを付けるかどうかはホストが決めます。プリセットがなければ、ホストが指定したキー（自分の `app.shortcuts.register(...)`、`keymap.keys`、プラグインのオプションで渡したキー）だけが効きます。
+
+```ts
+import { createApp, RECOMMENDED_KEYMAP_PRESET } from "@edv4h/usketch-core";
+
+// 全プラグインの推奨キーを使い、一部だけ変える
+await createApp({
+  store,
+  plugins,
+  keymap: {
+    preset: RECOMMENDED_KEYMAP_PRESET,
+    keys: { "usketch-plugin-tool-pan:tool:pan": ["Shift+H"], "app:shortcut:mod+z": null },
+  },
+});
+
+// 自分の一式。書いたものだけにキーが付く
+await createApp({
+  store,
+  plugins,
+  keymap: { preset: { id: "mine", keys: { "app:shortcut:mod+z": ["Mod+Z"] } } },
+});
+```
+
+実行中は `app.keymap.setPreset(preset | null)` で切り替えられます。binding ごとに、閲覧者の付け替え（`overrides` / `setKeys`）、ホストの `keys`、プリセットの `keys`、宣言されたキー（ホストのもの、またはプリセットが `suggested: true` のときのプラグインのもの）の順で優先されます。`app.keymap.getAll()` で全 binding と推奨キー（`suggestedKeys`）が取れます。keydown は今までどおりホストが `app.shortcuts.handleKeyDown(event)` に渡します。
 
 ### AppInstance
 
@@ -105,9 +132,9 @@ createApp({ store, plugins })
   │   ├─ PluginRegistry に登録
   │   └─ await plugin.setup(ctx)
   │
-  ├─ コアのショートカットを登録
-  │   ├─ Ctrl+Z → undo
-  │   └─ Ctrl+Shift+Z → redo
+  ├─ コアのショートカットを登録（推奨キー）
+  │   ├─ Mod+Z → undo
+  │   └─ Mod+Shift+Z → redo
   │
   └─ AppInstance を返す
 ```

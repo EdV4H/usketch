@@ -28,6 +28,7 @@ export function createShortcutRegistry(
 				...(meta?.customizable !== undefined ? { customizable: meta.customizable } : {}),
 				...(meta?.enabled ? { enabled: meta.enabled } : {}),
 				...(meta?.order !== undefined ? { order: meta.order } : {}),
+				...(meta?.keysFrom !== undefined ? { keysFrom: meta.keysFrom } : {}),
 			});
 			shortcutIds.add(id);
 			return () => {

@@ -131,6 +131,7 @@ export function registerMode7Actions(
 				keymap.register({
 					id: `usketch-plugin-mode7:${a.key}`,
 					keys: combo ? [combo] : [],
+					keysFrom: "host", // only the host's `shortcuts` option gives them
 					label: a.label,
 					category: GROUP,
 					order: a.order,

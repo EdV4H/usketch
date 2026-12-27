@@ -117,7 +117,9 @@ export interface CreateAppOptions {
 	selectionForeground?: Pick<SelectionForeground, "render"> &
 		Partial<Pick<SelectionForeground, "priority" | "order" | "fixed">>;
 	/**
-	 * Key bindings: host defaults by binding id (`keys`), the viewer's saved rebindings
+	 * Key bindings. Plugins only suggest keys, so by default no operation has one: start
+	 * from a set (`preset`, e.g. `RECOMMENDED_KEYMAP_PRESET`) and / or assign keys by
+	 * binding id (`keys`). Also the viewer's saved rebindings
 	 * (`overrides`), who gets a shared key (`conflictPolicy`, default `"first"`; can be
 	 * switched later with `app.keymap.setConflictPolicy`), and whether to `console.warn`
 	 * the overlapping keys once the plugins are set up (`warnConflicts`, default false).
@@ -297,14 +299,17 @@ export async function createApp(options: CreateAppOptions): Promise<AppInstance>
 	// On a read-only page, switching to a tool that edits goes back to one that doesn't.
 	const offToolGuard = keepToolUsable(store, baseTools);
 
-	// Register core shortcuts (Mod = Cmd on macOS, Ctrl elsewhere)
+	// Register core shortcuts (Mod = Cmd on macOS, Ctrl elsewhere). Like a plugin's keys, they
+	// are suggestions: a preset or the host puts them in effect.
 	shortcuts.register("Mod+Z", () => commands.undo(), {
 		label: "Undo",
 		category: "history",
+		keysFrom: "plugin",
 	});
 	shortcuts.register("Mod+Shift+Z", () => commands.redo(), {
 		label: "Redo",
 		category: "history",
+		keysFrom: "plugin",
 	});
 
 	if (options.keymap?.warnConflicts) {

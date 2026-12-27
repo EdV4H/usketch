@@ -1,6 +1,7 @@
 # @edv4h/usketch-plugin-debug-hud
 
-A screen-fixed **control + debug panel**. Toggle with the backtick key (`` ` ``).
+A screen-fixed **control + debug panel**. Toggle with the backtick key
+(`` ` ``, suggested: it needs a keymap preset, or assign one to the binding `debug-hud:toggle`).
 Beyond inspection (shapes, events, FPS, sync, minimap) it is a **universal
 control surface**: every plugin operation can be driven from here, so a host app
 does not need to add bespoke UI per plugin.

@@ -38,6 +38,7 @@ describe("formatCombo / formatKeyCode", () => {
 		expect(formatCombo("Ctrl+Alt+K", { isMac: true })).toBe("⌃⌥K");
 		expect(formatCombo("?", { isMac: false })).toBe("?");
 		expect(formatCombo("Space", { isMac: false })).toBe("Space");
+		expect(formatCombo("Mod++", { isMac: false })).toBe("Ctrl++");
 		expect(formatCombo("ArrowUp", { isMac: false })).toBe("↑");
 		expect(formatKeyCode("KeyW", { isMac: false })).toBe("W");
 		expect(formatKeyCode("ShiftLeft", { isMac: true })).toBe("Left ⇧");

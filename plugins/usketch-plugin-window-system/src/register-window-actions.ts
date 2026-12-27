@@ -177,7 +177,7 @@ export function registerWindowActions(
 				...(a.isEnabled ? { isEnabled: a.isEnabled } : {}),
 			}),
 		);
-		// Path 3 — keyboard: default (arrows) unless overridden; `null` disables. Every
+		// Path 3 — keyboard: arrows (suggested) unless overridden; `null` disables. Every
 		// action is a keymap binding `usketch-plugin-window-system:<key>` (unbound ones
 		// too, for key settings), taking its keys only on a window board.
 		const override = shortcuts[a.key];
@@ -188,6 +188,7 @@ export function registerWindowActions(
 				keymap.register({
 					id: `usketch-plugin-window-system:${a.key}`,
 					keys: combo ? [combo] : [],
+					...(override === undefined ? {} : { keysFrom: "host" }),
 					label: a.label,
 					category: GROUP,
 					order: a.order,

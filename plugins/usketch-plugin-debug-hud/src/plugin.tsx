@@ -52,6 +52,11 @@ export function createDebugHudPlugin(): UsketchPlugin {
 				pointerTracker.update(data.worldPoint, data.screenPoint);
 			});
 
+			const offToggleKey = ctx.shortcuts.register("`", () => visibility.set(!visibility.get()), {
+				id: "debug-hud:toggle",
+				label: "Control HUD の表示切替",
+			});
+
 			// Register the fixed layer — always renders, visibility toggled inside component
 			ctx.layers.register({
 				id: "debug-hud",
@@ -85,6 +90,7 @@ export function createDebugHudPlugin(): UsketchPlugin {
 				eventLogger.dispose();
 				(ctx.events as { emit: EventBus["emit"] }).emit = originalEmit;
 				unsubPointer();
+				offToggleKey();
 				ctx.layers.unregister("debug-hud");
 			};
 		},

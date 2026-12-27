@@ -40,8 +40,35 @@ interface CreateAppOptions {
 | `plugins` | Required. Array of plugins to initialize. Order matters — plugins are set up sequentially. |
 | `lod?` | Optional. LOD (level-of-detail) configuration. If omitted, a zoom + shape-count composite policy starting in `interactive` mode is used. |
 | `selectionForeground?` | Optional. Replace the default selection UI (handles, bounding box, marquee) with a host-provided implementation. Registered internally at priority 100, so it wins over plugin defaults. |
-| `keymap?` | Optional. Key bindings for the whole app: host defaults by binding id (`keys`), the viewer's saved rebindings (`overrides`), who gets a key several plugins share (`conflictPolicy`, default `"first"`; changeable later with `app.keymap.setConflictPolicy`), and `warnConflicts` to `console.warn` the overlapping keys once the plugins are set up (default `false`). |
+| `keymap?` | Optional. Key bindings for the whole app. Plugins only suggest keys, so by default no operation has one: start from a set (`preset`) and / or assign keys by binding id (`keys`); see [Keys and presets](#keys-and-presets). Also the viewer's saved rebindings (`overrides`), who gets a key several plugins share (`conflictPolicy`, default `"first"`; changeable later with `app.keymap.setConflictPolicy`), and `warnConflicts` to `console.warn` the overlapping keys once the plugins are set up (default `false`). |
 | `permissions?` | Optional. What the viewer may do: a `PermissionProvider` (a synchronous `can(permission, resource?)` plus `subscribe` for when the answers change) from `@edv4h/usketch-shared` — an adapter such as `createStaticPermissionProvider` or `createCaslPermissionProvider` (`@edv4h/usketch-permissions-casl`), or one that calls the host's own permission system. Plugins read it as `ctx.permissions` (through `permissionsOf(ctx)`), and the HUD hides actions, settings and panels whose `requires` it denies. Without `page.edit`, the store becomes read-only. Default: everything is allowed (`allowAllPermissions()`). The browser check only shapes the UI; the server still has to refuse writes. |
+
+### Keys and presets
+
+A plugin declares its operations and suggests keys for them; whether they have keys is the host's choice. Without a preset, only keys the host asked for are in effect (its own `app.shortcuts.register(...)`, `keymap.keys`, and keys passed to a plugin as an option).
+
+```ts
+import { createApp, RECOMMENDED_KEYMAP_PRESET } from "@edv4h/usketch-core";
+
+// Every plugin's suggested keys, with a few changed.
+await createApp({
+  store,
+  plugins,
+  keymap: {
+    preset: RECOMMENDED_KEYMAP_PRESET,
+    keys: { "usketch-plugin-tool-pan:tool:pan": ["Shift+H"], "app:shortcut:mod+z": null },
+  },
+});
+
+// Your own set: only what you list has keys.
+await createApp({
+  store,
+  plugins,
+  keymap: { preset: { id: "mine", keys: { "app:shortcut:mod+z": ["Mod+Z"] } } },
+});
+```
+
+`app.keymap.setPreset(preset | null)` switches it while the app runs. What wins for each binding, highest first: the viewer's rebinding (`overrides` / `setKeys`), the host's `keys`, the preset's `keys`, then the declared keys (from the host, or from a plugin when the preset has `suggested: true`). `app.keymap.getAll()` lists every binding with its `suggestedKeys`. The host still sends keydowns to `app.shortcuts.handleKeyDown(event)`.
 
 ### AppInstance
 
@@ -105,9 +132,9 @@ createApp({ store, plugins })
   │   ├─ Register in PluginRegistry
   │   └─ await plugin.setup(ctx)
   │
-  ├─ Register core shortcuts
-  │   ├─ Ctrl+Z → undo
-  │   └─ Ctrl+Shift+Z → redo
+  ├─ Register core shortcuts (suggested keys)
+  │   ├─ Mod+Z → undo
+  │   └─ Mod+Shift+Z → redo
   │
   └─ Return AppInstance
 ```

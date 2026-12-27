@@ -109,6 +109,8 @@ export function canvasSize(): { width: number; height: number } {
 
 export interface CharacterRuntimeOptions {
 	keys: CharacterKeys;
+	/** The ones among `keys` the host chose (see `createKeyInput`). */
+	hostKeys?: Partial<CharacterKeys>;
 	awareness?: CharacterAwareness;
 }
 
@@ -151,6 +153,7 @@ export function setupCharacterRuntime(
 		() => store.getState().jump !== null,
 		// Older hosts have no keymap (the keys then live in the input).
 		(ctx as Partial<PluginContext>).keymap ?? null,
+		options.hostKeys,
 	);
 	let jumpTimers: JumpTimers = IDLE_JUMP;
 	// `jump()` from code: a press on the next frame, held until the apex (a full jump).

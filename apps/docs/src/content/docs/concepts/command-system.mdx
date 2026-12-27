@@ -42,7 +42,7 @@ interface CommandRegistry {
 
 ## Built-in Shortcuts
 
-The core registers `Ctrl+Z` for undo and `Ctrl+Shift+Z` for redo automatically.
+The core registers undo and redo in the keymap, suggesting `Mod+Z` and `Mod+Shift+Z` (`Mod` = Cmd on macOS, Ctrl elsewhere). Like every plugin's keys they are only suggestions: start from `RECOMMENDED_KEYMAP_PRESET`, or assign keys yourself with `createApp({ keymap: { keys } })`.
 
 ## Example: Add Shape Command
 
@@ -88,7 +88,7 @@ When multiple clients edit a shared Yjs document, `CommandRegistry` breaks down 
 
 1. **It restores local snapshots.** A command's `undo()` reverts to the state captured at `execute()` time. Replaying that over a Yjs document can clobber concurrent edits from other peers — it is not conflict-free.
 2. **Remote changes never enter the history.** Updates arriving through the Yjs sync mirror don't go through `ctx.commands`, so they aren't on the local stack at all. Undo would skip right past them.
-3. **The built-in `Ctrl+Z` / `Ctrl+Shift+Z` shortcuts call `commands.undo()/redo()`.** `createApp` wires these automatically, so in a Yjs app the keyboard undo silently behaves as local-only — easy to miss until two users step on each other.
+3. **The built-in `Ctrl+Z` / `Ctrl+Shift+Z` shortcuts call `commands.undo()/redo()`.** With `RECOMMENDED_KEYMAP_PRESET` they are on, so in a Yjs app the keyboard undo silently behaves as local-only — easy to miss until two users step on each other.
 
 ### Recommended: `Y.UndoManager`
 
@@ -126,7 +126,7 @@ undoManager.redo();
 
 ### Disabling the built-in shortcuts
 
-If you drive undo through `Y.UndoManager`, you'll want `Ctrl+Z` / `Ctrl+Shift+Z` to call *your* handlers rather than `commands.undo()`. `createApp` registers them as `Mod+Z` / `Mod+Shift+Z` (`Mod` = Cmd on macOS, Ctrl elsewhere). Re-register the **same combos** after `createApp`: the same combo is the same binding id, so yours replaces the built-in one and points it at the `UndoManager`:
+If you drive undo through `Y.UndoManager`, you'll want `Ctrl+Z` / `Ctrl+Shift+Z` to call *your* handlers rather than `commands.undo()`. `createApp` registers them as `Mod+Z` / `Mod+Shift+Z`. Re-register the **same combos** after `createApp`: the same combo is the same binding id, so yours replaces the built-in one and points it at the `UndoManager` (keys the host registers are in effect without a preset):
 
 ```ts
 const app = await createApp({ /* ... */ });

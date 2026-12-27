@@ -242,6 +242,8 @@ export type {
 	KeyConflictPolicy,
 	KeyGate,
 	Keymap,
+	KeymapPreset,
+	KeysFrom,
 	Layer,
 	LayerExportBackgroundContext,
 	LayerManager,

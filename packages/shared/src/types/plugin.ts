@@ -824,6 +824,8 @@ export interface ShortcutMeta {
 	order?: number;
 	/** Tie-break against other bindings on the same key; see {@link KeyBindingSpec.priority}. */
 	priority?: number;
+	/** See {@link KeyBindingSpec.keysFrom}. */
+	keysFrom?: KeysFrom;
 }
 
 /** A single registered shortcut, as returned by {@link ShortcutRegistry.list}. */
@@ -860,6 +862,30 @@ export interface ShortcutRegistry {
  */
 export type KeyBindingKind = "press" | "hold";
 
+/**
+ * Whose choice a binding's declared `keys` are:
+ * - `"plugin"`: the plugin's suggestion. They do nothing until the host picks a
+ *   {@link KeymapPreset} that takes suggestions, or assigns keys itself.
+ * - `"host"`: the host asked for exactly these (it registered the binding, or passed the
+ *   keys to the plugin as an option), so they are in effect without a preset.
+ */
+export type KeysFrom = "plugin" | "host";
+
+/**
+ * A ready-made set of keys a host can start from. Without one, no plugin operation has a
+ * key: the host (or the viewer) assigns every key.
+ */
+export interface KeymapPreset {
+	/** Stable id, e.g. to save which preset a viewer picked. */
+	id: string;
+	/** Human-readable name for a preset picker. */
+	label?: string;
+	/** Give bindings that `keys` doesn't list the keys their plugin suggests (default false). */
+	suggested?: boolean;
+	/** Keys by binding id (`null` = no key). */
+	keys?: Readonly<Record<string, readonly string[] | null>>;
+}
+
 /** What a plugin declares for one bindable operation. */
 export interface KeyBindingSpec {
 	/**
@@ -867,8 +893,16 @@ export interface KeyBindingSpec {
 	 * Rebindings are stored under it, so keep it the same across versions.
 	 */
 	id: string;
-	/** The plugin's default keys (combos for `"press"`, codes for `"hold"`). Empty = unbound. */
+	/**
+	 * Keys for the operation (combos for `"press"`, codes for `"hold"`). From a plugin they
+	 * are a suggestion, not in effect by themselves; see {@link KeysFrom}. Empty = none.
+	 */
 	keys: readonly string[];
+	/**
+	 * Whose choice `keys` are. Default: `"plugin"` for a plugin's registration, `"host"` for
+	 * the host's own. A plugin sets `"host"` for keys that came from its options.
+	 */
+	keysFrom?: KeysFrom;
 	/** Default `"press"`. */
 	kind?: KeyBindingKind;
 	/** Human-readable name for settings UIs (e.g. "カメラを下げる"). */
@@ -893,7 +927,7 @@ export interface KeyBindingSpec {
 	 * event carries.
 	 */
 	onPress?: (event: KeyboardEvent) => void;
-	/** Whether viewers may rebind it (default true). False keeps its default keys. */
+	/** Whether viewers may rebind it (default true). False keeps its {@link KeyBinding.defaultKeys}. */
 	customizable?: boolean;
 	/**
 	 * Whether the operation can run right now, for settings / cheat-sheet UIs to grey it
@@ -914,8 +948,10 @@ export interface KeyBinding {
 	label?: string;
 	category?: string;
 	priority: number;
-	/** The keys before the viewer's rebinding (host default, else the plugin's). */
+	/** The keys before the viewer's rebinding (the host's and the preset's; empty without them). */
 	defaultKeys: readonly string[];
+	/** The keys declared at registration ({@link KeyBindingSpec.keys}), in effect or not. */
+	suggestedKeys: readonly string[];
 	/** The keys in effect. */
 	keys: readonly string[];
 	/** Whether the viewer rebound (or unbound) it. */
@@ -1001,6 +1037,13 @@ export interface Keymap {
 	getGate(): KeyGate | null;
 	/** Set (or clear with `null`) the host's {@link KeyGate}. */
 	setGate(gate: KeyGate | null): void;
+	/** The {@link KeymapPreset} in use, if any. */
+	getPreset(): KeymapPreset | null;
+	/**
+	 * Switch the {@link KeymapPreset} (`null` = none). Only `defaultKeys` change: the host's
+	 * fixed keys and the viewer's rebindings stay on top. Notifies subscribers.
+	 */
+	setPreset(preset: KeymapPreset | null): void;
 	/**
 	 * The key a combo (`"press"`) or `KeyboardEvent.code` (`"hold"`) stands for, as
 	 * {@link KeyConflict.key} names it under this keymap's `Mod` mode and platform

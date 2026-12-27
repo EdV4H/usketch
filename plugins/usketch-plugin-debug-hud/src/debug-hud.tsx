@@ -52,12 +52,6 @@ interface DebugHudProps {
 	permissions?: PermissionProvider;
 }
 
-function isEditableTarget(target: EventTarget | null): boolean {
-	if (!(target instanceof HTMLElement)) return false;
-	const tag = target.tagName;
-	return tag === "INPUT" || tag === "TEXTAREA" || target.isContentEditable;
-}
-
 export function DebugHud({
 	store,
 	fpsCounter,
@@ -90,21 +84,6 @@ export function DebugHud({
 	useEffect(() => permissions?.subscribe(bump), [permissions]);
 	// Left offset for the Shapes panel / Minimap so they clear the Controls dock.
 	const leftOffset = 8 + (controlsCollapsed ? CONTROLS_DOCK_COLLAPSED : CONTROLS_DOCK_WIDTH) + 8;
-
-	// Keyboard shortcut (backtick)
-	useEffect(() => {
-		const handler = (e: KeyboardEvent) => {
-			if (isEditableTarget(e.target)) return;
-			if (e.key === "`" || e.code === "Backquote") {
-				if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
-					e.preventDefault();
-					visibility.set(!visibility.get());
-				}
-			}
-		};
-		window.addEventListener("keydown", handler);
-		return () => window.removeEventListener("keydown", handler);
-	}, [visibility]);
 
 	const { viewport, shapes: shapeMap, selection } = ctx;
 	const activeToolId = store.getActiveToolId();

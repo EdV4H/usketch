@@ -1,5 +1,5 @@
 import { TransientLayer } from "@edv4h/usketch-canvas-engine";
-import { type AppInstance, createApp } from "@edv4h/usketch-core";
+import { type AppInstance, createApp, RECOMMENDED_KEYMAP_PRESET } from "@edv4h/usketch-core";
 import { createYjsSync, type YjsSyncHandle } from "@edv4h/usketch-plugin-sync-localstorage-yjs";
 import {
 	createDivergenceTracker,
@@ -161,7 +161,7 @@ export function usePageApp(options: PageAppOptions): {
 				const created = await createApp({
 					store,
 					plugins,
-					keymap: { warnConflicts: import.meta.env.DEV },
+					keymap: { preset: RECOMMENDED_KEYMAP_PRESET, warnConflicts: import.meta.env.DEV },
 					permissions: latest.current.permissions?.(pageId) ?? undefined,
 					// 開発中だけ: `?readonly` を付けると権限に関係なく見るだけの人として開く。
 					readOnly: import.meta.env.DEV && new URLSearchParams(location.search).has("readonly"),

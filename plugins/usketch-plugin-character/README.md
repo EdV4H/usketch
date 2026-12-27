@@ -116,9 +116,11 @@ createCharacterPlugin({
   ground under it (`landingTilt`, slopes included) it drives on, beyond that it keeps
   only `crashSpeed` (default 0.3, HUD "着地失敗で残る速さ") of its speed.
 - **Keys**: the keys are `"hold"` bindings in the app's keymap (`CHARACTER_KEY_IDS`:
-  `usketch-plugin-character:up` / `down` / `left` / `right` / `drift` / `jump`), with the
-  plugin's `keys` as their defaults, so hosts can also set them with
-  `createApp({ keymap: { keys } })` and overlaps with other plugins' keys show up in
+  `usketch-plugin-character:up` / `down` / `left` / `right` / `drift` / `jump`). Keys given
+  in the plugin's `keys` option are in effect as they are; the defaults (WASD, Shift,
+  Space) are suggestions, which need a keymap preset (`createApp({ keymap: { preset:
+  RECOMMENDED_KEYMAP_PRESET } })`). Hosts can also set them with
+  `createApp({ keymap: { keys } })`, and overlaps with other plugins' keys show up in
   `keymap.getConflicts()`. While the character is on they sit above tool shortcuts and
   Mode 7's camera height keys (`CHARACTER_KEY_PRIORITY`; movement, then drift, then
   jump), and a key the keymap gives elsewhere is left alone. The jump (Space) and the
