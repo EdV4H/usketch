@@ -4,6 +4,7 @@ import type {
 	CommandRegistry,
 	EventBus,
 	HudRegistry,
+	Keymap,
 	LayerManager,
 	LayerRenderContext,
 	PermissionProvider,
@@ -48,9 +49,15 @@ interface DebugHudProps {
 	ctx: LayerRenderContext;
 	visibility: VisibilityStore;
 	dockPrefs: DockPrefsStore;
+	/** The app's keymap (missing on older hosts), for the key the hint names. */
+	keymap?: Keymap;
 	/** What the viewer may do; the dock hides controls whose `requires` it denies. */
 	permissions?: PermissionProvider;
 }
+
+/** The keymap binding that shows / hides the HUD, and its suggested key. */
+export const TOGGLE_BINDING_ID = "debug-hud:toggle";
+export const TOGGLE_KEY = "`";
 
 export function DebugHud({
 	store,
@@ -68,6 +75,7 @@ export function DebugHud({
 	ctx,
 	visibility,
 	dockPrefs,
+	keymap,
 	permissions,
 }: DebugHudProps) {
 	const subscribeVisibility = useCallback(
@@ -82,6 +90,7 @@ export function DebugHud({
 	const [, bump] = useReducer((n: number) => n + 1, 0);
 	useEffect(() => hud.subscribe(bump), [hud]);
 	useEffect(() => permissions?.subscribe(bump), [permissions]);
+	useEffect(() => keymap?.subscribe(bump), [keymap]);
 	// Left offset for the Shapes panel / Minimap so they clear the Controls dock.
 	const leftOffset = 8 + (controlsCollapsed ? CONTROLS_DOCK_COLLAPSED : CONTROLS_DOCK_WIDTH) + 8;
 
@@ -109,7 +118,11 @@ export function DebugHud({
 		return () => el.removeEventListener("wheel", stop);
 	}, [visible]);
 
-	// Shortcut hint — bottom-center (always visible)
+	const toggleKey = keymap ? keymap.getKeys(TOGGLE_BINDING_ID)[0] : TOGGLE_KEY;
+	const toggleVerb = visible ? "close" : "open";
+
+	// How to open / close the HUD — bottom-center (always visible). With no key bound, the
+	// hint itself is the button: the key settings that could bind one are in the HUD.
 	const hint = (
 		<div
 			style={{
@@ -123,7 +136,27 @@ export function DebugHud({
 				pointerEvents: "none",
 			}}
 		>
-			Debug HUD · press <kbd style={{ color: "#e0e0e0" }}>`</kbd> to {visible ? "close" : "open"}
+			{toggleKey ? (
+				<>
+					Debug HUD · press <kbd style={{ color: "#e0e0e0" }}>{toggleKey}</kbd> to {toggleVerb}
+				</>
+			) : (
+				<button
+					type="button"
+					onClick={() => visibility.set(!visible)}
+					style={{
+						pointerEvents: "auto",
+						cursor: "pointer",
+						background: "none",
+						border: "none",
+						padding: 4,
+						color: "inherit",
+						font: "inherit",
+					}}
+				>
+					Debug HUD · {toggleVerb}
+				</button>
+			)}
 		</div>
 	);
 

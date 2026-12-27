@@ -1,5 +1,5 @@
 import type { CanvasPointerEvent, EventBus, UsketchPlugin } from "@edv4h/usketch-shared";
-import { DebugHud } from "./debug-hud.js";
+import { DebugHud, TOGGLE_BINDING_ID, TOGGLE_KEY } from "./debug-hud.js";
 import { createDockPrefsStore } from "./dock-prefs-store.js";
 import { EventLogger } from "./event-logger.js";
 import { FpsCounter } from "./fps-counter.js";
@@ -52,8 +52,9 @@ export function createDebugHudPlugin(): UsketchPlugin {
 				pointerTracker.update(data.worldPoint, data.screenPoint);
 			});
 
-			const offToggleKey = ctx.shortcuts.register("`", () => visibility.set(!visibility.get()), {
-				id: "debug-hud:toggle",
+			const toggle = () => visibility.set(!visibility.get());
+			const offToggleKey = ctx.shortcuts.register(TOGGLE_KEY, toggle, {
+				id: TOGGLE_BINDING_ID,
 				label: "Control HUD の表示切替",
 			});
 
@@ -79,6 +80,7 @@ export function createDebugHudPlugin(): UsketchPlugin {
 						ctx={renderCtx}
 						visibility={visibility}
 						dockPrefs={dockPrefs}
+						keymap={ctx.keymap}
 						permissions={ctx.permissions}
 					/>
 				),

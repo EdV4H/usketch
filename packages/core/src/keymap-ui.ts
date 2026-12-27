@@ -3,7 +3,13 @@
 // moving keys between bindings. No DOM / React: a host with its own design system (or
 // the HUD key panel) renders on top of these.
 import type { KeyBinding, KeyBindingKind, Keymap } from "@edv4h/usketch-shared";
-import { type ComboOptions, codeToKey, detectMac, normalizeCombo } from "./keymap.js";
+import {
+	type ComboOptions,
+	codeToKey,
+	detectMac,
+	normalizeCombo,
+	physicalKeyOf,
+} from "./keymap.js";
 
 const MODIFIERS = new Set(["mod", "ctrl", "meta", "shift", "alt"]);
 
@@ -157,13 +163,7 @@ export function comboFromKeyEvent(event: KeyboardEvent, options: ComboOptions = 
 	if (event.altKey) tokens.push("alt");
 	const raw = (event.key ?? "").toLowerCase();
 	if (["control", "meta", "shift", "alt", "os", "altgraph", ""].includes(raw)) return null;
-	const code = event.code ?? "";
-	const physical = code ? codeToKey(code) : "";
-	const usePhysical =
-		physical &&
-		physical !== code.toLowerCase() &&
-		(event.shiftKey || event.altKey || !/^[a-z0-9]$/.test(raw));
-	tokens.push(usePhysical ? physical : raw === " " ? "space" : raw === "+" ? "plus" : raw);
+	tokens.push(physicalKeyOf(event) || (raw === " " ? "space" : raw === "+" ? "plus" : raw));
 	return normalizeCombo(tokens.join("+"));
 }
 

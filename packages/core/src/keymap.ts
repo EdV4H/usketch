@@ -127,15 +127,58 @@ const MODIFIER_KEYS = new Set(["control", "meta", "shift", "alt", "os", "altgrap
 /** A plain letter or digit: its `key` is trusted as-is (it follows the keyboard layout). */
 const isPlainKey = (key: string): boolean => /^[a-z0-9]$/.test(key);
 
+/** One printable character that is neither a letter, a digit nor a space (`"!"`, `"+"`). */
+const isSymbol = (key: string): boolean => /^[^\p{L}\p{N}\s]$/u.test(key);
+
+/**
+ * The US-layout key at the event's position when it should count too (else `""`): with
+ * Shift / Alt, or when `key` is not a plain letter / digit (another script, a dead key,
+ * AZERTY's digit row). A symbol typed on its own is only what it says: AZERTY's `!` sits
+ * where US has `/`, and is not a `/`.
+ */
+export function physicalKeyOf(event: KeyboardEvent): string {
+	const code = event.code ?? "";
+	const physical = code ? codeToKey(code) : "";
+	if (!physical || physical === code.toLowerCase()) return "";
+	if (event.shiftKey || event.altKey) return physical;
+	const key = (event.key ?? "").toLowerCase();
+	if (isPlainKey(key)) return "";
+	const chord = event.ctrlKey || event.metaKey;
+	return !chord && isSymbol(key) && isSymbol(physical) ? "" : physical;
+}
+
+/**
+ * The combo a symbol typed with Shift stands for by itself (`"+"` on US is Shift+=), so a
+ * binding on the symbol works wherever the layout has it. Null for any other keydown.
+ */
+function typedSymbolCombo(event: KeyboardEvent, mods: readonly string[]): string | null {
+	const raw = event.key ?? "";
+	if (!event.shiftKey || !isSymbol(raw)) return null;
+	// `?` is stored as Shift+/ (see normalizeCombo), whichever key types it.
+	const tokens =
+		raw === "?"
+			? [...mods, "/"]
+			: [...mods.filter((m) => m !== "shift"), TOKEN_ALIASES[raw] ?? raw];
+	return tokens.sort().join("+");
+}
+
 /**
  * The combos a keydown can match, resolved for `options` (see {@link ComboOptions}).
  * The first is from `KeyboardEvent.key` (follows the layout: `"q"` on AZERTY's A key).
  * When Shift / Alt is held or the key is not a plain letter / digit, the physical key
  * (`KeyboardEvent.code`) is added too, so `Shift+1` matches although `key` is `"!"`, and
- * `Mod+Shift+]` matches although `key` is `"}"`. A symbol typed with Shift also matches by
- * itself, so a binding on `"+"` works wherever that key is on the layout.
+ * `Mod+Shift+]` matches although `key` is `"}"`. Last comes a symbol typed with Shift by
+ * itself (`"+"`); the keymap uses it only when nothing is bound to the combos before it.
  */
 export function eventToCombos(event: KeyboardEvent, options: ComboOptions = {}): string[] {
+	const { exact, symbol } = matchCombos(event, options);
+	return symbol && !exact.includes(symbol) ? [...exact, symbol] : exact;
+}
+
+function matchCombos(
+	event: KeyboardEvent,
+	options: ComboOptions,
+): { exact: string[]; symbol: string | null } {
 	const mod = options.mod ?? "platform";
 	const mods: string[] = [];
 	if (mod === "either") {
@@ -155,17 +198,9 @@ export function eventToCombos(event: KeyboardEvent, options: ComboOptions = {}):
 		if (!out.includes(combo)) out.push(combo);
 	};
 	push(key);
-	const code = event.code ?? "";
-	if (code && (event.shiftKey || event.altKey || !isPlainKey(key))) {
-		const physical = codeToKey(code);
-		if (physical && physical !== code.toLowerCase()) push(physical);
-	}
-	if (event.shiftKey && raw.length === 1 && raw !== " " && /[^\p{L}\p{N}]/u.test(raw)) {
-		// `?` is stored as Shift+/ (see normalizeCombo), whichever key types it.
-		if (raw === "?") push("/");
-		else out.push([...mods.filter((m) => m !== "shift"), key].sort().join("+"));
-	}
-	return out;
+	const physical = physicalKeyOf(event);
+	if (physical) push(physical);
+	return { exact: out, symbol: typedSymbolCombo(event, mods) };
 }
 
 /** The main combo a keydown produces (its `key`-based form; see {@link eventToCombos}). */
@@ -349,13 +384,15 @@ export function createKeymap(options: CreateKeymapOptions = {}): KeymapInternal 
 	const selected = (event: KeyboardEvent): Entry[] => {
 		// Keys typed into an IME composition belong to the text, not to shortcuts.
 		if (event.isComposing || event.keyCode === 229) return [];
-		const combos = eventToCombos(event, comboOptions);
-		const candidates: Entry[] = [];
-		for (const entry of entries.values()) {
-			if (matches(entry, event, combos) && isActive(entry) && passesGate(entry, event)) {
-				candidates.push(entry);
-			}
-		}
+		const { exact, symbol } = matchCombos(event, comboOptions);
+		const candidatesFor = (combos: readonly string[]): Entry[] =>
+			[...entries.values()].filter(
+				(entry) => matches(entry, event, combos) && isActive(entry) && passesGate(entry, event),
+			);
+		// Shift+= typed as "+" goes to a binding on Shift+= first: that is what key settings
+		// record for the press, and they would not show an overlap with "+".
+		let candidates = candidatesFor(exact);
+		if (candidates.length === 0 && symbol) candidates = candidatesFor([symbol]);
 		if (candidates.length <= 1) return candidates;
 		if (policy === "all") return candidates.sort(compareEntries);
 		if (policy === "first" || policy === "last") {

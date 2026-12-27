@@ -326,6 +326,34 @@ describe("Mod / physical keys / gate / IME", () => {
 		expect([fit, front, help].map((f) => f.mock.calls.length)).toEqual([1, 1, 1]);
 	});
 
+	it("gives Shift+= to its own binding before one on the symbol it types", () => {
+		const keymap = createKeymap({ isMac: false });
+		const zoom = vi.fn();
+		const own = vi.fn();
+		const press = () => keyEvent("+", "Equal", { shiftKey: true });
+		keymap.register({ id: "zoom", keys: ["+"], onPress: zoom });
+		const off = keymap.register({ id: "own", keys: ["Shift+="], onPress: own });
+		keymap.handleKeyDown(press());
+		expect([zoom.mock.calls.length, own.mock.calls.length]).toEqual([0, 1]);
+		off();
+		keymap.handleKeyDown(press());
+		expect(zoom).toHaveBeenCalledTimes(1);
+	});
+
+	it("doesn't take a symbol for the US key in its place, but still reads AZERTY digits", () => {
+		const keymap = createKeymap({ isMac: false });
+		const slash = vi.fn();
+		const one = vi.fn();
+		const comments = vi.fn();
+		keymap.register({ id: "slash", keys: ["/"], onPress: slash });
+		keymap.register({ id: "one", keys: ["1"], onPress: one });
+		keymap.register({ id: "comments", keys: ["Mod+/"], onPress: comments });
+		expect(keymap.handleKeyDown(keyEvent("!", "Slash"))).toBe(false);
+		keymap.handleKeyDown(keyEvent("&", "Digit1"));
+		keymap.handleKeyDown(keyEvent("!", "Slash", { ctrlKey: true }));
+		expect([slash, one, comments].map((f) => f.mock.calls.length)).toEqual([0, 1, 1]);
+	});
+
 	it("keeps plain letters on the layout's key (AZERTY's A key types `q`)", () => {
 		const keymap = createKeymap();
 		const q = vi.fn();
