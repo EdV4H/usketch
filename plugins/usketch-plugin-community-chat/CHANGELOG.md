@@ -1,5 +1,14 @@
 # @edv4h/usketch-plugin-community-chat
 
+## 3.1.3
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-store@3.16.2
+  - @edv4h/usketch-sync@1.8.2
+
 ## 3.1.2
 
 ### Patch Changes

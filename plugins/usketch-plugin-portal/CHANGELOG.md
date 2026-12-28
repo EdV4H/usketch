@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-portal
 
+## 0.4.11
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+
 ## 0.4.10
 
 ### Patch Changes

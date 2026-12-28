@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-spotlight
 
+## 2.0.40
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-sync@1.8.2
+
 ## 2.0.39
 
 ### Patch Changes

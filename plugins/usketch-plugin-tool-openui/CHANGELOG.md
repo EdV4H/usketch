@@ -1,5 +1,16 @@
 # @edv4h/usketch-plugin-tool-openui
 
+## 1.1.40
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-canvas-engine@1.8.10
+  - @edv4h/usketch-store@3.16.2
+  - @edv4h/usketch-plugin-export@2.4.13
+  - @edv4h/usketch-plugin-shape-openui@1.0.37
+
 ## 1.1.39
 
 ### Patch Changes

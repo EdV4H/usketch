@@ -1,5 +1,13 @@
 # @edv4h/usketch-css3d-renderer
 
+## 0.1.11
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-dom-renderer@2.4.11
+
 ## 0.1.10
 
 ### Patch Changes

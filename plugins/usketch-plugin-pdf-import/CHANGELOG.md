@@ -1,5 +1,15 @@
 # @edv4h/usketch-plugin-pdf-import
 
+## 0.1.23
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-canvas-engine@1.8.10
+  - @edv4h/usketch-store@3.16.2
+  - @edv4h/usketch-plugin-asset-store@0.2.19
+
 ## 0.1.22
 
 ### Patch Changes

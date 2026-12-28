@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-voting
 
+## 2.1.30
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-sync@1.8.2
+
 ## 2.1.29
 
 ### Patch Changes

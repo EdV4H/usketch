@@ -1,5 +1,11 @@
 # @edv4h/usketch-session-voting
 
+## 0.2.29
+
+### Patch Changes
+
+- @edv4h/usketch-plugin-session@0.4.9
+
 ## 0.2.28
 
 ### Patch Changes

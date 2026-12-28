@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-comments
 
+## 2.1.11
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-plugin-side-panel@2.0.37
+
 ## 2.1.10
 
 ### Patch Changes

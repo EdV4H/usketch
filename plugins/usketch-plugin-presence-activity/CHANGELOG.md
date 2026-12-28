@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-presence-activity
 
+## 0.5.3
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-sync@1.8.2
+
 ## 0.5.2
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-presence-cursor
 
+## 2.2.25
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-sync@1.8.2
+
 ## 2.2.24
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @edv4h/usketch-plugin-shape-image
 
+## 3.3.22
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-store@3.16.2
+  - @edv4h/usketch-shape-utils@2.5.1
+  - @edv4h/usketch-plugin-asset-store@0.2.19
+
 ## 3.3.21
 
 ### Patch Changes

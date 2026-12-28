@@ -1,5 +1,14 @@
 # @edv4h/usketch-plugin-snap
 
+## 2.6.3
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-core@3.0.0
+  - @edv4h/usketch-shared@4.36.0
+
 ## 2.6.2
 
 ### Patch Changes

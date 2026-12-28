@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-avatar
 
+## 2.2.18
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-sync@1.8.2
+
 ## 2.2.17
 
 ### Patch Changes

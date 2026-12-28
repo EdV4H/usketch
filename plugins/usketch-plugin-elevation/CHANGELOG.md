@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-elevation
 
+## 0.6.9
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+
 ## 0.6.8
 
 ### Patch Changes
