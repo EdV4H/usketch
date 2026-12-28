@@ -10,6 +10,7 @@ import {
 import { estimateBackground, extractInk, measureFrameInsets } from "../vision/ink.js";
 import { boardImageSize, processBoardFrame, refineCorners } from "../vision/pipeline.js";
 import {
+	dropSmallComponents,
 	joinPolylines,
 	simplifyPolyline,
 	thin,
@@ -214,6 +215,51 @@ describe("vectorize", () => {
 							if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) mask[y * w + x] = 1;
 				}
 				expect(Array.from(thin(mask, w, h))).toEqual(Array.from(thinReference(mask, w, h)));
+			}
+		}
+	});
+
+	it("drops exactly the 8-connected components under minArea (random masks)", () => {
+		let seed = 3;
+		const rnd = () => {
+			seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+			return seed / 0x7fffffff;
+		};
+		for (const [w, h] of [
+			[1, 1],
+			[1, 9],
+			[9, 1],
+			[23, 17],
+			[64, 40],
+		]) {
+			for (let t = 0; t < 8; t++) {
+				const mask = new Uint8Array(w * h);
+				const density = 0.1 + rnd() * 0.5;
+				for (let i = 0; i < w * h; i++) if (rnd() < density) mask[i] = 1;
+				const minArea = 1 + Math.floor(rnd() * 12);
+				// Reference: label each pixel with its component's size by a plain flood fill.
+				const size = new Array<number>(w * h).fill(0);
+				for (let i = 0; i < w * h; i++) {
+					if (!mask[i] || size[i]) continue;
+					const comp = [i];
+					size[i] = -1;
+					for (let k = 0; k < comp.length; k++) {
+						const [x, y] = [comp[k] % w, Math.floor(comp[k] / w)];
+						for (let dy = -1; dy <= 1; dy++)
+							for (let dx = -1; dx <= 1; dx++) {
+								const [X, Y] = [x + dx, y + dy];
+								const q = Y * w + X;
+								if (X >= 0 && X < w && Y >= 0 && Y < h && mask[q] && !size[q]) {
+									size[q] = -1;
+									comp.push(q);
+								}
+							}
+					}
+					for (const p of comp) size[p] = comp.length;
+				}
+				const expected = Array.from(mask, (v, i) => (v && size[i] >= minArea ? 1 : 0));
+				dropSmallComponents(mask, w, h, minArea);
+				expect(Array.from(mask)).toEqual(expected);
 			}
 		}
 	});

@@ -87,36 +87,43 @@ export function distanceTransform(
 	return d;
 }
 
-/** Remove 8-connected components smaller than `minArea` pixels (in place). */
+/**
+ * Remove 8-connected components smaller than `minArea` pixels (in place).
+ *
+ * Each component is flood-filled into one `Int32Array` queue (breadth-first), so the
+ * filled run `queue[0..tail)` is the component itself: no per-pixel array pushes and
+ * no second list to clear from.
+ */
 export function dropSmallComponents(mask: Uint8Array, w: number, h: number, minArea: number): void {
-	const seen = new Uint8Array(w * h);
-	const stack: number[] = [];
-	const comp: number[] = [];
-	for (let i = 0; i < w * h; i++) {
+	const n = w * h;
+	const seen = new Uint8Array(n);
+	const queue = new Int32Array(n);
+	for (let i = 0; i < n; i++) {
 		if (!mask[i] || seen[i]) continue;
-		comp.length = 0;
 		seen[i] = 1;
-		stack.push(i);
-		while (stack.length) {
-			const p = stack.pop() as number;
-			comp.push(p);
+		queue[0] = i;
+		let head = 0;
+		let tail = 1;
+		while (head < tail) {
+			const p = queue[head++];
 			const x = p % w;
-			const y = (p / w) | 0;
-			for (let dy = -1; dy <= 1; dy++) {
-				const Y = y + dy;
-				if (Y < 0 || Y >= h) continue;
-				for (let dx = -1; dx <= 1; dx++) {
-					const X = x + dx;
-					if (X < 0 || X >= w) continue;
-					const q = Y * w + X;
+			const y = (p - x) / w;
+			const x0 = x > 0 ? -1 : 0;
+			const x1 = x < w - 1 ? 1 : 0;
+			const y0 = y > 0 ? -1 : 0;
+			const y1 = y < h - 1 ? 1 : 0;
+			for (let dy = y0; dy <= y1; dy++) {
+				const row = p + dy * w;
+				for (let dx = x0; dx <= x1; dx++) {
+					const q = row + dx;
 					if (mask[q] && !seen[q]) {
 						seen[q] = 1;
-						stack.push(q);
+						queue[tail++] = q;
 					}
 				}
 			}
 		}
-		if (comp.length < minArea) for (const p of comp) mask[p] = 0;
+		if (tail < minArea) for (let k = 0; k < tail; k++) mask[queue[k]] = 0;
 	}
 }
 
