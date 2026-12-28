@@ -1,5 +1,12 @@
 # @edv4h/usketch-dom-renderer
 
+## 2.4.11
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+
 ## 2.4.10
 
 ### Patch Changes

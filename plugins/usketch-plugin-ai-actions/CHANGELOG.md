@@ -1,5 +1,14 @@
 # @edv4h/usketch-plugin-ai-actions
 
+## 2.1.34
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-canvas-engine@1.8.10
+  - @edv4h/usketch-plugin-ai-agent@3.1.12
+
 ## 2.1.33
 
 ### Patch Changes

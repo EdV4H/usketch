@@ -1,5 +1,12 @@
 # @edv4h/usketch-connector-anchor
 
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+
 ## 0.6.0
 
 ### Minor Changes

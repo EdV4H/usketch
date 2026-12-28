@@ -1,5 +1,12 @@
 # @edv4h/usketch-permissions-casl
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+
 ## 0.1.3
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @edv4h/usketch-canvas-engine
 
+## 1.8.10
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-core@3.0.0
+  - @edv4h/usketch-shared@4.36.0
+
 ## 1.8.9
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-ai-voice
 
+## 2.0.37
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-plugin-ai-agent@3.1.12
+
 ## 2.0.36
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # @edv4h/usketch-plugin-whiteboard-capture
 
+## 0.1.1
+
+### Patch Changes
+
+- 8240f27: 取り込み時の板の背景（明るさのムラ）推定を速くした。結果は 1 画素も変わらない。
+- f79ef7e: perf: 小さなインクの塊を取り除く処理（`dropSmallComponents`）を、型付き配列 1 本の幅優先の塗りつぶしにして約 1.5 倍速くする（結果は同じ）
+- db35cc7: インクの抜き出しで、板の背景色を全画面ぶん（3 枚の Float32 プレーン）作ってから読むのをやめ、1 行ずつ求めて使うようにした。横方向の拡大は縮小画像の行ごとに 1 回だけ行う。結果は 1 画素も変わらない。
+- d0de7c1: 取り込み時の線の細線化（Zhang–Suen）を、周りの 8 画素の並びから表を引く判定にして速くした。結果は 1 画素も変わらない。
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+
 ## 0.1.0
 
 ### Minor Changes

@@ -1,5 +1,14 @@
 # @edv4h/usketch-plugin-shape-embed
 
+## 0.1.36
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-store@3.16.2
+  - @edv4h/usketch-sync@1.8.2
+
 ## 0.1.35
 
 ### Patch Changes

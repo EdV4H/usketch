@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-start-position
 
+## 0.2.20
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+
 ## 0.2.19
 
 ### Patch Changes

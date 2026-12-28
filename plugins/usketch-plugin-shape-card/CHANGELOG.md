@@ -1,5 +1,17 @@
 # @edv4h/usketch-plugin-shape-card
 
+## 1.9.9
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-core@3.0.0
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-canvas-engine@1.8.10
+  - @edv4h/usketch-store@3.16.2
+  - @edv4h/usketch-shape-utils@2.5.1
+
 ## 1.9.8
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @edv4h/usketch-plugin-tool-pan
 
+## 2.0.40
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-core@3.0.0
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-store@3.16.2
+
 ## 2.0.39
 
 ### Patch Changes

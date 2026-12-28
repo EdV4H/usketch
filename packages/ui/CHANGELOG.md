@@ -1,5 +1,14 @@
 # @edv4h/usketch-ui
 
+## 1.0.39
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-core@3.0.0
+  - @edv4h/usketch-shared@4.36.0
+
 ## 1.0.38
 
 ### Patch Changes

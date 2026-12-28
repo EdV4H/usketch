@@ -1,5 +1,14 @@
 # @edv4h/usketch-plugin-export
 
+## 2.4.13
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-core@3.0.0
+  - @edv4h/usketch-shared@4.36.0
+
 ## 2.4.12
 
 ### Patch Changes

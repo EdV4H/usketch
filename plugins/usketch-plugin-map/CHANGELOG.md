@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-map
 
+## 0.17.14
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+  - @edv4h/usketch-store@3.16.2
+
 ## 0.17.13
 
 ### Patch Changes

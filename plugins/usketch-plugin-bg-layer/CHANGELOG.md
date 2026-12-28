@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-bg-layer
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [8ddb6c1]
+  - @edv4h/usketch-shared@4.36.0
+
 ## 0.1.0
 
 ### Minor Changes
