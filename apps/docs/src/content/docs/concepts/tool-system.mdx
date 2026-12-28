@@ -26,7 +26,7 @@ interface ToolDefinition {
 |-------|-------------|
 | `icon` | Component rendered in the toolbar. |
 | `cursor` | CSS cursor value when this tool is active (e.g., `"crosshair"`). |
-| `shortcut` | Keyboard shortcut to activate (e.g., `"r"` for rectangle). |
+| `shortcut` | Suggested key to activate it (e.g., `"r"` for rectangle). In effect when the host uses a [keymap preset](../../reference/core/#keys-and-presets) that takes suggestions. |
 | `order` | Position in the toolbar. Lower values appear first. |
 | `onActivate` | Called when the tool becomes active. |
 | `onDeactivate` | Called when switching away from this tool. |

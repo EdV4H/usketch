@@ -190,24 +190,13 @@ export function createKeyboardShortcutsPlugin(
 				}),
 			);
 
-			// ── "/" command palette trigger (raw keydown, not shortcut registry) ──
+			// ── "/" command palette ──
 			if (palette) {
-				const handleSlashKey = (e: KeyboardEvent) => {
-					if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
-					const tag = (e.target as HTMLElement)?.tagName;
-					if (
-						tag === "INPUT" ||
-						tag === "TEXTAREA" ||
-						(e.target as HTMLElement)?.isContentEditable
-					) {
-						return;
-					}
-					if (palette?.isOpen()) return;
-					e.preventDefault();
-					palette?.open();
-				};
-				window.addEventListener("keydown", handleSlashKey);
-				cleanups.push(() => window.removeEventListener("keydown", handleSlashKey));
+				cleanups.push(
+					shortcuts.register("/", () => palette?.open(), {
+						when: () => palette !== null && !palette.isOpen(),
+					}),
+				);
 			}
 
 			return () => {

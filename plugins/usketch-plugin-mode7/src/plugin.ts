@@ -70,8 +70,9 @@ export interface Mode7PluginOptions {
 	/**
 	 * Keys that raise / lower the camera (`camera.height`) while held in the 3D view,
 	 * as `KeyboardEvent.code`s. Default Space = up, Shift = down; give either side to
-	 * rebind it, `false` to turn them off. These are the defaults of the keymap bindings
-	 * `HEIGHT_KEY_IDS`, which hosts can also set with `createApp({ keymap: { keys } })`.
+	 * rebind it, `false` to turn them off. The keys you give are in effect as they are; the
+	 * defaults are only suggestions, which need a keymap preset (`createApp({ keymap: {
+	 * preset } })`). The bindings are `HEIGHT_KEY_IDS`, so `keymap: { keys }` sets them too.
 	 */
 	heightKeys?: Partial<HeightKeys> | false;
 	/** How fast the height keys move the camera, screen px per second (default 480). */
@@ -113,6 +114,7 @@ export function createMode7Plugin(options: Mode7PluginOptions = {}): UsketchPlug
 	let zoom = (): number => 1;
 	const heightKeys: HeightKeyConfig = {
 		keys: resolveHeightKeys(options.heightKeys),
+		...(options.heightKeys ? { hostKeys: options.heightKeys } : {}),
 		speed:
 			options.heightSpeed !== undefined &&
 			Number.isFinite(options.heightSpeed) &&

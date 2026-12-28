@@ -42,7 +42,7 @@ interface CommandRegistry {
 
 ## 組み込みショートカット
 
-コアが自動で `Ctrl+Z` を undo、`Ctrl+Shift+Z` を redo として登録します。
+コアは undo と redo を keymap に登録し、`Mod+Z` と `Mod+Shift+Z` を推奨します（`Mod` は macOS では Cmd、それ以外では Ctrl）。プラグインのキーと同じく推奨だけなので、`RECOMMENDED_KEYMAP_PRESET` を使うか、`createApp({ keymap: { keys } })` で自分で割り当てると効きます。
 
 ## 例：シェイプ追加コマンド
 
@@ -88,7 +88,7 @@ function onPointerUp(toolCtx: ToolContext) {
 
 1. **ローカルのスナップショットに戻す。** コマンドの `undo()` は `execute()` のときに取っておいた状態に戻します。それを Yjs ドキュメントに書き戻すと、ほかの人の同時編集を上書きしてしまうことがあり、衝突を起こさない保証がありません。
 2. **リモートの変更は履歴に入らない。** Yjs の同期から届いた更新は `ctx.commands` を通らないので、ローカルのスタックにそもそも載りません。undo はそれを素通りします。
-3. **組み込みの `Ctrl+Z` / `Ctrl+Shift+Z` は `commands.undo()/redo()` を呼ぶ。** `createApp` が自動で登録するので、Yjs アプリではキーボードの undo が黙ってローカル限定の動きになります。2 人が互いの編集を踏むまで気づきにくい点です。
+3. **組み込みの `Ctrl+Z` / `Ctrl+Shift+Z` は `commands.undo()/redo()` を呼ぶ。** `RECOMMENDED_KEYMAP_PRESET` を使うと有効になるので、Yjs アプリではキーボードの undo が黙ってローカル限定の動きになります。2 人が互いの編集を踏むまで気づきにくい点です。
 
 ### 推奨: `Y.UndoManager`
 
@@ -125,7 +125,7 @@ undoManager.redo();
 
 ### 組み込みのショートカットを置き換える
 
-`Y.UndoManager` で undo するなら、`Ctrl+Z` / `Ctrl+Shift+Z` には `commands.undo()` ではなく*自分の*ハンドラを呼ばせたいはずです。`createApp` はこれを `Mod+Z` / `Mod+Shift+Z`（`Mod` は macOS では Cmd、それ以外では Ctrl）として登録します。`createApp` の後で**同じ組み合わせ**を登録し直してください。同じ組み合わせは同じ binding id になるので、組み込みのものが置き換わり、`UndoManager` を呼ぶようになります：
+`Y.UndoManager` で undo するなら、`Ctrl+Z` / `Ctrl+Shift+Z` には `commands.undo()` ではなく*自分の*ハンドラを呼ばせたいはずです。`createApp` はこれを `Mod+Z` / `Mod+Shift+Z` として登録します。`createApp` の後で**同じ組み合わせ**を登録し直してください。同じ組み合わせは同じ binding id になるので、組み込みのものが置き換わり、`UndoManager` を呼ぶようになります（ホストが登録したキーはプリセットなしで効きます）：
 
 ```ts
 const app = await createApp({ /* ... */ });

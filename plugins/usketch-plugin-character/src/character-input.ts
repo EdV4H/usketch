@@ -238,10 +238,12 @@ export function createKeyInput(
 	isJumpActive: () => boolean = () => false,
 	/**
 	 * The app's keymap (`ctx.keymap`): the keys are registered there as `"hold"` bindings
-	 * with `initialKeys` as their defaults, and read back from it. Without one (an older
+	 * suggesting `initialKeys`, and read back from it. Without one (an older
 	 * host) the keys live here and the character takes them whenever it is on.
 	 */
 	keymap: Keymap | null = null,
+	/** Keys the host chose (the `keys` option): in effect without a keymap preset. */
+	hostKeys: Partial<CharacterKeys> = {},
 ): KeyInput {
 	/** Whether each key does anything now (the bindings' `when`). */
 	const live: Readonly<Record<KeyName, () => boolean>> = {
@@ -267,6 +269,7 @@ export function createKeyInput(
 					id: CHARACTER_KEY_IDS[name],
 					kind: "hold",
 					keys: listOf(initialKeys, name),
+					...(hostKeys[name] ? { keysFrom: "host" } : {}),
 					label: BINDING_LABELS[name],
 					category: "キャラクター",
 					order: KEY_NAMES.indexOf(name),

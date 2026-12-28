@@ -23,6 +23,7 @@ export {
 	type KeymapOwner,
 	type ModKeyMode,
 	normalizeCombo,
+	RECOMMENDED_KEYMAP_PRESET,
 	scopeKeymap,
 } from "./keymap.js";
 export {

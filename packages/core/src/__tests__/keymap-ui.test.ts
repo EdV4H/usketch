@@ -31,6 +31,29 @@ function keyEvent(
 	} as unknown as KeyboardEvent;
 }
 
+describe("a picked key and the keydown it came from", () => {
+	it.each([
+		["AZERTY !", { key: "!", code: "Slash" }, "!"],
+		["German +", { key: "+", code: "BracketRight" }, "plus"],
+		["AZERTY &", { key: "&", code: "Digit1" }, "1"],
+		["US +", { key: "+", code: "Equal", shiftKey: true }, "=+shift"],
+	])("%s", (_name, init, stored) => {
+		const event = {
+			ctrlKey: false,
+			metaKey: false,
+			shiftKey: false,
+			altKey: false,
+			preventDefault: () => {},
+			...init,
+		} as unknown as KeyboardEvent;
+		const combo = comboFromKeyEvent(event, { isMac: false });
+		expect(combo).toBe(stored);
+		const keymap = createKeymap({ isMac: false });
+		keymap.register({ id: "x", keys: [combo ?? ""], onPress: () => {} });
+		expect(keymap.handleKeyDown(event)).toBe(true);
+	});
+});
+
 describe("formatCombo / formatKeyCode", () => {
 	it("shows Mod as ⌘ on macOS and Ctrl elsewhere", () => {
 		expect(formatCombo("Mod+Shift+Z", { isMac: true })).toBe("⇧⌘Z");
@@ -38,6 +61,7 @@ describe("formatCombo / formatKeyCode", () => {
 		expect(formatCombo("Ctrl+Alt+K", { isMac: true })).toBe("⌃⌥K");
 		expect(formatCombo("?", { isMac: false })).toBe("?");
 		expect(formatCombo("Space", { isMac: false })).toBe("Space");
+		expect(formatCombo("Mod++", { isMac: false })).toBe("Ctrl++");
 		expect(formatCombo("ArrowUp", { isMac: false })).toBe("↑");
 		expect(formatKeyCode("KeyW", { isMac: false })).toBe("W");
 		expect(formatKeyCode("ShiftLeft", { isMac: true })).toBe("Left ⇧");

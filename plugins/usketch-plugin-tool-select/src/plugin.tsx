@@ -881,18 +881,24 @@ export function createSelectToolPlugin(options: SelectToolPluginOptions = {}): U
 			// Delete / lock the selection. Each has a "with contents" and a "self"
 			// (e.g. frame only) variant; the keys are host-configurable.
 			const keys = resolveSelectToolKeybindings(options.keybindings);
-			const bindings: Array<[readonly string[], () => void, string]> = [
-				[keys.delete, () => deleteSelectedShapes(ctx), "削除（中身ごと）"],
-				[keys.deleteSelf, () => deleteSelectedShapes(ctx, "self"), "削除（フレームだけ）"],
-				[keys.toggleLock, () => toggleLockSelectedShapes(ctx), "ロック切替（中身ごと）"],
+			const bindings: Array<[keyof SelectToolKeybindings, () => void, string]> = [
+				["delete", () => deleteSelectedShapes(ctx), "削除（中身ごと）"],
+				["deleteSelf", () => deleteSelectedShapes(ctx, "self"), "削除（フレームだけ）"],
+				["toggleLock", () => toggleLockSelectedShapes(ctx), "ロック切替（中身ごと）"],
 				[
-					keys.toggleLockSelf,
+					"toggleLockSelf",
 					() => toggleLockSelectedShapes(ctx, "self"),
 					"ロック切替（フレームだけ）",
 				],
 			];
-			const offShortcuts = bindings.flatMap(([combos, run, label]) =>
-				combos.map((combo) => ctx.shortcuts.register(combo, run, { label, category: "edit" })),
+			const offShortcuts = bindings.flatMap(([name, run, label]) =>
+				keys[name].map((combo) =>
+					ctx.shortcuts.register(combo, run, {
+						label,
+						category: "edit",
+						...(options.keybindings?.[name] ? { keysFrom: "host" as const } : {}),
+					}),
+				),
 			);
 
 			// 実行時に色を変更（snap:configure と対になる select:configure）。

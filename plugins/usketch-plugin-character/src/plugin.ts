@@ -36,9 +36,11 @@ export interface CharacterPluginOptions {
 	/** Display name sent with your character. */
 	userName?: string;
 	/**
-	 * Keys as `KeyboardEvent.code` lists (default WASD, drift Shift, jump Space): the
-	 * defaults of the keymap bindings `CHARACTER_KEY_IDS`. Viewers rebind them in the
-	 * app's key settings (`usketch-plugin-key-settings`).
+	 * Keys as `KeyboardEvent.code` lists (default WASD, drift Shift, jump Space). The keys
+	 * you give are in effect as they are; the defaults are only suggestions, which need a
+	 * keymap preset (`createApp({ keymap: { preset } })`). The bindings are
+	 * `CHARACTER_KEY_IDS`; viewers rebind them in the app's key settings
+	 * (`usketch-plugin-key-settings`).
 	 */
 	keys?: Partial<CharacterKeys>;
 	/**
@@ -110,21 +112,24 @@ export function createCharacterPlugin(options: CharacterPluginOptions = {}): Usk
 			const defaultKeys: CharacterKeys = { ...DEFAULT_KEYS, ...options.keys };
 			const keymap = (ctx as Partial<PluginContext>).keymap ?? null;
 			const keyStorage = options.saveKeys === false ? null : defaultKeyStorage();
-			// The host's keys are the bindings' defaults; this viewer's rebindings go on top.
+			// The keys the host chose are in effect; the others are suggestions a keymap preset
+			// turns on. This viewer's rebindings go on top.
 			const runtime = setupCharacterRuntime(ctx, store, {
 				keys: defaultKeys,
+				hostKeys: options.keys,
 				awareness: options.wsProvider?.awareness,
 			});
 			const storedKeys = loadStoredKeys(keyStorage, defaultKeys);
 			if (storedKeys && keymap) {
 				// Carry the keys this plugin used to save itself into the keymap, once: the
 				// app's key settings (e.g. usketch-plugin-key-settings) keep them from now on.
-				// Rebindings already in the keymap win.
+				// Rebindings already in the keymap win, and a key left as it was isn't one.
 				const overrides = keymap.getOverrides();
 				const current = runtime.getKeys();
 				const merged = { ...storedKeys };
 				for (const name of Object.keys(CHARACTER_KEY_IDS) as (keyof CharacterKeys)[]) {
-					if (CHARACTER_KEY_IDS[name] in overrides) merged[name] = current[name] ?? [];
+					const untouched = storedKeys[name]?.join() === defaultKeys[name]?.join();
+					if (untouched || CHARACTER_KEY_IDS[name] in overrides) merged[name] = current[name] ?? [];
 				}
 				runtime.setKeys(merged);
 				saveStoredKeys(keyStorage, null);

@@ -6,6 +6,7 @@ import type {
 	KeyConflictPolicy,
 	KeyGate,
 	Keymap,
+	KeymapPreset,
 } from "@edv4h/usketch-shared";
 
 /**
@@ -24,9 +25,10 @@ export interface ComboOptions {
 	isMac?: boolean;
 }
 
-const detectMac = (): boolean =>
+/** Whether this looks like an Apple platform (`userAgentData` says "macOS", `platform` "MacIntel"). */
+export const detectMac = (): boolean =>
 	typeof navigator !== "undefined" &&
-	/Mac|iPhone|iPad|iPod/.test(
+	/mac|iphone|ipad|ipod/i.test(
 		(navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
 			navigator.platform ??
 			"",
@@ -48,19 +50,21 @@ const TOKEN_ALIASES: Record<string, string> = {
 	down: "arrowdown",
 	left: "arrowleft",
 	right: "arrowright",
+	// "+" joins tokens, so the plus key goes by name.
+	"+": "plus",
 };
 
 /**
  * The canonical, platform-independent form of a `"+"`-joined combo: lower-case,
  * order-independent, aliases folded (`Cmd` → `meta`, `Option` → `alt`, `Spacebar` →
- * `space` …), and `?` expanded to `shift+/`. `Mod` is kept as `mod`, so the result is
- * the same on every platform (safe to store, e.g. as a rebinding).
+ * `space` …), `?` expanded to `shift+/`, and the `+` key named `plus`. `Mod` is kept as
+ * `mod`, so the result is the same on every platform (safe to store, e.g. as a rebinding).
  */
 export function normalizeCombo(combo: string): string {
 	const tokens = new Set<string>();
 	const trimmed = combo.trim();
 	// A lone "+" (or a combo ending in "++") names the plus key itself.
-	const raw = trimmed === "+" ? ["+"] : trimmed.replace(/\+\+$/, "+plus").split("+");
+	const raw = trimmed === "+" ? ["plus"] : trimmed.replace(/\+\+$/, "+plus").split("+");
 	for (const part of raw) {
 		const t = part.trim().toLowerCase();
 		if (!t) continue;
@@ -69,7 +73,7 @@ export function normalizeCombo(combo: string): string {
 			tokens.add("/");
 			continue;
 		}
-		tokens.add(t === "plus" ? "+" : (TOKEN_ALIASES[t] ?? t));
+		tokens.add(TOKEN_ALIASES[t] ?? t);
 	}
 	return [...tokens].sort().join("+");
 }
@@ -123,14 +127,58 @@ const MODIFIER_KEYS = new Set(["control", "meta", "shift", "alt", "os", "altgrap
 /** A plain letter or digit: its `key` is trusted as-is (it follows the keyboard layout). */
 const isPlainKey = (key: string): boolean => /^[a-z0-9]$/.test(key);
 
+/** One printable character that is neither a letter, a digit nor a space (`"!"`, `"+"`). */
+const isSymbol = (key: string): boolean => /^[^\p{L}\p{N}\s]$/u.test(key);
+
+/**
+ * The US-layout key at the event's position when it should count too (else `""`): with
+ * Shift / Alt, or when `key` is not a plain letter / digit (another script, a dead key,
+ * AZERTY's digit row). A symbol typed on its own is only what it says: AZERTY's `!` sits
+ * where US has `/`, and is not a `/`.
+ */
+export function physicalKeyOf(event: KeyboardEvent): string {
+	const code = event.code ?? "";
+	const physical = code ? codeToKey(code) : "";
+	if (!physical || physical === code.toLowerCase()) return "";
+	if (event.shiftKey || event.altKey) return physical;
+	const key = (event.key ?? "").toLowerCase();
+	if (isPlainKey(key)) return "";
+	const chord = event.ctrlKey || event.metaKey;
+	return !chord && isSymbol(key) && isSymbol(physical) ? "" : physical;
+}
+
+/**
+ * The combo a symbol typed with Shift stands for by itself (`"+"` on US is Shift+=), so a
+ * binding on the symbol works wherever the layout has it. Null for any other keydown.
+ */
+function typedSymbolCombo(event: KeyboardEvent, mods: readonly string[]): string | null {
+	const raw = event.key ?? "";
+	if (!event.shiftKey || !isSymbol(raw)) return null;
+	// `?` is stored as Shift+/ (see normalizeCombo), whichever key types it.
+	const tokens =
+		raw === "?"
+			? [...mods, "/"]
+			: [...mods.filter((m) => m !== "shift"), TOKEN_ALIASES[raw] ?? raw];
+	return tokens.sort().join("+");
+}
+
 /**
  * The combos a keydown can match, resolved for `options` (see {@link ComboOptions}).
  * The first is from `KeyboardEvent.key` (follows the layout: `"q"` on AZERTY's A key).
  * When Shift / Alt is held or the key is not a plain letter / digit, the physical key
  * (`KeyboardEvent.code`) is added too, so `Shift+1` matches although `key` is `"!"`, and
- * `Mod+Shift+]` matches although `key` is `"}"`.
+ * `Mod+Shift+]` matches although `key` is `"}"`. Last comes a symbol typed with Shift by
+ * itself (`"+"`); the keymap uses it only when nothing is bound to the combos before it.
  */
 export function eventToCombos(event: KeyboardEvent, options: ComboOptions = {}): string[] {
+	const { exact, symbol } = matchCombos(event, options);
+	return symbol && !exact.includes(symbol) ? [...exact, symbol] : exact;
+}
+
+function matchCombos(
+	event: KeyboardEvent,
+	options: ComboOptions,
+): { exact: string[]; symbol: string | null } {
 	const mod = options.mod ?? "platform";
 	const mods: string[] = [];
 	if (mod === "either") {
@@ -150,12 +198,9 @@ export function eventToCombos(event: KeyboardEvent, options: ComboOptions = {}):
 		if (!out.includes(combo)) out.push(combo);
 	};
 	push(key);
-	const code = event.code ?? "";
-	if (code && (event.shiftKey || event.altKey || !isPlainKey(key))) {
-		const physical = codeToKey(code);
-		if (physical && physical !== code.toLowerCase()) push(physical);
-	}
-	return out;
+	const physical = physicalKeyOf(event);
+	if (physical) push(physical);
+	return { exact: out, symbol: typedSymbolCombo(event, mods) };
 }
 
 /** The main combo a keydown produces (its `key`-based form; see {@link eventToCombos}). */
@@ -180,10 +225,25 @@ export interface KeymapOwner {
 	index?: number;
 }
 
+/**
+ * The keys every plugin suggests for its own operations. Hosts that don't want to assign
+ * keys themselves start from this one; or spread it and add `keys` to change a few.
+ */
+export const RECOMMENDED_KEYMAP_PRESET: KeymapPreset = {
+	id: "recommended",
+	label: "おすすめ",
+	suggested: true,
+};
+
 export interface CreateKeymapOptions {
 	/**
-	 * Host defaults by binding id: replace a plugin's default keys (`null` = unbound by
-	 * default). The viewer's {@link Keymap.setKeys} still wins over these.
+	 * The set of keys to start from (see {@link RECOMMENDED_KEYMAP_PRESET}). Default: none,
+	 * so plugin operations have no keys until `keys` or the viewer assigns them.
+	 */
+	preset?: KeymapPreset | null;
+	/**
+	 * The host's keys by binding id (`null` = no key), over the preset's. The viewer's
+	 * {@link Keymap.setKeys} still wins over these.
 	 */
 	keys?: Readonly<Record<string, readonly string[] | null>>;
 	/** The viewer's saved rebindings to start from (as {@link Keymap.getOverrides} returns). */
@@ -241,6 +301,7 @@ export function createKeymap(options: CreateKeymapOptions = {}): KeymapInternal 
 	let seq = 0;
 	let policy: KeyConflictPolicy = options.conflictPolicy ?? "first";
 	let gate: KeyGate | null = options.gate ?? null;
+	let preset: KeymapPreset | null = options.preset ?? null;
 	const comboOptions: Required<ComboOptions> = {
 		mod: options.mod ?? "platform",
 		isMac: options.isMac ?? detectMac(),
@@ -268,10 +329,15 @@ export function createKeymap(options: CreateKeymapOptions = {}): KeymapInternal 
 		}
 	};
 
+	/** The host's keys, else the preset's, else the declared ones when they are in effect. */
 	const defaultKeysOf = (entry: Entry): readonly string[] => {
-		const host = hostKeys[entry.spec.id];
-		if (host === null) return [];
-		return host ?? entry.spec.keys;
+		const { id, keys } = entry.spec;
+		const host = hostKeys[id];
+		if (host !== undefined) return host ?? [];
+		const fromPreset = preset?.keys?.[id];
+		if (fromPreset !== undefined) return fromPreset ?? [];
+		const keysFrom = entry.spec.keysFrom ?? (entry.pluginId === undefined ? "host" : "plugin");
+		return keysFrom === "host" || preset?.suggested ? keys : [];
 	};
 
 	const keysOf = (entry: Entry): readonly string[] => {
@@ -288,6 +354,7 @@ export function createKeymap(options: CreateKeymapOptions = {}): KeymapInternal 
 		...(entry.spec.category !== undefined ? { category: entry.spec.category } : {}),
 		priority: entry.spec.priority ?? 0,
 		defaultKeys: [...defaultKeysOf(entry)],
+		suggestedKeys: [...entry.spec.keys],
 		keys: [...keysOf(entry)],
 		overridden: entry.spec.customizable !== false && overrides.has(entry.spec.id),
 		customizable: entry.spec.customizable !== false,
@@ -317,13 +384,15 @@ export function createKeymap(options: CreateKeymapOptions = {}): KeymapInternal 
 	const selected = (event: KeyboardEvent): Entry[] => {
 		// Keys typed into an IME composition belong to the text, not to shortcuts.
 		if (event.isComposing || event.keyCode === 229) return [];
-		const combos = eventToCombos(event, comboOptions);
-		const candidates: Entry[] = [];
-		for (const entry of entries.values()) {
-			if (matches(entry, event, combos) && isActive(entry) && passesGate(entry, event)) {
-				candidates.push(entry);
-			}
-		}
+		const { exact, symbol } = matchCombos(event, comboOptions);
+		const candidatesFor = (combos: readonly string[]): Entry[] =>
+			[...entries.values()].filter(
+				(entry) => matches(entry, event, combos) && isActive(entry) && passesGate(entry, event),
+			);
+		// Shift+= typed as "+" goes to a binding on Shift+= first: that is what key settings
+		// record for the press, and they would not show an overlap with "+".
+		let candidates = candidatesFor(exact);
+		if (candidates.length === 0 && symbol) candidates = candidatesFor([symbol]);
 		if (candidates.length <= 1) return candidates;
 		if (policy === "all") return candidates.sort(compareEntries);
 		if (policy === "first" || policy === "last") {
@@ -447,6 +516,16 @@ export function createKeymap(options: CreateKeymapOptions = {}): KeymapInternal 
 			gate = next;
 		},
 
+		getPreset() {
+			return preset;
+		},
+
+		setPreset(next) {
+			if (next === preset) return;
+			preset = next;
+			notify();
+		},
+
 		normalizeKey(key, kind = "press") {
 			return keyToken(kind, key);
 		},
@@ -518,6 +597,8 @@ export function scopeKeymap(keymap: KeymapInternal, owner: KeymapOwner): Keymap 
 		getConflictPolicy: keymap.getConflictPolicy,
 		getGate: keymap.getGate,
 		setGate: keymap.setGate,
+		getPreset: keymap.getPreset,
+		setPreset: keymap.setPreset,
 		normalizeKey: keymap.normalizeKey,
 		setConflictPolicy: keymap.setConflictPolicy,
 	};

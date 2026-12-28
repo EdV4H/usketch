@@ -22,7 +22,7 @@ function AiChatIcon() {
 export interface AiChatOptions {
 	boardId: string;
 	/**
-	 * Cmd+K で開くコマンドパレット UI をこのプラグインから登録するかどうか。
+	 * コマンドパレット UI（keymap の推奨キーは Mod+K）をこのプラグインから登録するかどうか。
 	 * apps/web 側で独自のコマンドパレットを提供する場合は false を渡して無効化する。
 	 * 既定は true（後方互換）。
 	 */
@@ -44,17 +44,12 @@ export function createAiChatPlugin(options: AiChatOptions): UsketchPlugin {
 					boardId: options.boardId,
 				});
 
-				const handleKeyDown = (e: KeyboardEvent) => {
-					// Cmd+K (Mac) / Ctrl+K (Windows/Linux)
-					if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-						e.preventDefault();
-						palette.open();
-					}
-				};
-
-				window.addEventListener("keydown", handleKeyDown);
+				const offKey = ctx.shortcuts.register("Mod+K", () => palette.open(), {
+					id: "usketch-plugin-ai-chat:command-palette",
+					label: "コマンドパレット",
+				});
 				paletteCleanup = () => {
-					window.removeEventListener("keydown", handleKeyDown);
+					offKey();
 					palette.destroy();
 				};
 			}

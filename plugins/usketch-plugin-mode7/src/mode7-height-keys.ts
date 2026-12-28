@@ -108,6 +108,8 @@ function usesKeys(target: EventTarget | null): boolean {
 export interface HeightKeyConfig {
 	/** `null` = off. With a keymap, kept in step with its bindings. */
 	keys: HeightKeys | null;
+	/** The directions the host chose keys for: in effect without a keymap preset. */
+	hostKeys?: Partial<HeightKeys>;
 	/** Screen px per second. */
 	speed: number;
 	/** Set by {@link setupHeightKeys} with a keymap: rebind there (what the service calls). */
@@ -236,6 +238,7 @@ function bindHeightKeys(
 			id: HEIGHT_KEY_IDS[dir],
 			kind: "hold",
 			keys: [...(defaults?.[dir] ?? [])],
+			...(config.hostKeys?.[dir] ? { keysFrom: "host" } : {}),
 			label: dir === "up" ? "カメラを上げる" : "カメラを下げる",
 			category: "Mode 7 (3D)",
 			order,

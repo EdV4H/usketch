@@ -59,7 +59,8 @@ createApp({
 
 ## キーボードショートカット
 
-既定でバインドするのは**矢印ベースのフォーカス / 移動のみ**（文字キーはほかのツールとぶつかりやすい）:
+推奨キーがあるのは**矢印ベースのフォーカス / 移動のみ**（文字キーはほかのツールとぶつかりやすい）。ホストが
+keymap のプリセット（`RECOMMENDED_KEYMAP_PRESET` など）を選ぶと効く:
 
 - フォーカス: `Alt + ↑ / ↓ / ← / →`
 - 移動: `Alt + Shift + ↑ / ↓ / ← / →`
@@ -73,7 +74,7 @@ createApp({
   keymap: {
     keys: {
       "usketch-plugin-window-system:toggle-mode": ["Mod+Shift+Enter"], // 任意コンボを割り当て
-      "usketch-plugin-window-system:focus-left": null,                  // 既定を無効化
+      "usketch-plugin-window-system:focus-left": null,                  // プリセットのキーを外す
     },
   },
 });

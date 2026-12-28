@@ -1,4 +1,4 @@
-import { createKeymap } from "@edv4h/usketch-core";
+import { createKeymap, RECOMMENDED_KEYMAP_PRESET } from "@edv4h/usketch-core";
 import type { KeyBindingSpec } from "@edv4h/usketch-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { captureKeys } from "../key-capture.js";
@@ -25,7 +25,7 @@ function keyEvent(
 
 /** A keymap with bindings owned by plugins (as `ctx.keymap` attributes them). */
 function setup() {
-	const keymap = createKeymap({ isMac: false });
+	const keymap = createKeymap({ isMac: false, preset: RECOMMENDED_KEYMAP_PRESET });
 	const own = (pluginId: string, index: number, spec: KeyBindingSpec) =>
 		keymap.registerFor({ pluginId, index }, spec);
 	own("character", 0, { id: "character:up", kind: "hold", keys: ["KeyW"], label: "上", order: 0 });

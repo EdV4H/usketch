@@ -1,4 +1,4 @@
-import { createKeymap } from "@edv4h/usketch-core";
+import { createKeymap, RECOMMENDED_KEYMAP_PRESET } from "@edv4h/usketch-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTER_KEY_IDS, createKeyInput } from "../character-input.js";
 import { DEFAULT_KEYS } from "../character-types.js";
@@ -367,6 +367,22 @@ describe("createKeyInput", () => {
 	});
 
 	describe("with a keymap", () => {
+		it("only the keys the host chose are in effect without a preset", () => {
+			const keymap = createKeymap();
+			const input = createKeyInput(
+				{ ...DEFAULT_KEYS, up: ["KeyI"] },
+				() => true,
+				() => false,
+				() => true,
+				{ ...keymap, register: (spec) => keymap.registerFor({ pluginId: "character" }, spec) },
+				{ up: ["KeyI"] },
+			);
+			expect(input.getKeys()).toMatchObject({ up: ["KeyI"], left: [] });
+			keymap.setPreset(RECOMMENDED_KEYMAP_PRESET);
+			expect(input.getKeys()).toMatchObject({ up: ["KeyI"], left: ["KeyA"] });
+			input.dispose();
+		});
+
 		it("registers hold bindings with the host's keys as defaults and reads rebinds back", () => {
 			const keymap = createKeymap();
 			const input = createKeyInput(

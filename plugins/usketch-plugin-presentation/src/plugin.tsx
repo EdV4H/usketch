@@ -29,6 +29,9 @@ import { PresentModeOverlay } from "./present-mode-overlay.js";
 import type { GetStepCount, IsSlide } from "./slide-navigator.js";
 import { defaultIsSlide, SlideNavigator } from "./slide-navigator.js";
 
+/** 発表中のキーの優先度。押しっぱなしで動かすキー（キャラの移動・カメラの高さ）より上にする。 */
+const PRESENT_KEY_PRIORITY = 100;
+
 /** "off" = プレゼン UI 非表示（通常のホワイトボード扱い） */
 export type PresentationMode = "off" | "edit" | "present";
 
@@ -261,65 +264,31 @@ export function createPresentationPlugin(opts: PresentationPluginOptions): Usket
 				);
 			}
 
-			// 発表モード中のみ動くショートカット群（mode を実行時に毎回評価する）
-			const ifPresent = (fn: () => void) => () => {
-				if (getMode() === "present") fn();
+			// 発表モード中だけ動くキー。その間はほかの操作（ツール・カメラなど）より優先する。
+			const presentKey = (combo: string, label: string, run: () => void) =>
+				ctx.shortcuts.register(combo, run, {
+					label,
+					category: "発表",
+					priority: PRESENT_KEY_PRIORITY,
+					when: () => getMode() === "present",
+				});
+			const exitPresent = () => {
+				const url = new URL(window.location.href);
+				url.searchParams.set("present", "1");
+				url.searchParams.set("mode", "edit");
+				window.history.replaceState(null, "", url.toString());
+				// replaceState は popstate を発火させないので明示的に通知する
+				window.dispatchEvent(new PopStateEvent("popstate"));
 			};
 			unregisters.push(
-				ctx.shortcuts.register(
-					"ArrowRight",
-					ifPresent(() => step(1)),
+				...["ArrowRight", "Space", "PageDown"].map((key) =>
+					presentKey(key, "次へ進む", () => step(1)),
 				),
+				...["ArrowLeft", "PageUp"].map((key) => presentKey(key, "前へ戻る", () => step(-1))),
+				presentKey("Home", "最初のスライド", () => navRef.first()),
+				presentKey("End", "最後のスライド", () => navRef.last()),
+				presentKey("Escape", "発表を終える", exitPresent),
 			);
-			unregisters.push(
-				ctx.shortcuts.register(
-					"ArrowLeft",
-					ifPresent(() => step(-1)),
-				),
-			);
-			unregisters.push(
-				ctx.shortcuts.register(
-					"Home",
-					ifPresent(() => navRef.first()),
-				),
-			);
-			unregisters.push(
-				ctx.shortcuts.register(
-					"End",
-					ifPresent(() => navRef.last()),
-				),
-			);
-			unregisters.push(
-				ctx.shortcuts.register(
-					"Escape",
-					ifPresent(() => {
-						const url = new URL(window.location.href);
-						url.searchParams.set("present", "1");
-						url.searchParams.set("mode", "edit");
-						window.history.replaceState(null, "", url.toString());
-						// replaceState は popstate を発火させないので明示的に通知する
-						window.dispatchEvent(new PopStateEvent("popstate"));
-					}),
-				),
-			);
-
-			// Space キーは shortcut-registry のキー名正規化（trim）で扱えないため、
-			// window 経由で直接ハンドリングする。PageDown / PageUp も同様に発表向けで受ける。
-			const onKeyDown = (e: KeyboardEvent) => {
-				if (getMode() !== "present") return;
-				const target = e.target as HTMLElement | null;
-				if (target && (target.isContentEditable || /input|textarea/i.test(target.tagName))) return;
-				if (e.ctrlKey || e.metaKey || e.altKey) return;
-				if (e.key === " " || e.key === "PageDown") {
-					e.preventDefault();
-					step(1);
-				} else if (e.key === "PageUp") {
-					e.preventDefault();
-					step(-1);
-				}
-			};
-			window.addEventListener("keydown", onKeyDown);
-			unregisters.push(() => window.removeEventListener("keydown", onKeyDown));
 
 			// 発表モード突入時の初回 fit は PresentModeOverlay の useEffect (mount 後) に委ねる。
 			// plugin レイヤーで即座に fit すると、Canvas コンテナの縮退解除より前の

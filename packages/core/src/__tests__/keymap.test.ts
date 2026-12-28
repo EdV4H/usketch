@@ -1,7 +1,7 @@
 import type { BoardStore, KeyConflictPolicy, UsketchPlugin } from "@edv4h/usketch-shared";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../create-app.js";
-import { codeToKey, createKeymap, normalizeCombo } from "../keymap.js";
+import { codeToKey, createKeymap, normalizeCombo, RECOMMENDED_KEYMAP_PRESET } from "../keymap.js";
 
 function keyEvent(
 	key: string,
@@ -45,7 +45,7 @@ describe("createKeymap", () => {
 	});
 
 	it("reports overlapping keys across press and hold bindings, winner first", () => {
-		const keymap = createKeymap();
+		const keymap = createKeymap({ preset: RECOMMENDED_KEYMAP_PRESET });
 		keymap.registerFor(
 			{ pluginId: "char", index: 1 },
 			{
@@ -83,7 +83,7 @@ describe("createKeymap", () => {
 	});
 
 	it("gives the key to the binding whose `when` holds, then priority, then plugin order", () => {
-		const keymap = createKeymap();
+		const keymap = createKeymap({ preset: RECOMMENDED_KEYMAP_PRESET });
 		let driving = false;
 		const tool = vi.fn();
 		keymap.registerFor(
@@ -197,7 +197,98 @@ describe("createKeymap", () => {
 	});
 });
 
+describe("keymap presets", () => {
+	const withBindings = (options: Parameters<typeof createKeymap>[0] = {}) => {
+		const keymap = createKeymap(options);
+		const owner = { pluginId: "p", index: 0 };
+		keymap.registerFor(owner, { id: "p:a", keys: ["a"] });
+		keymap.registerFor(owner, { id: "p:b", keys: ["b"] });
+		keymap.registerFor(owner, { id: "p:option", keys: ["o"], keysFrom: "host" });
+		keymap.register({ id: "host", keys: ["h"] });
+		return keymap;
+	};
+	const keysOf = (keymap: ReturnType<typeof createKeymap>) =>
+		Object.fromEntries(keymap.getAll().map((b) => [b.id, b.keys.join()]));
+
+	it("without one, a plugin's keys are only suggestions; keys the host chose are in effect", () => {
+		const keymap = withBindings();
+		expect(keymap.getPreset()).toBeNull();
+		expect(keysOf(keymap)).toEqual({ "p:a": "", "p:b": "", "p:option": "o", host: "h" });
+		expect(keymap.get("p:a")).toMatchObject({ defaultKeys: [], suggestedKeys: ["a"] });
+	});
+
+	it("takes the suggestions, the preset's own keys, then the host's fixed keys", () => {
+		const keymap = withBindings({
+			preset: { ...RECOMMENDED_KEYMAP_PRESET, keys: { "p:a": ["1"], "p:option": null } },
+			keys: { "p:b": ["2"] },
+		});
+		expect(keysOf(keymap)).toEqual({ "p:a": "1", "p:b": "2", "p:option": "", host: "h" });
+	});
+
+	it("a preset without `suggested` binds only what it lists", () => {
+		const keymap = withBindings({ preset: { id: "mine", keys: { "p:a": ["1"] } } });
+		expect(keysOf(keymap)).toMatchObject({ "p:a": "1", "p:b": "" });
+	});
+
+	it("switches at runtime, notifies, and leaves the viewer's rebindings alone", () => {
+		const keymap = withBindings({ overrides: { "p:b": ["9"] } });
+		const listener = vi.fn();
+		keymap.subscribe(listener);
+		keymap.setPreset(RECOMMENDED_KEYMAP_PRESET);
+		expect(listener).toHaveBeenCalledTimes(1);
+		expect(keysOf(keymap)).toMatchObject({ "p:a": "a", "p:b": "9" });
+		expect(keymap.getOverrides()).toEqual({ "p:b": ["9"] });
+		keymap.setPreset(null);
+		expect(keysOf(keymap)).toMatchObject({ "p:a": "", "p:b": "9" });
+	});
+});
+
+describe("platform detection", () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it.each([
+		[
+			"Chrome / Edge on a Mac",
+			{ userAgentData: { platform: "macOS" }, platform: "MacIntel" },
+			true,
+		],
+		["Safari / Firefox on a Mac", { platform: "MacIntel" }, true],
+		["Windows", { userAgentData: { platform: "Windows" }, platform: "Win32" }, false],
+	])("%s", (_name, navigator, mac) => {
+		vi.stubGlobal("navigator", navigator);
+		const keymap = createKeymap();
+		expect(keymap.normalizeKey("Mod+Z")).toBe(mac ? "meta+z" : "ctrl+z");
+	});
+});
+
 describe("Mod / physical keys / gate / IME", () => {
+	it("binds the plus key, typed with or without Shift", () => {
+		const keymap = createKeymap({ isMac: false });
+		const plain = vi.fn();
+		const mod = vi.fn();
+		keymap.register({ id: "zoom", keys: ["+"], onPress: plain });
+		keymap.register({ id: "mod-zoom", keys: ["Mod++"], onPress: mod });
+		expect(normalizeCombo("+")).toBe("plus");
+		keymap.handleKeyDown(keyEvent("+", "Equal", { shiftKey: true })); // US
+		keymap.handleKeyDown(keyEvent("+", "BracketRight")); // German
+		keymap.handleKeyDown(keyEvent("+", "NumpadAdd"));
+		expect(plain).toHaveBeenCalledTimes(3);
+		keymap.handleKeyDown(keyEvent("+", "NumpadAdd", { ctrlKey: true }));
+		expect(mod).toHaveBeenCalledTimes(1);
+	});
+
+	it("matches `?` and other symbols by what was typed, wherever the layout has them", () => {
+		const keymap = createKeymap({ isMac: false });
+		const help = vi.fn();
+		const at = vi.fn();
+		keymap.register({ id: "help", keys: ["?"], onPress: help });
+		keymap.register({ id: "at", keys: ["@"], onPress: at });
+		keymap.handleKeyDown(keyEvent("?", "Minus", { shiftKey: true })); // German
+		keymap.handleKeyDown(keyEvent("@", "Digit2", { shiftKey: true })); // US
+		keymap.handleKeyDown(keyEvent("@", "BracketLeft")); // JIS
+		expect([help.mock.calls.length, at.mock.calls.length]).toEqual([1, 2]);
+	});
+
 	it('"platform" mode: Mod is Cmd on macOS and Ctrl elsewhere', () => {
 		const mac = createKeymap({ isMac: true });
 		const win = createKeymap({ isMac: false });
@@ -233,6 +324,34 @@ describe("Mod / physical keys / gate / IME", () => {
 		keymap.handleKeyDown(keyEvent("}", "BracketRight", { shiftKey: true, ctrlKey: true }));
 		keymap.handleKeyDown(keyEvent("?", "Slash", { shiftKey: true }));
 		expect([fit, front, help].map((f) => f.mock.calls.length)).toEqual([1, 1, 1]);
+	});
+
+	it("gives Shift+= to its own binding before one on the symbol it types", () => {
+		const keymap = createKeymap({ isMac: false });
+		const zoom = vi.fn();
+		const own = vi.fn();
+		const press = () => keyEvent("+", "Equal", { shiftKey: true });
+		keymap.register({ id: "zoom", keys: ["+"], onPress: zoom });
+		const off = keymap.register({ id: "own", keys: ["Shift+="], onPress: own });
+		keymap.handleKeyDown(press());
+		expect([zoom.mock.calls.length, own.mock.calls.length]).toEqual([0, 1]);
+		off();
+		keymap.handleKeyDown(press());
+		expect(zoom).toHaveBeenCalledTimes(1);
+	});
+
+	it("doesn't take a symbol for the US key in its place, but still reads AZERTY digits", () => {
+		const keymap = createKeymap({ isMac: false });
+		const slash = vi.fn();
+		const one = vi.fn();
+		const comments = vi.fn();
+		keymap.register({ id: "slash", keys: ["/"], onPress: slash });
+		keymap.register({ id: "one", keys: ["1"], onPress: one });
+		keymap.register({ id: "comments", keys: ["Mod+/"], onPress: comments });
+		expect(keymap.handleKeyDown(keyEvent("!", "Slash"))).toBe(false);
+		keymap.handleKeyDown(keyEvent("&", "Digit1"));
+		keymap.handleKeyDown(keyEvent("!", "Slash", { ctrlKey: true }));
+		expect([slash, one, comments].map((f) => f.mock.calls.length)).toEqual([0, 1, 1]);
 	});
 
 	it("keeps plain letters on the layout's key (AZERTY's A key types `q`)", () => {
@@ -277,7 +396,7 @@ describe("Mod / physical keys / gate / IME", () => {
 
 describe("conflict policies", () => {
 	const setup = (conflictPolicy?: KeyConflictPolicy) => {
-		const keymap = createKeymap(conflictPolicy ? { conflictPolicy } : {});
+		const keymap = createKeymap({ preset: RECOMMENDED_KEYMAP_PRESET, conflictPolicy });
 		const a = vi.fn();
 		const b = vi.fn();
 		keymap.registerFor({ pluginId: "a", index: 0 }, { id: "a:x", keys: ["x"], onPress: a });
@@ -376,7 +495,7 @@ describe("createApp keymap wiring", () => {
 		const app = await createApp({
 			store,
 			plugins: [toolPlugin, followPlugin],
-			keymap: { warnConflicts: true },
+			keymap: { preset: RECOMMENDED_KEYMAP_PRESET, warnConflicts: true },
 		});
 
 		const conflicts = app.keymap.getConflicts();
@@ -403,6 +522,26 @@ describe("createApp keymap wiring", () => {
 		expect(app.shortcuts.list().map((s) => s.combo)).toEqual(
 			expect.arrayContaining(["Mod+Z", "Mod+Shift+Z", "f"]),
 		);
+		app.destroy();
+	});
+
+	it("gives no plugin or core operation a key without a preset, but keeps the host's", async () => {
+		const plugin: UsketchPlugin = {
+			id: "tool-plugin",
+			name: "Tool",
+			setup(ctx) {
+				ctx.tools.register("frame", { icon: () => null as never, shortcut: "f", label: "Frame" });
+			},
+		};
+		const app = await createApp({ store, plugins: [plugin] });
+		expect(app.keymap.getAll().flatMap((b) => b.keys)).toEqual([]);
+		expect(app.shortcuts.handleKeyDown(keyEvent("f", "KeyF"))).toBe(false);
+		expect(app.shortcuts.handleKeyDown(keyEvent("z", "KeyZ", { ctrlKey: true }))).toBe(false);
+
+		const save = vi.fn();
+		app.shortcuts.register("Mod+S", save);
+		expect(app.shortcuts.handleKeyDown(keyEvent("s", "KeyS", { ctrlKey: true }))).toBe(true);
+		expect(save).toHaveBeenCalledTimes(1);
 		app.destroy();
 	});
 });
