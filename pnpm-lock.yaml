@@ -215,10 +215,10 @@ importers:
         version: 6.0.6(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tsx@4.21.0)(yaml@2.8.3)
       '@fontsource-variable/inter':
         specifier: ^6.0.0
-        version: 6.0.0
+        version: 6.0.1
       '@fontsource/geist-mono':
         specifier: ^6.0.0
-        version: 6.0.0
+        version: 6.0.1
       '@fontsource/ibm-plex-sans-jp':
         specifier: ^6.0.0
         version: 6.0.0
@@ -4608,11 +4608,11 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource-variable/inter@6.0.0':
-    resolution: {integrity: sha512-sMmOXLk3u91uicB3uoUosbHxmCsVDkUmoLLWerjtW84E7GM7+l7UWnL88QpLGBu+Q+LSVGRUAke1POLzaTCFng==}
+  '@fontsource-variable/inter@6.0.1':
+    resolution: {integrity: sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw==}
 
-  '@fontsource/geist-mono@6.0.0':
-    resolution: {integrity: sha512-5NU0l6cgrhvtJYQBkVYc+MOgL8xXwwguSAq0AR8h1HijkRTZfu2C4PXvqn0hYDQn0tFjD4Nu71nJvchVD6PFww==}
+  '@fontsource/geist-mono@6.0.1':
+    resolution: {integrity: sha512-WUNAb8cVE25AV5xVRjdBUjre57rjDun0PlblCTf/3b6AuTUuOJmouJVKVmMy6Rk7eedYPpVwW0onJ6PZ1PVvuQ==}
 
   '@fontsource/ibm-plex-sans-jp@6.0.0':
     resolution: {integrity: sha512-7ZgVpOEYgAj9oPHLo8IkNlMN5FJKSAoPwc0d7nMrEX7FqzmnaqPmIjLQl+DSCpj49Qec5CYnZBpPG1Ns7z8YXA==}
@@ -9912,9 +9912,9 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 2.0.1
 
-  '@fontsource-variable/inter@6.0.0': {}
+  '@fontsource-variable/inter@6.0.1': {}
 
-  '@fontsource/geist-mono@6.0.0': {}
+  '@fontsource/geist-mono@6.0.1': {}
 
   '@fontsource/ibm-plex-sans-jp@6.0.0': {}
 
