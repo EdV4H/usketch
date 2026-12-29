@@ -51,6 +51,25 @@ export function overlapsAny(box: BoundingBox, occupied: BoundingBox[]): boolean 
 	return false;
 }
 
+/**
+ * 候補を順に試す探索（ring / direction）用の overlapsAny。直前に当たった occupied を
+ * 先に調べる: 隣り合う候補はたいてい同じ矩形に当たるので、混み合った場所でも
+ * 1 候補あたりの判定が全件走査にならない。調べる順番が変わるだけで、結果は overlapsAny と同じ。
+ */
+function createOverlapTest(occupied: BoundingBox[]): (box: BoundingBox) => boolean {
+	let last = -1;
+	return (box) => {
+		if (last >= 0 && intersects(box, occupied[last] as BoundingBox)) return true;
+		for (let i = 0; i < occupied.length; i++) {
+			if (i !== last && intersects(box, occupied[i] as BoundingBox)) {
+				last = i;
+				return true;
+			}
+		}
+		return false;
+	};
+}
+
 function moveTo(box: BoundingBox, x: number, y: number): BoundingBox {
 	return { x, y, width: box.width, height: box.height };
 }
@@ -64,6 +83,16 @@ function findByRing(
 ): BoundingBox {
 	const { desired, occupied, step, maxDistance } = opts;
 	if (!overlapsAny(desired, occupied)) return desired;
+	// 候補はどれも desired を各方向へ maxDistance 以内ずらした範囲に収まるので、
+	// その範囲に掛からない矩形はどの候補とも重ならない。先に外しておく（1px は丸め誤差の余裕）。
+	const m = maxDistance + 1;
+	const reach = {
+		x: desired.x - m,
+		y: desired.y - m,
+		width: desired.width + m * 2,
+		height: desired.height + m * 2,
+	};
+	const overlaps = createOverlapTest(occupied.filter((o) => intersects(reach, o)));
 
 	const cx = desired.x + desired.width / 2;
 	const cy = desired.y + desired.height / 2;
@@ -78,7 +107,7 @@ function findByRing(
 			const ncx = cx + Math.cos(theta) * r;
 			const ncy = cy + Math.sin(theta) * r;
 			const candidate = moveTo(desired, ncx - desired.width / 2, ncy - desired.height / 2);
-			if (overlapsAny(candidate, occupied)) continue;
+			if (overlaps(candidate)) continue;
 			const dist = (ncx - cx) ** 2 + (ncy - cy) ** 2;
 			if (dist < bestDist) {
 				bestDist = dist;
@@ -146,9 +175,10 @@ function findByDirection(
 ): BoundingBox {
 	const dx = direction === "right" ? 1 : direction === "left" ? -1 : 0;
 	const dy = direction === "down" ? 1 : direction === "up" ? -1 : 0;
+	const overlaps = createOverlapTest(occupied);
 	for (let d = step; d <= maxDistance; d += step) {
 		const candidate = moveTo(desired, desired.x + dx * d, desired.y + dy * d);
-		if (!overlapsAny(candidate, occupied)) return candidate;
+		if (!overlaps(candidate)) return candidate;
 	}
 	return desired;
 }

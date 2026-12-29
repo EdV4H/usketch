@@ -102,4 +102,28 @@ describe("findFreePosition", () => {
 		const r = findFreePosition({ desired: d, occupied, gap: 40, direction: "right" });
 		expect(r.x).toBeGreaterThanOrEqual(140);
 	});
+
+	it("ring: maxDistance より遠い矩形は結果を変えず、近い矩形はすべて避ける", () => {
+		const cluster: BoundingBox[] = [];
+		for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) cluster.push(box(c * 110, r * 90));
+		const far = Array.from({ length: 300 }, (_, i) => box(5000 + (i % 20) * 120, (i / 20) * 100));
+		const d = box(260, 200);
+		const alone = findFreePosition({ desired: d, occupied: cluster, maxDistance: 1000 });
+		const crowded = findFreePosition({
+			desired: d,
+			occupied: [...far, ...cluster, ...far],
+			maxDistance: 1000,
+		});
+		expect(crowded).toEqual(alone);
+		expect(alone).not.toEqual(d);
+		expect(overlapsAny(alone, cluster)).toBe(false);
+	});
+
+	it("ring: 上限まで空きが無ければ desired のまま", () => {
+		const occupied: BoundingBox[] = [];
+		for (let r = -10; r <= 10; r++)
+			for (let c = -10; c <= 10; c++) occupied.push(box(c * 105, r * 85));
+		const d = box(10, 10);
+		expect(findFreePosition({ desired: d, occupied, maxDistance: 600 })).toEqual(d);
+	});
 });
