@@ -221,7 +221,7 @@ importers:
         version: 6.0.1
       '@fontsource/ibm-plex-sans-jp':
         specifier: ^6.0.0
-        version: 6.0.0
+        version: 6.0.1
       astro:
         specifier: ^7.0.0
         version: 7.5.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.21.0)(yaml@2.8.3)
@@ -4614,8 +4614,8 @@ packages:
   '@fontsource/geist-mono@6.0.1':
     resolution: {integrity: sha512-WUNAb8cVE25AV5xVRjdBUjre57rjDun0PlblCTf/3b6AuTUuOJmouJVKVmMy6Rk7eedYPpVwW0onJ6PZ1PVvuQ==}
 
-  '@fontsource/ibm-plex-sans-jp@6.0.0':
-    resolution: {integrity: sha512-7ZgVpOEYgAj9oPHLo8IkNlMN5FJKSAoPwc0d7nMrEX7FqzmnaqPmIjLQl+DSCpj49Qec5CYnZBpPG1Ns7z8YXA==}
+  '@fontsource/ibm-plex-sans-jp@6.0.1':
+    resolution: {integrity: sha512-NhTnH7kf806/sksMkRudgVdRkuOT927oEoLAgUJNiZ94RIlHZd3sK2jzBmopHBV6yI3mU8dOjI7XM9CwIBj13Q==}
 
   '@hono/node-server@2.0.12':
     resolution: {integrity: sha512-eWpQYr67tqJLeaSUl0Q+TquuYfUdTibpOJlUMV2FfUP7+KqCC5TufnwnlXL6mobZBJbGAYRd7ZvEBDCbLInjhg==}
@@ -9913,7 +9913,7 @@ snapshots:
 
   '@fontsource/geist-mono@6.0.1': {}
 
-  '@fontsource/ibm-plex-sans-jp@6.0.0': {}
+  '@fontsource/ibm-plex-sans-jp@6.0.1': {}
 
   '@hono/node-server@2.0.12(hono@4.13.24)':
     dependencies:
