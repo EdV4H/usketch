@@ -1,6 +1,6 @@
 // 交わった線を 1 つのグループにまとめる（`crossingJoin: "group"`）。
 import { type BoardStore, type Command, generateId, type ShapeData } from "@edv4h/usketch-shared";
-import { computeGroupBounds } from "@edv4h/usketch-store";
+import { computeGroupBounds, getChildShapes } from "@edv4h/usketch-store";
 
 /** グループの shape の type（`usketch-plugin-shape-group`）。 */
 export const GROUP_TYPE = "group";
@@ -45,7 +45,7 @@ function planGroup(
 	const moveIds = [strokeId, ...loose];
 	const [keep, ...rest] = groups;
 	for (const g of rest) {
-		for (const [, s] of store.getShapes()) if (s.parentId === g.id) moveIds.push(s.id);
+		for (const child of getChildShapes(store, g.id)) moveIds.push(child.id);
 	}
 	const moves = moveIds.map((id) => ({ id, from: store.getShape(id)?.parentId ?? undefined }));
 	if (keep) return { targetId: keep.id, moves, removed: rest.map((g) => ({ ...g })) };
