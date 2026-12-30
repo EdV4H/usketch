@@ -1140,10 +1140,10 @@ importers:
         version: link:../shared
       '@zag-js/core':
         specifier: ^1.37.0
-        version: 1.49.5
+        version: 1.50.0
       '@zag-js/vanilla':
         specifier: ^1.37.0
-        version: 1.49.5
+        version: 1.50.0
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1712,10 +1712,10 @@ importers:
         version: link:../../packages/store
       '@zag-js/core':
         specifier: ^1.37.0
-        version: 1.49.5
+        version: 1.50.0
       '@zag-js/vanilla':
         specifier: ^1.37.0
-        version: 1.49.5
+        version: 1.50.0
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -2752,10 +2752,10 @@ importers:
         version: link:../../packages/store
       '@zag-js/core':
         specifier: ^1.37.0
-        version: 1.49.5
+        version: 1.50.0
       '@zag-js/vanilla':
         specifier: ^1.37.0
-        version: 1.49.5
+        version: 1.50.0
       mermaid:
         specifier: ^13.0.0
         version: 13.0.0
@@ -6260,23 +6260,23 @@ packages:
   '@webgpu/types@0.1.74':
     resolution: {integrity: sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA==}
 
-  '@zag-js/core@1.49.5':
-    resolution: {integrity: sha512-cv/NSytapwPB8Kw2fN4pBILXBjDUcQzHVIoiuvRYtaMqdYRWwLAjZssWCfFY94J1ZmvYy8ZdjyhJq5AmHGf66w==}
+  '@zag-js/core@1.50.0':
+    resolution: {integrity: sha512-duzlvlkPq+z1U54LiwdOl+E/njGzuK1qMOcSYLzsSvWoTuia2qI6ZOg5QI+0QGQhxZPBTX6Omf8j6DYSAHGXuA==}
 
-  '@zag-js/dom-query@1.49.5':
-    resolution: {integrity: sha512-DscAWZ+CIlvp5wLgqrmehe/dlmRU3rSlRuHyGRembGf4WeOAbJdp/IEwN8TPu6oXtRpOZ+EUdChaagl21xUzXw==}
+  '@zag-js/dom-query@1.50.0':
+    resolution: {integrity: sha512-4bJ9ghEi791fsLcai4kI3NYXL55dHRktXNSa4lcps7KRkAdMux1DEk0SH10sqZkrrv2EURHHjSG0zE7yHb8CWQ==}
 
-  '@zag-js/store@1.49.5':
-    resolution: {integrity: sha512-kI2smjlUfdjr5eUb/jyPpjcFhcAIHc3G3PcUdxUDWzY+mGConfgbNQRA0M6Cl5DVBQcXgz0j0GR8Le9PVtXAhw==}
+  '@zag-js/store@1.50.0':
+    resolution: {integrity: sha512-tAF3R/Jt9hxA6iU2pzxGzqZMsmzt6OsSkdqNol7r6HUoR+vAxHmdw9A686MBhOCkRO3WDV4piMR9pqDTtefEqQ==}
 
-  '@zag-js/types@1.49.5':
-    resolution: {integrity: sha512-YpF340wQWJACPO+PoXLLW2QRIPf3jAakFsD+axz2kAeBUO5YdrTVozm0fZhXuqAXyJwpBqLeTktHR797UQhy5A==}
+  '@zag-js/types@1.50.0':
+    resolution: {integrity: sha512-CXVLJfoW+ko+DsKdyOV3JcxGCq0AhhOxQOSTfBGlOwoYZaHp+7E3eJfTWF7o6ynOcLj086DludLTd4dOFPGIVg==}
 
-  '@zag-js/utils@1.49.5':
-    resolution: {integrity: sha512-JVPSNByztIFeaJaXXMH/cZS9j8CCE1hURI/V1mcNXlCiA6U8i9AYOGa1Yhvr6nbICGFSpE8cV0AUgkKWHzeybA==}
+  '@zag-js/utils@1.50.0':
+    resolution: {integrity: sha512-DL6yspgTBFmIEOd8aATuLXhDEz3xevhbHlBu0ueafbWX/fRow2GwdkkU3pVOa3ssxPZX/KdpPL+Uuw2vzZdi+A==}
 
-  '@zag-js/vanilla@1.49.5':
-    resolution: {integrity: sha512-tkYY0KzoQ98Y4feSpGaPU0kFsF8wXjosh4afRzNkxcsHKrfi8KwwWOfxtJdrk16jcYDtAq3gpi2HY9WsWCEJEA==}
+  '@zag-js/vanilla@1.50.0':
+    resolution: {integrity: sha512-qGbqmTWx/lGsdxnXBKkhGTy0pu2z6p9If4G8kC19vwxd/pvkhw/F8MNV9oO3VHqo/meG+gNjPZWw0+rNBlX/1Q==}
 
   accepts@2.0.0:
     resolution: {integrity: sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==}
@@ -11176,31 +11176,31 @@ snapshots:
 
   '@webgpu/types@0.1.74': {}
 
-  '@zag-js/core@1.49.5':
+  '@zag-js/core@1.50.0':
     dependencies:
-      '@zag-js/dom-query': 1.49.5
-      '@zag-js/utils': 1.49.5
+      '@zag-js/dom-query': 1.50.0
+      '@zag-js/utils': 1.50.0
 
-  '@zag-js/dom-query@1.49.5':
+  '@zag-js/dom-query@1.50.0':
     dependencies:
-      '@zag-js/types': 1.49.5
+      '@zag-js/types': 1.50.0
 
-  '@zag-js/store@1.49.5':
+  '@zag-js/store@1.50.0':
     dependencies:
       proxy-compare: 3.0.1
 
-  '@zag-js/types@1.49.5':
+  '@zag-js/types@1.50.0':
     dependencies:
       csstype: 3.2.4
 
-  '@zag-js/utils@1.49.5': {}
+  '@zag-js/utils@1.50.0': {}
 
-  '@zag-js/vanilla@1.49.5':
+  '@zag-js/vanilla@1.50.0':
     dependencies:
-      '@zag-js/core': 1.49.5
-      '@zag-js/store': 1.49.5
-      '@zag-js/types': 1.49.5
-      '@zag-js/utils': 1.49.5
+      '@zag-js/core': 1.50.0
+      '@zag-js/store': 1.50.0
+      '@zag-js/types': 1.50.0
+      '@zag-js/utils': 1.50.0
 
   accepts@2.0.0:
     dependencies:
