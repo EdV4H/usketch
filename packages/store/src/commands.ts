@@ -1,5 +1,6 @@
 import type { BoardStore, Command, ShapeData } from "@edv4h/usketch-shared";
 import { compareZIndex, zIndexBetween } from "@edv4h/usketch-shared";
+import { getChildShapes } from "./hierarchy-utils.js";
 
 export function createAddShapeCommand(store: BoardStore, shape: ShapeData): Command {
 	return {
@@ -181,12 +182,7 @@ export function createUngroupCommand(store: BoardStore, groupId: string): Comman
 	return {
 		execute() {
 			groupSnapshot = store.getShape(groupId);
-			childIds = [];
-			for (const [, shape] of store.getShapes()) {
-				if (shape.parentId === groupId) {
-					childIds.push(shape.id);
-				}
-			}
+			childIds = getChildShapes(store, groupId).map((child) => child.id);
 			for (const id of childIds) {
 				store.updateShape(id, { parentId: undefined });
 			}
@@ -358,10 +354,7 @@ function createDeleteKeepChildrenCommand(store: BoardStore, shapeId: string): Co
 	return {
 		execute() {
 			const shape = store.getShape(shapeId);
-			const childIds: string[] = [];
-			for (const [, s] of store.getShapes()) {
-				if (s.parentId === shapeId) childIds.push(s.id);
-			}
+			const childIds = getChildShapes(store, shapeId).map((child) => child.id);
 			reparent = createReparentCommand(store, childIds, shape?.parentId);
 			reparent.execute();
 			remove.execute();
