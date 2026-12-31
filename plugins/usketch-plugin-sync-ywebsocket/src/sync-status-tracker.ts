@@ -53,6 +53,12 @@ export class SyncStatusTracker {
 	// can only mutate via the dedicated methods below.
 	private readonly shapeIds = new Set<string>();
 	private readonly confirmedShapeIds = new Set<string>();
+	// `shapeIds` minus `confirmedShapeIds`, in `shapeIds` order, kept in step by the
+	// mutators so a note is O(1) instead of a scan of every id. Turned into the
+	// snapshot's array only when the snapshot is read (`unconfirmedStale`): a server
+	// sync notes thousands of shapes inside one batch and nobody reads in between.
+	private readonly unconfirmedIds = new Set<string>();
+	private unconfirmedStale = false;
 	// Batch mode: while > 0, mutators skip notification and a single notify is
 	// fired when the batch closes. Used by yws-sync to combine `noteShapeAdded`
 	// + `update({ shapeCount, lastSyncedAt })` into one render per mutation.
@@ -60,6 +66,10 @@ export class SyncStatusTracker {
 	private batchDirty = false;
 
 	getSnapshot(): SyncStatusSnapshot {
+		if (this.unconfirmedStale) {
+			this.unconfirmedStale = false;
+			this.snapshot = { ...this.snapshot, unconfirmedShapeIds: [...this.unconfirmedIds] };
+		}
 		return this.snapshot;
 	}
 
@@ -108,6 +118,10 @@ export class SyncStatusTracker {
 		// Ensure shapeIds is a superset (ids that exist server-side must exist
 		// locally too — they were just merged into our doc).
 		for (const id of this.confirmedShapeIds) this.shapeIds.add(id);
+		this.unconfirmedIds.clear();
+		for (const id of this.shapeIds) {
+			if (!this.confirmedShapeIds.has(id)) this.unconfirmedIds.add(id);
+		}
 		this.markFirstServerSyncObservedInternal();
 		this.recompute();
 	}
@@ -138,10 +152,7 @@ export class SyncStatusTracker {
 	 * means we created it client-side and the server has yet to acknowledge.
 	 */
 	noteShapeAdded(id: string, source: "local" | "remote"): void {
-		this.shapeIds.add(id);
-		if (source === "remote") {
-			this.confirmedShapeIds.add(id);
-		}
+		this.addShapeId(id, source);
 		this.recompute();
 	}
 
@@ -152,31 +163,33 @@ export class SyncStatusTracker {
 	 * happen once after all IDs are ingested.
 	 */
 	noteShapesLoaded(ids: Iterable<string>, source: "local" | "remote"): void {
-		for (const id of ids) {
-			this.shapeIds.add(id);
-			if (source === "remote") {
-				this.confirmedShapeIds.add(id);
-			}
-		}
+		for (const id of ids) this.addShapeId(id, source);
 		this.recompute();
 	}
 
 	noteShapeRemoved(id: string): void {
 		this.shapeIds.delete(id);
 		this.confirmedShapeIds.delete(id);
+		this.unconfirmedIds.delete(id);
 		this.recompute();
 	}
 
-	private recompute(): void {
-		const unconfirmed: string[] = [];
-		for (const id of this.shapeIds) {
-			if (!this.confirmedShapeIds.has(id)) unconfirmed.push(id);
+	private addShapeId(id: string, source: "local" | "remote"): void {
+		// A new id goes last in `shapeIds`, so last in `unconfirmedIds` too (order kept).
+		// `confirmedShapeIds` is a subset of `shapeIds`, so a new id isn't confirmed yet.
+		if (!this.shapeIds.has(id)) {
+			this.shapeIds.add(id);
+			if (source === "local") this.unconfirmedIds.add(id);
 		}
-		this.snapshot = {
-			...this.snapshot,
-			shapeCount: this.shapeIds.size,
-			unconfirmedShapeIds: unconfirmed,
-		};
+		if (source === "remote") {
+			this.confirmedShapeIds.add(id);
+			this.unconfirmedIds.delete(id);
+		}
+	}
+
+	private recompute(): void {
+		this.snapshot = { ...this.snapshot, shapeCount: this.shapeIds.size };
+		this.unconfirmedStale = true;
 		this.notify();
 	}
 

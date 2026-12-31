@@ -197,4 +197,33 @@ describe("SyncStatusTracker — divergence tracking", () => {
 		// outermost close: exactly one notification
 		expect(calls).toBe(1);
 	});
+	it("keeps unconfirmed ids in first-noted order through confirms, removals and re-adds", () => {
+		const t = new SyncStatusTracker();
+		t.noteShapesLoaded(["a", "b", "c"], "local");
+		t.noteShapeAdded("d", "local");
+		t.noteShapeAdded("b", "remote");
+		expect(t.getSnapshot().unconfirmedShapeIds).toEqual(["a", "c", "d"]);
+		// A server sync that confirms only "c" makes "b" unconfirmed again, in its old place.
+		t.setConfirmedFromServer(["c"]);
+		expect(t.getSnapshot().unconfirmedShapeIds).toEqual(["a", "b", "d"]);
+		// Re-noting a known id locally doesn't move it; a removed id comes back last.
+		t.noteShapeAdded("a", "local");
+		t.noteShapeRemoved("b");
+		t.noteShapeAdded("b", "local");
+		expect(t.getSnapshot().unconfirmedShapeIds).toEqual(["a", "d", "b"]);
+		expect(t.getSnapshot().shapeCount).toBe(4);
+	});
+
+	it("returns the same snapshot until something changes", () => {
+		const t = new SyncStatusTracker();
+		t.batch(() => {
+			for (let i = 0; i < 100; i++) t.noteShapeAdded(`s${i}`, i % 2 ? "remote" : "local");
+		});
+		const snap = t.getSnapshot();
+		expect(snap.unconfirmedShapeIds).toHaveLength(50);
+		expect(t.getSnapshot()).toBe(snap);
+		t.noteShapeAdded("s0", "remote");
+		expect(t.getSnapshot()).not.toBe(snap);
+		expect(t.getSnapshot().unconfirmedShapeIds).toHaveLength(49);
+	});
 });
