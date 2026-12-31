@@ -156,6 +156,9 @@ export function createYwebsocketSync(
 		// Batch the divergence note + the shapeCount/lastSyncedAt update so
 		// subscribers see exactly one snapshot change per local mutation.
 		status.batch(() => {
+			// Whether this changed which keys the Y.Map holds (its `size` walks every
+			// entry, so the count is read only then — not on every drag-frame update).
+			let countChanged = false;
 			isSyncing = true;
 			try {
 				switch (event.type) {
@@ -173,6 +176,7 @@ export function createYwebsocketSync(
 							// foreign-but-mirrored update into a destructive
 							// write that hits every other client.
 							if (locallyAuthoredIds?.has(payload.id)) {
+								countChanged = true;
 								shapesMap.delete(payload.id);
 								locallyAuthoredIds.delete(payload.id);
 								observedIds?.delete(payload.id);
@@ -185,6 +189,7 @@ export function createYwebsocketSync(
 						observedIds?.add(payload.id);
 						locallyAuthoredIds?.add(payload.id);
 						if (isNew) {
+							countChanged = true;
 							// "New entry in the Y.Map" — covers both genuine
 							// `shape:added` events and the false→true filter flip
 							// case where a `shape:updated` is the first write the
@@ -207,6 +212,7 @@ export function createYwebsocketSync(
 						// before they ever reached the shared doc) would scribble
 						// unrelated deletes into the shared doc.
 						if (observedIds && !observedIds.has(payload.id)) break;
+						countChanged = true;
 						shapesMap.delete(payload.id);
 						observedIds?.delete(payload.id);
 						locallyAuthoredIds?.delete(payload.id);
@@ -220,7 +226,11 @@ export function createYwebsocketSync(
 
 			// Keep the status snapshot in sync with the authoritative Y.Map size so
 			// consumers (DebugHUD etc.) see up-to-date counts after local edits too.
-			status.update({ shapeCount: shapesMap.size, lastSyncedAt: Date.now() });
+			status.update(
+				countChanged
+					? { shapeCount: shapesMap.size, lastSyncedAt: Date.now() }
+					: { lastSyncedAt: Date.now() },
+			);
 		});
 		resetIdleTimer();
 	});
@@ -238,10 +248,13 @@ export function createYwebsocketSync(
 		// Batch all per-key notes plus the trailing `update(...)` so we fire
 		// exactly one notification per Yjs transaction.
 		status.batch(() => {
+			// Only added / deleted keys change the count (`size` walks every entry).
+			let countChanged = false;
 			isSyncing = true;
 			try {
 				applyExternal(store, () => {
 					for (const [key, change] of events.changes.keys) {
+						if (change.action !== "update") countChanged = true;
 						switch (change.action) {
 							case "add":
 							case "update": {
@@ -284,7 +297,11 @@ export function createYwebsocketSync(
 				isSyncing = false;
 			}
 
-			status.update({ shapeCount: shapesMap.size, lastSyncedAt: Date.now() });
+			status.update(
+				countChanged
+					? { shapeCount: shapesMap.size, lastSyncedAt: Date.now() }
+					: { lastSyncedAt: Date.now() },
+			);
 		});
 	};
 

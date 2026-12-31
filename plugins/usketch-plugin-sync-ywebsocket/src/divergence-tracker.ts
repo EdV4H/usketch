@@ -125,6 +125,11 @@ export function createDivergenceTracker(opts: DivergenceTrackerOptions): Diverge
 				status.noteShapeAdded(payload.id as string, isOnline ? "remote" : "local");
 			} else if (event.type === "shape:removed") {
 				status.noteShapeRemoved(payload.id as string);
+			} else {
+				// Other events (an update on every drag frame) leave the count as it is:
+				// Y.Map's `size` walks every entry, so it is read only when it can change.
+				status.update({ lastSyncedAt: Date.now() });
+				return;
 			}
 			status.update({ shapeCount: shapesMap.size, lastSyncedAt: Date.now() });
 		});
@@ -135,15 +140,23 @@ export function createDivergenceTracker(opts: DivergenceTrackerOptions): Diverge
 	const observer = (events: Y.YMapEvent<Record<string, unknown>>): void => {
 		const isLocalTxn = events.transaction.local;
 		status.batch(() => {
+			let countChanged = false;
 			for (const [key, change] of events.changes.keys) {
+				if (change.action === "add") countChanged = true;
 				if (change.action === "add" && !isLocalTxn) {
 					// Remote add → confirmed by server.
 					status.noteShapeAdded(key, "remote");
 				} else if (change.action === "delete") {
+					countChanged = true;
 					status.noteShapeRemoved(key);
 				}
 			}
-			status.update({ shapeCount: shapesMap.size, lastSyncedAt: Date.now() });
+			// Only added / deleted keys change the count (`size` walks every entry).
+			status.update(
+				countChanged
+					? { shapeCount: shapesMap.size, lastSyncedAt: Date.now() }
+					: { lastSyncedAt: Date.now() },
+			);
 		});
 	};
 	shapesMap.observe(observer);
