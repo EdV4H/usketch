@@ -240,6 +240,37 @@ describe("createYjsSync — 2 クライアント間の同期", () => {
 		expect(b.getShape("s1")?.parentId).toBeUndefined();
 		expect(b.getShape("s1")?.width).toBe(100);
 	});
+
+	it("shapeCount は自分の追加・削除にも相手の追加・削除にも追いつき、更新では数え直さない", async () => {
+		const docA = new Y.Doc();
+		const docB = new Y.Doc();
+		docA.on("update", (update: Uint8Array, origin: unknown) => {
+			if (origin !== "peer") Y.applyUpdate(docB, update, "peer");
+		});
+		docB.on("update", (update: Uint8Array, origin: unknown) => {
+			if (origin !== "peer") Y.applyUpdate(docA, update, "peer");
+		});
+		const a = createTestStore();
+		const b = createTestStore();
+		const ha = createYjsSync(a, { doc: docA, persist: false });
+		const hb = createYjsSync(b, { doc: docB, persist: false });
+		handles.push(ha, hb);
+
+		a.addShape(makeShape({ id: "s1" }));
+		a.addShape(makeShape({ id: "s2" }));
+		expect(ha.status.getSnapshot().shapeCount).toBe(2);
+		// 相手の追加は、こちらが何も編集しなくても数に入る。
+		expect(hb.status.getSnapshot().shapeCount).toBe(2);
+
+		const sizeGetter = vi.spyOn(docA.getMap("shapes"), "size", "get");
+		a.updateShape("s1", { x: 10 });
+		expect(sizeGetter).not.toHaveBeenCalled();
+		sizeGetter.mockRestore();
+
+		a.deleteShape("s2");
+		expect(ha.status.getSnapshot().shapeCount).toBe(1);
+		expect(hb.status.getSnapshot().shapeCount).toBe(1);
+	});
 });
 
 describe("createYjsSync — options (docName / external doc)", () => {
