@@ -104,6 +104,9 @@ export function createYjsSync(
 		const payload = event.payload as { id: string } | undefined;
 		if (!payload?.id) return;
 
+		// Y.Map の `size` は全エントリを数え直す（O(n)）。ドラッグ中はフレームごと・動かす Shape ごとに
+		// shape:updated が来るので、数が変わりうるときだけ読む。
+		let countMayChange = event.type !== "shape:updated";
 		isSyncing = true;
 		try {
 			switch (event.type) {
@@ -111,6 +114,7 @@ export function createYjsSync(
 				case "shape:updated": {
 					const shape = store.getShape(payload.id);
 					if (shape) {
+						if (!shapesMap.has(payload.id)) countMayChange = true;
 						shapesMap.set(payload.id, toPlainObject(shape));
 					}
 					break;
@@ -127,21 +131,24 @@ export function createYjsSync(
 			isSyncing = false;
 		}
 
-		status.update({
-			state: "synced",
-			shapeCount: shapesMap.size,
-			lastSyncedAt: Date.now(),
-		});
+		status.update(
+			countMayChange
+				? { state: "synced", shapeCount: shapesMap.size, lastSyncedAt: Date.now() }
+				: { state: "synced", lastSyncedAt: Date.now() },
+		);
 	});
 
 	// Yjs → Store: observe Y.Map changes (for remote sync + initial load reconciliation)
 	const observer = (events: Y.YMapEvent<Record<string, unknown>>, _txn: Y.Transaction) => {
 		if (isSyncing || destroyed) return;
 
+		// 上の store 側は shape:updated で数を読み直さないので、外から増減したらここで追う。
+		let countChanged = false;
 		isSyncing = true;
 		try {
 			applyExternal(store, () => {
 				for (const [key, change] of events.changes.keys) {
+					if (change.action !== "update") countChanged = true;
 					switch (change.action) {
 						case "add":
 						case "update": {
@@ -169,6 +176,7 @@ export function createYjsSync(
 		} finally {
 			isSyncing = false;
 		}
+		if (countChanged) status.update({ shapeCount: shapesMap.size });
 	};
 
 	shapesMap.observe(observer);
