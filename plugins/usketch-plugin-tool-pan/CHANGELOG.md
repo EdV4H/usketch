@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-tool-pan
 
+## 2.0.41
+
+### Patch Changes
+
+- Updated dependencies [75943aa]
+  - @edv4h/usketch-store@3.16.3
+
 ## 2.0.40
 
 ### Patch Changes

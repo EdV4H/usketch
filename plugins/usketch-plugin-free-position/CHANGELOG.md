@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-free-position
 
+## 0.1.37
+
+### Patch Changes
+
+- Updated dependencies [603f984]
+  - @edv4h/usketch-shape-utils@2.5.2
+
 ## 0.1.36
 
 ### Patch Changes

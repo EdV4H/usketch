@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-pages
 
+## 0.5.2
+
+### Patch Changes
+
+- Updated dependencies [75943aa]
+  - @edv4h/usketch-store@3.16.3
+  - @edv4h/usketch-sync@1.8.2
+
 ## 0.5.1
 
 ### Patch Changes
