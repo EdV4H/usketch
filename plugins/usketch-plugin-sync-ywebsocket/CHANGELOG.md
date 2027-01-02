@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-sync-ywebsocket
 
+## 2.0.41
+
+### Patch Changes
+
+- da940e9: perf: 同期状態の「サーバー未確認の Shape」一覧を、図形の追加・削除ごとに全件から作り直さず差分で保つ。図形の更新（ドラッグの毎フレーム）では Y.Map の件数（全エントリを数える）を読み直さない。スナップショットの中身は変わらない。
+- @edv4h/usketch-sync@1.8.2
+
 ## 2.0.40
 
 ### Patch Changes

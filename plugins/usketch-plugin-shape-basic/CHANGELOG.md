@@ -1,5 +1,14 @@
 # @edv4h/usketch-plugin-shape-basic
 
+## 2.5.2
+
+### Patch Changes
+
+- Updated dependencies [75943aa]
+- Updated dependencies [603f984]
+  - @edv4h/usketch-store@3.16.3
+  - @edv4h/usketch-shape-utils@2.5.2
+
 ## 2.5.1
 
 ### Patch Changes

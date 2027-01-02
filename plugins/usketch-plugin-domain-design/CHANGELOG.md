@@ -1,5 +1,14 @@
 # @edv4h/usketch-plugin-domain-design
 
+## 1.1.39
+
+### Patch Changes
+
+- Updated dependencies [75943aa]
+- Updated dependencies [603f984]
+  - @edv4h/usketch-store@3.16.3
+  - @edv4h/usketch-shape-utils@2.5.2
+
 ## 1.1.38
 
 ### Patch Changes

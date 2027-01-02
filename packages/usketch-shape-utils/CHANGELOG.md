@@ -1,5 +1,11 @@
 # @edv4h/usketch-shape-utils
 
+## 2.5.2
+
+### Patch Changes
+
+- 603f984: perf(shape-utils): `findFreePosition` の ring / direction 探索で、直前に当たった矩形を先に調べ、ring では届かない遠くの矩形を最初に外すようにした。返す位置は変わらない（貼り付けで混み合った場所に置くとき、scatter の「重ならない」配置が速くなる）。
+
 ## 2.5.1
 
 ### Patch Changes

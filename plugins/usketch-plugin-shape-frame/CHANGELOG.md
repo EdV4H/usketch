@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-shape-frame
 
+## 3.7.2
+
+### Patch Changes
+
+- Updated dependencies [75943aa]
+  - @edv4h/usketch-store@3.16.3
+
 ## 3.7.1
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-container
 
+## 0.4.10
+
+### Patch Changes
+
+- Updated dependencies [75943aa]
+  - @edv4h/usketch-store@3.16.3
+
 ## 0.4.9
 
 ### Patch Changes

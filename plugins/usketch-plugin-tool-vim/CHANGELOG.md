@@ -1,5 +1,13 @@
 # @edv4h/usketch-plugin-tool-vim
 
+## 0.1.41
+
+### Patch Changes
+
+- Updated dependencies [75943aa]
+  - @edv4h/usketch-store@3.16.3
+  - @edv4h/usketch-tool-helpers@0.10.5
+
 ## 0.1.40
 
 ### Patch Changes

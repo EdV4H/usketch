@@ -1,5 +1,12 @@
 # @edv4h/usketch-plugin-croupier
 
+## 0.1.20
+
+### Patch Changes
+
+- Updated dependencies [75943aa]
+  - @edv4h/usketch-store@3.16.3
+
 ## 0.1.19
 
 ### Patch Changes

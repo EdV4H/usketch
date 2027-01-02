@@ -1,6 +1,6 @@
 {
 	"name": "@edv4h/usketch-plugin-shape-sticky",
-	"version": "3.1.36",
+	"version": "3.1.37",
 	"type": "module",
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
